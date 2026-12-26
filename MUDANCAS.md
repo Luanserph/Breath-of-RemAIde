@@ -2,6 +2,13 @@
 
 O que o Breath of Embers acrescenta ao [bof4-recomp](https://github.com/plaught-armor/bof4-recomp). O detalhe técnico está em `docs/port-changes.md`, dentro do código depois de aplicado o `patches/jogo.patch`.
 
+## 0.14
+- Volume nos personagens: luz e sombra em degraus de pixel, com força ajustável. O desenho não muda.
+- Cânion do deserto: os buracos brancos no chão, que só a câmera nova mostrava, viraram poeira e fundo escuro.
+- Anel de conjuração redesenhado como colunas de luz.
+- Menu debug e avisos em português ou inglês.
+- Areia mais leve no ar do deserto e do cânion.
+
 ## 0.13
 - Sprites em três estilos: pixel perfeito, pixel definido (padrão) e liso.
 - Linhas de TV (scanlines), com força ajustável.

@@ -43,7 +43,7 @@ The name comes from that: the fire was forgotten, but the ember still glows.
 
 ## What changed
 
-- **Sprites** redrawn in high resolution as the game runs, in the original colours, with the original animation. Three styles: pixel perfect, defined pixels (default) and smooth.
+- **Sprites** redrawn in high resolution as the game runs, in the original colours, with the original animation. Three styles: pixel perfect, defined pixels (default) and smooth. Light and shade in whole pixel steps give them volume.
 - **HD-2D finish:** light shafts, cloud shadows, depth of field, bloom and contact shadows.
 - **Sixteen kinds of place**, each with its own particles and motion, plus rain, snow and a time of day.
 - **Water** with reflections, waves and glitter.
@@ -68,7 +68,7 @@ The name comes from that: the fire was forgotten, but the ember still glows.
 
 ## Playing in English
 
-The text comes from your disc, so an untouched US disc plays in English. In 0.13 a few things this project adds, such as the debug menu, are still in Portuguese; a language option is next. See [Installing](docs/INSTALL.md).
+The text comes from your disc, so an untouched US disc plays in English. What this project adds, the debug menu and its notices, follows your computer's language and can be set in F10 > Game > Language. See [Installing](docs/INSTALL.md).
 
 ## How it is made
 

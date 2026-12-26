@@ -23,7 +23,7 @@ To update, put the new version over the old one and open `play.bat`. Saves, phot
 
 ## Playing in English
 
-The text comes from your disc: an untouched US disc plays in English. What this project adds still has some Portuguese in version 0.13: the F10 debug menu and a few notices. A language option for them is on its way in 0.14.
+The text comes from your disc: an untouched US disc plays in English. What this project adds, the F10 debug menu and its notices, is in Portuguese on a computer in Portuguese and in English on any other. To set it yourself: F10 > Game > Language, or `language = en` under `[text]` in `port\bof4.ini`.
 
 ## Keys
 

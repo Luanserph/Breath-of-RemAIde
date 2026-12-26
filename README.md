@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/vers%C3%A3o-0.13-e8582a" alt="versão 0.13">
+  <img src="https://img.shields.io/badge/vers%C3%A3o-0.14-e8582a" alt="versão 0.14">
   <img src="https://img.shields.io/badge/estado-em%20desenvolvimento-ffb14e" alt="em desenvolvimento">
   <img src="https://img.shields.io/badge/licen%C3%A7a-GPL--3.0-5b2338" alt="GPL-3.0">
   <img src="https://img.shields.io/badge/n%C3%A3o%20inclui-o%20jogo-23142c" alt="não inclui o jogo">
@@ -66,6 +66,10 @@ Todo sprite do jogo (grupo, moradores, inimigos, chefes) é redesenhado em alta 
 | **Pixel perfeito** | o pixel original, quadrado e nítido, sem mexer em nada |
 | **Pixel definido** (padrão) | pixel com metade do tamanho, ainda pixelado |
 | **Liso** | os degraus dos pixels viram curvas |
+
+Por cima vai o **volume**: luz e sombra em degraus de pixel, que arredondam braços, pernas e roupa sem mudar o desenho. A força é ajustável.
+
+<p align="center"><img src="docs/img/volume.png" alt="Personagem e cavalo antes e depois do volume" width="100%"></p>
 
 ### Mundo: luz, ar e água
 
@@ -136,15 +140,6 @@ Para testar rápido, o jogo tem um painel próprio (F10): ir para qualquer mapa,
 O mesmo painel é comandado por roteiros automáticos. É assim que dezenas de mapas e batalhas são percorridos e fotografados antes de cada versão. Todas as cenas do jogo nesta página saíram desse sistema.
 
 ## Próximos passos
-
-**Pronto para a 0.14, em teste:**
-
-- [x] Mais profundidade nos personagens: luz e sombra dando volume, pixel por pixel, em todos os sprites
-- [x] Anel de conjuração refeito como colunas de luz
-- [x] Frestas do cânion do deserto, que só apareciam com a câmera nova
-- [x] Opção de idioma, português ou inglês, no menu debug e nos avisos
-
-**Na fila:**
 
 - [ ] Ícones e letras que ainda estão no pixel antigo
 - [ ] Vegetação mais bem definida

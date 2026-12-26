@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/img/banner-en.png" alt="Breath of Embers: a green dragon in a glade breathes embers that turn into leaves" width="100%">
+  <img src="docs/img/capa.jpg" alt="Breath of Embers cover: the party gathered in a forest glade" width="520">
 </p>
 
 <p align="center">

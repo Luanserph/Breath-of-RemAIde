@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/img/banner.png" alt="Breath of Embers: um dragão verde numa clareira sopra brasas que viram folhas" width="100%">
+  <img src="docs/img/capa.jpg" alt="Capa de Breath of Embers: o grupo reunido numa clareira da floresta" width="520">
 </p>
 
 <p align="center">
@@ -137,12 +137,17 @@ O mesmo painel é comandado por roteiros automáticos. É assim que dezenas de m
 
 ## Próximos passos
 
-- [ ] Mais profundidade nos personagens: luz e sombra dando volume, pixel por pixel, em todos os sprites
-- [ ] Anel de conjuração refeito como colunas de luz
+**Pronto para a 0.14, em teste:**
+
+- [x] Mais profundidade nos personagens: luz e sombra dando volume, pixel por pixel, em todos os sprites
+- [x] Anel de conjuração refeito como colunas de luz
+- [x] Frestas do cânion do deserto, que só apareciam com a câmera nova
+- [x] Opção de idioma, português ou inglês, no menu debug e nos avisos
+
+**Na fila:**
+
 - [ ] Ícones e letras que ainda estão no pixel antigo
 - [ ] Vegetação mais bem definida
-- [ ] Frestas no cenário que só aparecem com a câmera nova (cânion do deserto)
-- [ ] Opção de idioma, português ou inglês, em tudo que o projeto acrescenta
 - [ ] Dragões em 3D com mais detalhe
 
 ## O que não está aqui
@@ -151,7 +156,7 @@ Este repositório **não tem o jogo**, nem imagem de disco, música, filme ou te
 
 ## Créditos
 
-- **Breath of Fire IV** é da Capcom. Todo o carinho deste projeto é por causa de quem desenhou, animou e compôs aquele jogo.
+- **Breath of Fire IV** e os personagens que aparecem na capa e nas capturas são da Capcom. Todo o carinho deste projeto é por causa de quem desenhou, animou e compôs aquele jogo.
 - **[plaught-armor](https://github.com/plaught-armor)**, autor do [bof4-recomp](https://github.com/plaught-armor/bof4-recomp) e do [ps-recomp](https://github.com/plaught-armor/ps-recomp). Sem esse trabalho, nada disto existiria.
 - Código escrito com o [Claude](https://claude.com), da Anthropic.
 

@@ -4,7 +4,6 @@
 
 <p align="center">
   <b>Um remake HD-2D de fã, feito em cima de Breath of Fire IV.</b><br>
-  A arte de 2000 continua sendo a estrela. O resto ganhou luz, ar e profundidade.
 </p>
 
 <p align="center">

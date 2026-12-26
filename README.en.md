@@ -48,7 +48,8 @@ The name comes from that: the fire was forgotten, but the ember still glows.
 - **Sixteen kinds of place**, each with its own particles and motion, plus rain, snow and a time of day.
 - **Water** with reflections, waves and glitter.
 - **Battles** with new damage numbers, sparks, a flash and a short shake on a hit.
-- **Menus, text, title and opening movie** in high resolution.
+- **Menus, text, icons and opening movie** in high resolution, and a new title screen.
+- **Vegetation** repainted: leaves and grass blades instead of a green blur.
 - **Widescreen, photo mode, fast forward, scanlines** and a debug menu that also drives the automatic tests.
 
 <p align="center"><img src="docs/img/campo.gif" alt="Walking through a village with light, particles and depth of field" width="100%"></p>

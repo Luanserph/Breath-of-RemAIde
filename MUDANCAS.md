@@ -2,6 +2,14 @@
 
 O que o Breath of Embers acrescenta ao [bof4-recomp](https://github.com/plaught-armor/bof4-recomp). O detalhe técnico está em `docs/port-changes.md`, dentro do código depois de aplicado o `patches/jogo.patch`.
 
+## 0.15
+- Tela de título nova: dragão de folhas em aquarela, com o campo estendido até as bordas da tela larga.
+- Ícones de itens, magias, equipamentos e comandos redesenhados.
+- Na batalha: barra de vida do inimigo, ordem dos turnos, contagem de combo e botões em alta resolução.
+- Mais 112 retratos de fala em alta resolução, fiéis ao desenho original.
+- Vegetação dos mapas repintada: 822 páginas de textura.
+- Fundo do cenário completo nas laterais da tela larga (moinho) e sem a cor amarela que vazava atrás de alguns mapas.
+
 ## 0.14
 - Volume nos personagens: luz e sombra em degraus de pixel, com força ajustável. O desenho não muda.
 - Cânion do deserto: os buracos brancos no chão, que só a câmera nova mostrava, viraram poeira e fundo escuro.

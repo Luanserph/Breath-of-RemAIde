@@ -1,5 +1,5 @@
 diff --git a/docs/port-changes.md b/docs/port-changes.md
-index 8ca7917..349ea90 100644
+index 8ca7917..9fb9852 100644
 --- a/docs/port-changes.md
 +++ b/docs/port-changes.md
 @@ -24,14 +24,28 @@ up, fix or open up what it already does.
@@ -32,7 +32,7 @@ index 8ca7917..349ea90 100644
  - Sky backdrop: outdoor maps fill the void past the map edge (seen from the
    low camera) with a sky/haze gradient per map.
  - Depth buffer under the third-person camera, so floors no longer cut
-@@ -40,6 +54,78 @@ up, fix or open up what it already does.
+@@ -40,6 +54,83 @@ up, fix or open up what it already does.
  - Longer, eased screen fades.
  - Screen shake can be turned off.
  
@@ -78,6 +78,10 @@ index 8ca7917..349ea90 100644
 +  through its ground from behind the leader; it takes the dust's colour, dark
 +  below the horizon (`crack_stage` in shaders/finish.comp, `CRACKED` in
 +  `src/qol/ambience.odin`).
++- **Views behind a map** *(not a game feature)*: a painted view that starts at
++  the screen's left side goes on past it in the wide view, turned over at the
++  edge (`wide_scenery` in `ps-recomp` wide.odin), and a map cleared to a bright
++  pure colour, which its own camera never shows, is cleared to a dim one.
 +- **HD opening movie** (`hd_movie`, on) *(not a game feature)*: the frames
 +  redrawn at 1280x960 (`hd/filme.1` and on), found by the picture the console
 +  shows, with Portuguese lines of their own (`ps-recomp` host/movie_hd.odin).
@@ -92,7 +96,8 @@ index 8ca7917..349ea90 100644
 +  its frame, legend, plates and place names, and fishing's menu; the
 +  traveller is scaled as the field's people are.
 +- **HD battle figures** *(not a game feature)*: `hd/luta.hd`, the numbers and
-+  words that spring out of a hit. They burst out large and settle, a little
++  words that spring out of a hit, the icons of the menus, the bag and the
++  spells, the enemy's bar and what else the first pack left out. They burst out large and settle, a little
 +  larger the more they are worth, red when the party is hit
 +  (`src/qol/popup.odin`, `hd_pop_add` in `ps-recomp` hd.odin).
 +- **Hit effects** (`hit_effects`, on) *(not a game feature)*: sparks, a flash
@@ -111,7 +116,7 @@ index 8ca7917..349ea90 100644
  ## Field
  
  - **Third-person camera** *(not a game feature)*: the game's own height
-@@ -162,8 +248,29 @@ up, fix or open up what it already does.
+@@ -162,8 +253,29 @@ up, fix or open up what it already does.
  - Skip black: full speed while the screen is all black.
  - Movies and streamed audio keep their normal pace.
  

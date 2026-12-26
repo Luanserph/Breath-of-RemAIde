@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/vers%C3%A3o-0.14-e8582a" alt="versão 0.14">
+  <img src="https://img.shields.io/badge/vers%C3%A3o-0.15-e8582a" alt="versão 0.15">
   <img src="https://img.shields.io/badge/estado-em%20desenvolvimento-ffb14e" alt="em desenvolvimento">
   <img src="https://img.shields.io/badge/licen%C3%A7a-GPL--3.0-5b2338" alt="GPL-3.0">
   <img src="https://img.shields.io/badge/n%C3%A3o%20inclui-o%20jogo-23142c" alt="não inclui o jogo">
@@ -79,7 +79,7 @@ Por cima vai o **volume**: luz e sombra em degraus de pixel, que arredondam bra�
 - **Clima:** limpo, chuva, neve ou mudando sozinho.
 - **Água** com reflexo, ondas e brilho do sol.
 - **Hora do dia:** do jeito do mapa, ou amanhecer, dia, entardecer, noite e ciclo completo.
-- **Cenários** com textura quatro vezes maior.
+- **Cenários** com textura quatro vezes maior, e vegetação repintada: folhas e lâminas de grama no lugar do borrão verde.
 
 <table>
   <tr>
@@ -99,10 +99,13 @@ Por cima vai o **volume**: luz e sombra em degraus de pixel, que arredondam bra�
 
 ### Menus e telas
 
+<p align="center"><img src="docs/img/titulo.jpg" alt="Tela de título: um dragão de folhas sobre um campo, em aquarela" width="100%"></p>
+
 <p align="center"><img src="docs/img/menu.png" alt="Menu do acampamento, antes e depois" width="100%"></p>
 
-- Janelas, letras, ícones e números refeitos em alta resolução.
-- Tela de título e filme de abertura em HD.
+- Janelas, letras, ícones e números refeitos em alta resolução, inclusive nas lojas e na batalha.
+- Tela de título nova: um dragão de folhas em aquarela, pintado para caber na tela larga.
+- Filme de abertura em HD.
 - Tela larga (16:9) no campo e na batalha, mostrando mais cenário.
 - Modo foto (F9), avanço rápido (F8) e linhas de TV para quem sente falta do tubo.
 
@@ -140,9 +143,11 @@ O mesmo painel é comandado por roteiros automáticos. É assim que dezenas de m
 
 ## Próximos passos
 
-- [ ] Ícones e letras que ainda estão no pixel antigo
-- [ ] Vegetação mais bem definida
+- [x] Ícones e letras que ainda estavam no pixel antigo
+- [x] Vegetação mais bem definida
+- [ ] Luz dos personagens vindo do mesmo lado do sol de cada mapa
 - [ ] Dragões em 3D com mais detalhe
+- [ ] Efeitos de magia em alta resolução
 
 ## O que não está aqui
 

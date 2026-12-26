@@ -1935,7 +1935,7 @@ index 0000000..3243bc8
 +	}
 +}
 diff --git a/psx/render/gpu.odin b/psx/render/gpu.odin
-index 273a2d7..01aea2d 100644
+index 273a2d7..9d73b1b 100644
 --- a/psx/render/gpu.odin
 +++ b/psx/render/gpu.odin
 @@ -308,6 +308,11 @@ target_index :: #force_inline proc(t: ^Target, x, y: i32) -> i32 {
@@ -2407,7 +2407,7 @@ index 273a2d7..01aea2d 100644
  		}
  		level_group(false)
  	}
-@@ -2271,10 +2432,54 @@ exec_rect :: proc(words: []u32) {
+@@ -2271,10 +2432,85 @@ exec_rect :: proc(words: []u32) {
  		w, h = 16, 16
  	}
  	sprite_rect(u, v, w, h, &m)
@@ -2435,8 +2435,32 @@ index 273a2d7..01aea2d 100644
 +			hd_draw(&t, &e, &m, art, x, y, w, h, {}, r, g, b, pen)
 +			continue
 +		}
++		if e.st.wide && finish_on && !m.textured && !m.semi && w >= 320 && h >= 200 && garish(r, g, b) {
++			// The colour a map is cleared to where its own camera never
++			// looks: a dim one of its kind is less of a hole.
++			rect_issue(&t, &e, &m, x, y, w, h, r / 8 + 6, g / 8 + 6, b / 8 + 8, u, v)
++			continue
++		}
  		rect_issue(&t, &e, &m, x, y, w, h, r, g, b, u, v)
  	}
++	if how := e.st.wide && m.textured ? wide_scenery(&e.st, &m, x, w, h) : 0; how != 0 {
++		tight, past := e.st.tight, e.st.past
++		e.st.tight, e.st.past = false, true
++		for &t in drawn_targets() {
++			if t.shift == 0 {
++				continue
++			}
++			for i in 1 ..= wide_margin() {
++				if how == 1 {
++					rect_issue(&t, &e, &m, x - i, y, 1, h, r, g, b, u + min(i, w) - 1, v)
++				} else if (i - 1) % w == 0 {
++					n := min(w, wide_margin() - i + 1)
++					rect_issue(&t, &e, &m, x - i - n + 1, y, n, h, r, g, b, u + w - n, v)
++				}
++			}
++		}
++		e.st.tight, e.st.past = tight, past
++	}
 +	if e.st.wide && m.textured && wide_sky(&e.st, &m, x, w) {
 +		e.st.tight, e.st.past = false, true
 +		for dx in ([2]i32{-WIDE_SKY, WIDE_SKY}) {
@@ -2459,10 +2483,17 @@ index 273a2d7..01aea2d 100644
 +			}
 +		}
 +	}
++}
++
++// A bright and pure colour, such as no sky has.
++@(private = "file")
++garish :: proc(r, g, b: $T) -> bool {
++	hi, lo := max(r, g, b), min(r, g, b)
++	return hi >= 120 && lo * 4 < hi && !(b == hi)
  }
  
  @(private)
-@@ -2372,6 +2577,7 @@ gp0_exec :: proc(words: []u32) {
+@@ -2372,6 +2608,7 @@ gp0_exec :: proc(words: []u32) {
  			}
  			b := read_vertex(cmd, &k, c2, false, &m, true)
  			depth_fill(([^]Vertex)(&b)[:1])
@@ -2470,7 +2501,7 @@ index 273a2d7..01aea2d 100644
  			e := plot_env()
  			for &t in drawn_targets() {
  				line_issue(&t, &e, &m, a, b)
-@@ -2403,10 +2609,19 @@ move_image :: proc(sx, sy, dx, dy, w, h: i32) #no_bounds_check {
+@@ -2403,10 +2640,19 @@ move_image :: proc(sx, sy, dx, dy, w, h: i32) #no_bounds_check {
  	if sx == dx && sy == dy {
  		return
  	}
@@ -2490,7 +2521,7 @@ index 273a2d7..01aea2d 100644
  	for &t in live_targets() {
  		if t.shift > 0 {
  			move_pixels(&t, t.rgb, sx, sy, dx, dy, w, h)
-@@ -2440,6 +2655,7 @@ vram_replace :: proc(src: ^[VRAM_W * VRAM_H]u16, keep := [4]i32{}) #no_bounds_ch
+@@ -2440,6 +2686,7 @@ vram_replace :: proc(src: ^[VRAM_W * VRAM_H]u16, keep := [4]i32{}) #no_bounds_ch
  	raster_sync()
  	x0, y0 := clamp(keep.x, 0, VRAM_W), clamp(keep.y, 0, VRAM_H)
  	x1, y1 := clamp(keep.x + keep.z, x0, VRAM_W), clamp(keep.y + keep.w, y0, VRAM_H)
@@ -2498,7 +2529,7 @@ index 273a2d7..01aea2d 100644
  	for y in i32(0) ..< VRAM_H {
  		row := vram[y * VRAM_W:][:VRAM_W]
  		from := src[y * VRAM_W:][:VRAM_W]
-@@ -2466,7 +2682,8 @@ vram_replace :: proc(src: ^[VRAM_W * VRAM_H]u16, keep := [4]i32{}) #no_bounds_ch
+@@ -2466,7 +2713,8 @@ vram_replace :: proc(src: ^[VRAM_W * VRAM_H]u16, keep := [4]i32{}) #no_bounds_ch
  			}
  			for y in b.y ..= b.w {
  				for x in b.x ..= b.z {
@@ -2508,7 +2539,7 @@ index 273a2d7..01aea2d 100644
  				}
  			}
  		}
-@@ -2480,7 +2697,15 @@ vram_replace :: proc(src: ^[VRAM_W * VRAM_H]u16, keep := [4]i32{}) #no_bounds_ch
+@@ -2480,7 +2728,15 @@ vram_replace :: proc(src: ^[VRAM_W * VRAM_H]u16, keep := [4]i32{}) #no_bounds_ch
  vram_put :: proc(x, y: i32, c: u16) #no_bounds_check {
  	raster_sync()
  	hi_touch(x, y, 1, 1)
@@ -2524,7 +2555,7 @@ index 273a2d7..01aea2d 100644
  	if target_count == 2 {
  		t := &targets[1]
  		n := i32(1) << t.shift
-@@ -2504,12 +2729,20 @@ vram_put_run :: proc(x0, y: i32, px: []u16) #no_bounds_check {
+@@ -2504,12 +2760,20 @@ vram_put_run :: proc(x0, y: i32, px: []u16) #no_bounds_check {
  	hi_touch(x, y, n, 1)
  	row := vram[(y & (VRAM_H - 1)) * VRAM_W + x:][:n]
  	set: u16 = gpu.set_mask ? 0x8000 : 0
@@ -2545,7 +2576,7 @@ index 273a2d7..01aea2d 100644
  	at := ((y & (VRAM_H - 1)) << k) * t.w + x << k
  	if !gpu.check_mask && hi && k == 1 {
  		// The usual 2x target: each pixel a 2x2 block.
-@@ -2554,3 +2787,5 @@ extra: struct {
+@@ -2554,3 +2818,5 @@ extra: struct {
  	shown:  int,
  	ready:  bool,
  }
@@ -11208,10 +11239,10 @@ index 0000000..2bce1af
 +}
 diff --git a/psx/render/wide.odin b/psx/render/wide.odin
 new file mode 100644
-index 0000000..a83e17f
+index 0000000..0ea81e4
 --- /dev/null
 +++ b/psx/render/wide.odin
-@@ -0,0 +1,270 @@
+@@ -0,0 +1,296 @@
 +// Widescreen (not a PS1 feature): the hi-res target's frame buffers hold a
 +// wider view than VRAM's, squeezed across by 3/4 about the screen's middle,
 +// which the host shows stretched back to 16:9. A frame buffer 320 pixels wide
@@ -11466,6 +11497,32 @@ index 0000000..a83e17f
 +sky: struct {
 +	at, clut: [2]i32,
 +	seen:     u64,
++}
++
++// A painted view behind the map (mountains, a sea) that starts at the screen's
++// left side: a large sprite of a page of its own, and the small ones under it.
++@(private = "file")
++scenery: struct {
++	at, clut: [2]i32,
++	seen:     u64,
++}
++
++// How the wide view goes on past the screen's left side with the sprite m, a
++// part of such a view: 0 not at all, 1 turned over at the edge, 2 repeated.
++@(private)
++wide_scenery :: proc(st: ^Draw_State, m: ^Prim_Mode, x, w, h: i32) -> int {
++	if m.semi || x != wide.x || st.tw_mask_x != 0 || st.tp != 1 {
++		return 0
++	}
++	at, clut := [2]i32{st.tex_x, st.tex_y}, [2]i32{m.clut_x, m.clut_y}
++	if w >= 200 && h >= 80 {
++		scenery.at, scenery.clut, scenery.seen = at, clut, cpu.vblanks()
++		return 1
++	}
++	if w > 64 || scenery.seen == 0 || scenery.at != at || scenery.clut != clut || cpu.vblanks() - scenery.seen >= SKY_VBLANKS {
++		return 0
++	}
++	return 2
 +}
 +
 +// Whether the sprite m of columns x ..< x + w is part of a sky, which the

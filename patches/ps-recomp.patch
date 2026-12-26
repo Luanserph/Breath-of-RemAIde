@@ -1322,10 +1322,10 @@ index 9c7fe0c..a37284d 100644
  	}
 diff --git a/psx/host/record_log.odin b/psx/host/record_log.odin
 new file mode 100644
-index 0000000..39201bb
+index 0000000..bf99814
 --- /dev/null
 +++ b/psx/host/record_log.odin
-@@ -0,0 +1,165 @@
+@@ -0,0 +1,167 @@
 +// What this run was like, in a file beside the game (record_log_open): the
 +// card and settings, where the time of the slow pictures went, the errors,
 +// and, should the game stop or fall, what it was doing. A few lines a minute;
@@ -1368,6 +1368,7 @@ index 0000000..39201bb
 +	work, most: time.Duration,
 +	sum:        [render.Spent]time.Duration,
 +	submits:    int,
++	layers:     f64,
 +	// The vblanks run, for the watcher, and when each came.
 +	beats:      u64,
 +	at:         [64]u8,
@@ -1399,11 +1400,12 @@ index 0000000..39201bb
 +	if rec.file == nil {
 +		return
 +	}
-+	spent, submits := render.spent_take()
++	spent, submits, layers := render.spent_take()
 +	rec.n += 1
 +	rec.work += work
 +	rec.most = max(rec.most, work)
 +	rec.submits += submits
++	rec.layers += layers
 +	for d, k in spent {
 +		rec.sum[k] += d
 +	}
@@ -1416,7 +1418,7 @@ index 0000000..39201bb
 +			rec.slow += 1
 +			fmt.fprintf(rec.file, "%.1f  lenta %.0f ms ", time.duration_seconds(time.tick_since(rec.start)), ms(work))
 +			spent_print(spent, 1)
-+			fmt.fprintfln(rec.file, " envios %d  %s", submits, where_)
++			fmt.fprintfln(rec.file, " envios %d camadas %.0f  %s", submits, layers, where_)
 +		}
 +	}
 +	if s := time.duration_seconds(time.tick_since(rec.mark)); s >= SPAN {
@@ -1424,8 +1426,8 @@ index 0000000..39201bb
 +		screen_note()
 +		fmt.fprintf(rec.file, "%.1f  %.1f/s  media %.2f ms  pior %.0f  atrasadas %d ", time.duration_seconds(time.tick_since(rec.start)), f64(rec.n) / s, ms(rec.work) / f64(n), ms(rec.most), rec.late)
 +		spent_print(rec.sum, n)
-+		fmt.fprintfln(rec.file, " envios %.1f  %s", f64(rec.submits) / f64(n), where_)
-+		rec.n, rec.late, rec.slow, rec.work, rec.most, rec.sum, rec.submits = 0, 0, 0, 0, 0, {}, 0
++		fmt.fprintfln(rec.file, " envios %.1f camadas %.1f  %s", f64(rec.submits) / f64(n), rec.layers / f64(n), where_)
++		rec.n, rec.late, rec.slow, rec.work, rec.most, rec.sum, rec.submits, rec.layers = 0, 0, 0, 0, 0, {}, 0, 0
 +		rec.mark = time.tick_now()
 +	}
 +}
@@ -9075,10 +9077,10 @@ index df728c8..2fe7ec2 100644
  }
 diff --git a/psx/render/spent.odin b/psx/render/spent.odin
 new file mode 100644
-index 0000000..c55d1e1
+index 0000000..1f35910
 --- /dev/null
 +++ b/psx/render/spent.odin
-@@ -0,0 +1,51 @@
+@@ -0,0 +1,59 @@
 +// Where a picture's time goes, for the host's record of the run
 +// (host/record_log.odin).
 +package psx_render
@@ -9105,6 +9107,9 @@ index 0000000..c55d1e1
 +spent: [Spent]time.Duration
 +@(private = "file")
 +sent: int
++// The boxes drawn, in pictures' worth.
++@(private = "file")
++laid: f64
 +// What the main thread is at, for the watcher.
 +doing: Doing
 +
@@ -9113,10 +9118,15 @@ index 0000000..c55d1e1
 +}
 +
 +// The time spent since last asked, and the times the card was sent work.
-+spent_take :: proc() -> (d: [Spent]time.Duration, n: int) {
-+	d, n = spent, sent
-+	spent, sent = {}, 0
++spent_take :: proc() -> (d: [Spent]time.Duration, n: int, layers: f64) {
++	d, n, layers = spent, sent, laid
++	spent, sent, laid = {}, 0, 0
 +	return
++}
++
++@(private)
++laid_add :: proc(pixels: i64, k: u32) {
++	laid += f64(pixels) / f64(max(wide.w * wide.h, 320 * 240) << (2 * k))
 +}
 +
 +// Wait for what was last sent with the fence.
@@ -10955,7 +10965,7 @@ index 0000000..4beb73a
 +	}
 +}
 diff --git a/psx/render/vk_target.odin b/psx/render/vk_target.odin
-index 469fbe3..9e3691f 100644
+index 469fbe3..32a2a10 100644
 --- a/psx/render/vk_target.odin
 +++ b/psx/render/vk_target.odin
 @@ -16,9 +16,11 @@
@@ -11098,7 +11108,24 @@ index 469fbe3..9e3691f 100644
  		at, size := vk.DeviceSize(imgs[i].x) * n, vk.DeviceSize(imgs[i].y)
  		if i == 0 && vk_passing(t) {
  			at = VK_PASS * n
-@@ -468,7 +521,15 @@ vk_target_submit :: proc() #no_bounds_check {
+@@ -457,18 +510,30 @@ vk_target_submit :: proc() #no_bounds_check {
+ 	first, top := queue_order()
+ 	// The box drawn, with the ghost layer's.
+ 	x0, y0, x1, y1 := t.w, t.h, i32(0), i32(0)
++	boxes: i64
+ 	if gh := &t.ghost; gh.lo.x < gh.hi.x && gh.lo.y < gh.hi.y {
+ 		x0, y0, x1, y1 = max(gh.lo.x, 0), max(gh.lo.y, 0), min(gh.hi.x, t.w), min(gh.hi.y, t.h)
+ 	}
+ 	for &p in q.prims[:q.prim_n] {
+-		x0, y0 = min(x0, max(p.box.x, 0)), min(y0, max(p.box.y, 0))
+-		x1, y1 = max(x1, min(p.box.z + 1, t.w)), max(y1, min(p.box.w + 1, t.h))
++		a, b := [2]i32{max(p.box.x, 0), max(p.box.y, 0)}, [2]i32{min(p.box.z + 1, t.w), min(p.box.w + 1, t.h)}
++		x0, y0 = min(x0, a.x), min(y0, a.y)
++		x1, y1 = max(x1, b.x), max(y1, b.y)
++		boxes += i64(max(b.x - a.x, 0)) * i64(max(b.y - a.y, 0))
+ 	}
++	laid_add(boxes, t.shift)
+ 	if x0 >= x1 || y0 >= y1 {
  		queue_reset()
  		return
  	}
@@ -11114,7 +11141,7 @@ index 469fbe3..9e3691f 100644
  	mem.copy(g.order.ptr, &q.order[0], q.prim_n * size_of(i32))
  	if q.portal_n > 0 {
  		mem.copy(g.ports.ptr, &q.portals[0], q.portal_n * size_of(Gpu_Portal))
-@@ -489,6 +550,13 @@ vk_target_submit :: proc() #no_bounds_check {
+@@ -489,6 +554,13 @@ vk_target_submit :: proc() #no_bounds_check {
  		k = i32(t.shift),
  		size = {f32(t.w), f32(t.h)},
  		w = t.w,
@@ -11128,7 +11155,7 @@ index 469fbe3..9e3691f 100644
  	}
  	push := Vk_Draw_Push {
  		prims     = g.prims.addr,
-@@ -507,7 +575,16 @@ vk_target_submit :: proc() #no_bounds_check {
+@@ -507,7 +579,16 @@ vk_target_submit :: proc() #no_bounds_check {
  		vk_pass_rows(t, x0, y0, x1, y1, true)
  	}
  	core.vk_begin(cmd, g.fence)
@@ -11146,7 +11173,7 @@ index 469fbe3..9e3691f 100644
  	core.vk_barrier(cmd)
  	area := vk.Rect2D{{x0, y0}, {u32(x1 - x0), u32(y1 - y0)}}
  	atts: [len(VK_IMAGES)]vk.RenderingAttachmentInfo
-@@ -573,7 +650,11 @@ vk_target_submit :: proc() #no_bounds_check {
+@@ -573,7 +654,11 @@ vk_target_submit :: proc() #no_bounds_check {
  	}
  	vk.CmdEndRendering(cmd)
  	core.vk_barrier(cmd)
@@ -11159,7 +11186,7 @@ index 469fbe3..9e3691f 100644
  	host := vk.MemoryBarrier {
  		sType         = .MEMORY_BARRIER,
  		srcAccessMask = {.MEMORY_WRITE},
-@@ -581,8 +662,7 @@ vk_target_submit :: proc() #no_bounds_check {
+@@ -581,8 +666,7 @@ vk_target_submit :: proc() #no_bounds_check {
  	}
  	vk.CmdPipelineBarrier(cmd, {.ALL_COMMANDS}, {.HOST}, {}, 1, &host, 0, nil, 0, nil)
  	core.vk_submit(cmd, g.fence, 0, 0)
@@ -11169,7 +11196,7 @@ index 469fbe3..9e3691f 100644
  	if passing {
  		vk_pass_rows(t, x0, y0, x1, y1, false)
  	}
-@@ -633,9 +713,9 @@ vk_frame :: proc(slot: int, x, y, w, h: i32) {
+@@ -633,9 +717,9 @@ vk_frame :: proc(slot: int, x, y, w, h: i32) {
  	(^Vk_Frame_Uni)(g.frame_uni.ptr)^ = {
  		area   = {x, y, w, h},
  		size_k = {t.w, t.h, i32(t.shift), 0},
@@ -11181,7 +11208,7 @@ index 469fbe3..9e3691f 100644
  		grade  = cols,
  	}
  	intrinsics.volatile_store((^u32)(g.frame_lit.ptr), 0)
-@@ -673,7 +753,7 @@ vk_frame :: proc(slot: int, x, y, w, h: i32) {
+@@ -673,7 +757,7 @@ vk_frame :: proc(slot: int, x, y, w, h: i32) {
  		bright = g.frame_lit.addr,
  		uni    = g.frame_uni.addr,
  	}
@@ -11190,7 +11217,7 @@ index 469fbe3..9e3691f 100644
  		vk_blur(&push, g.glow, false, w, h, t.shift)
  	}
  	if post.focus > 0 {
-@@ -689,8 +769,7 @@ vk_frame :: proc(slot: int, x, y, w, h: i32) {
+@@ -689,8 +773,7 @@ vk_frame :: proc(slot: int, x, y, w, h: i32) {
  	}
  	vk.CmdPipelineBarrier(cmd, {.ALL_COMMANDS}, {.HOST}, {}, 1, &host, 0, nil, 0, nil)
  	core.vk_submit(cmd, g.fence, 0, 0)
@@ -11200,7 +11227,7 @@ index 469fbe3..9e3691f 100644
  	g.bright[f.mark % FRAME_MARKS] = intrinsics.volatile_load((^u32)(g.frame_lit.ptr)) != 0
  }
  
-@@ -730,3 +809,301 @@ vk_frame_bright :: proc(mark: int) -> (bright, known: bool) {
+@@ -730,3 +813,301 @@ vk_frame_bright :: proc(mark: int) -> (bright, known: bool) {
  	}
  	return g.bright[mark % FRAME_MARKS], true
  }

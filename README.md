@@ -5,7 +5,7 @@
 <p align="center"><b>Um remake HD-2D de fã, feito em cima de Breath of Fire IV.</b></p>
 
 <p align="center">
-  Versão 0.17 · em desenvolvimento · <a href="README.en.md">English</a> · <a href="docs/INSTALAR.md">Instalar</a> · <a href="MUDANCAS.md">Diário de mudanças</a>
+  Versão 0.18 · em desenvolvimento · <a href="README.en.md">English</a> · <a href="docs/INSTALAR.md">Instalar</a> · <a href="MUDANCAS.md">Diário de mudanças</a>
 </p>
 
 <p align="center"><img src="docs/img/dragao.webp" alt="O dragão vermelho nasce do círculo mágico, passa na frente da lua e cospe fogo" width="100%"></p>

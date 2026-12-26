@@ -1,5 +1,5 @@
 diff --git a/docs/port-changes.md b/docs/port-changes.md
-index 8ca7917..3d6e8c6 100644
+index 8ca7917..6ddf81c 100644
 --- a/docs/port-changes.md
 +++ b/docs/port-changes.md
 @@ -24,14 +24,28 @@ up, fix or open up what it already does.
@@ -124,7 +124,7 @@ index 8ca7917..3d6e8c6 100644
  ## Field
  
  - **Third-person camera** *(not a game feature)*: the game's own height
-@@ -162,8 +261,33 @@ up, fix or open up what it already does.
+@@ -162,8 +261,35 @@ up, fix or open up what it already does.
  - Skip black: full speed while the screen is all black.
  - Movies and streamed audio keep their normal pace.
  
@@ -153,6 +153,8 @@ index 8ca7917..3d6e8c6 100644
 +
 +- The debug menu's Party page puts any of the six in the party (Fou-Lu alone)
 +  and loads the map again with them.
++- Skill cinematics are told apart by the skill, not by the first file they load,
++  which several share; `skip_seen` is off unless asked for (`[battle] scenes`).
 +- `registro.txt` (`host/record_log.odin`): each run's pace, slow pictures, where
 +  their time went, and what the game was doing if it stopped or fell.
  - `BOF4_DEBUG_DIR` input recording and F12 snapshots (picture, RAM, VRAM);
@@ -1399,7 +1401,7 @@ index 99ed751..ddcac78 100644
  	x, y := row_at(cursor)
  	game_routine(CURSOR_DRAW, {u32(x - 20), u32(y - 2), CURSOR_W, CURSOR_H, 0})
 diff --git a/port/src/qol/cinematics.odin b/port/src/qol/cinematics.odin
-index 74cccbe..20c5ee7 100644
+index 74cccbe..020a04b 100644
 --- a/port/src/qol/cinematics.odin
 +++ b/port/src/qol/cinematics.odin
 @@ -10,10 +10,12 @@
@@ -1415,7 +1417,41 @@ index 74cccbe..20c5ee7 100644
  import spu "ps:psx/spu"
  
  import "ps:core"
-@@ -36,7 +38,7 @@ CINEMATICS_ALL :: (1 << (LAST_CINEMATIC - FIRST_CINEMATIC + 1)) - 1
+@@ -27,16 +29,39 @@ LAST_CINEMATIC :: 0x72
+ @(private = "file")
+ MAGRET_FILE :: 0xf
+ 
+-// The config's `seen` with every cinematic.
++// The skills with one, a bit each in the config's `scenes`, in order, then
++// 211. Which skill plays is the game's to say, not its first file: the first
++// file loaded is the same for several of them.
++@(private = "file")
++FIRST_SKILL :: 60
++@(private = "file")
++LAST_SKILL :: 75
++@(private = "file")
++OTHER_SKILL :: 211
++// The config's `scenes` with every cinematic.
+ @(private)
+-CINEMATICS_ALL :: (1 << (LAST_CINEMATIC - FIRST_CINEMATIC + 1)) - 1
++CINEMATICS_ALL :: (1 << (LAST_SKILL - FIRST_SKILL + 2)) - 1
++
++@(private = "file")
++skill_bit :: proc() -> int {
++	if cpu.lbu(ACTION_KIND) != 4 {
++		return 0
++	}
++	switch s := cpu.lhu(ACTION_SKILL); s {
++	case FIRST_SKILL ..= LAST_SKILL:
++		return 1 << (s - FIRST_SKILL)
++	case OTHER_SKILL:
++		return 1 << (LAST_SKILL - FIRST_SKILL + 1)
++	}
++	return 0
++}
+ 
+ // Longest a skip may run without reaching MAGRET (a minute at 60 a second),
+ // in case a cinematic ends some other way.
  @(private = "file")
  SKIP_LIMIT :: 3600
  
@@ -1424,7 +1460,7 @@ index 74cccbe..20c5ee7 100644
  cinematics: struct {
  	// The cinematic playing (its bit in the config's `seen`), or 0.
  	playing:  int,
-@@ -44,6 +46,95 @@ cinematics: struct {
+@@ -44,6 +69,95 @@ cinematics: struct {
  	skipped:  int,
  	// The battle loaded MAGRET since the last vblank.
  	returned: bool,
@@ -1520,7 +1556,7 @@ index 74cccbe..20c5ee7 100644
  }
  
  @(private)
-@@ -61,14 +152,35 @@ cinematics_read :: proc(lba: u32) {
+@@ -61,16 +175,39 @@ cinematics_read :: proc(lba: u32) {
  	}
  	if lba == cpu.lw(FILE_TABLE + MAGRET_FILE * 4) {
  		cinematics.returned = true
@@ -1551,12 +1587,18 @@ index 74cccbe..20c5ee7 100644
  	}
  	for f in u32(FIRST_CINEMATIC) ..= LAST_CINEMATIC {
  		if lba == cpu.lw(FILE_TABLE + f * 4) {
- 			cinematics.playing = 1 << (f - FIRST_CINEMATIC)
+-			cinematics.playing = 1 << (f - FIRST_CINEMATIC)
+-			if config.battle_skip_seen && config.battle_seen & cinematics.playing != 0 {
++			cinematics.playing = skill_bit()
 +			scene_begin()
- 			if config.battle_skip_seen && config.battle_seen & cinematics.playing != 0 {
++			// One asked for in the debug menu is there to be watched.
++			if config.battle_skip_seen && config.battle_seen & cinematics.playing != 0 && !debug_casting() {
  				cinematics.skipped = 0
++				host.osd_toast(say("Pulando a cena, que voce ja viu", "Skipping a scene you have seen"))
  			}
-@@ -79,6 +191,7 @@ cinematics_read :: proc(lba: u32) {
+ 			return
+ 		}
+@@ -79,6 +216,7 @@ cinematics_read :: proc(lba: u32) {
  
  @(private)
  cinematics_vblank :: proc() {
@@ -1564,8 +1606,17 @@ index 74cccbe..20c5ee7 100644
  	if cinematics.playing == 0 {
  		cinematics.returned = false
  		return
+@@ -101,7 +239,7 @@ cinematics_vblank :: proc() {
+ 	if cinematics.skipped < 0 && config.battle_seen & cinematics.playing == 0 {
+ 		config.battle_seen |= cinematics.playing
+ 		buf: [16]u8
+-		config_write({{"battle", "seen", strconv.write_int(buf[:], i64(config.battle_seen), 10)}})
++		config_write({{"battle", "scenes", strconv.write_int(buf[:], i64(config.battle_seen), 10)}})
+ 	}
+ 	cinematics.playing = 0
+ 	cinematics.skipped = -1
 diff --git a/port/src/qol/config.odin b/port/src/qol/config.odin
-index e2cd88a..aafe56e 100644
+index e2cd88a..7617300 100644
 --- a/port/src/qol/config.odin
 +++ b/port/src/qol/config.odin
 @@ -12,6 +12,8 @@
@@ -1636,6 +1687,15 @@ index e2cd88a..aafe56e 100644
  //   instant = false        ; show each page of a message at once
  //   hold_to_advance = true ; holding confirm reveals and turns pages
  //   subtitles = true       ; English lines under the opening movie's
+@@ -72,7 +114,7 @@
+ //   quick_victory = true   ; short EXP and zenny counts, and the results
+ //                          ; go on by themselves after a moment
+ //   damage_numbers = true  ; damage and healing numbers over combatants
+-//   skip_seen = true       ; hurry through a skill's cinematic (a dragon
++//   skip_seen = false      ; hurry through a skill's cinematic (a dragon
+ //                          ; transformation) after it has played once
+ //   sure_learn = true      ; seeing a learnable enemy skill always teaches
+ //                          ; it, no Guard needed (a guarding member learns
 @@ -214,6 +256,27 @@ Config :: struct {
  	window_depth_of_field: bool,
  	window_color_grade:    bool,
@@ -1706,7 +1766,7 @@ index e2cd88a..aafe56e 100644
  	disc_instant_loading   = true,
  	disc_skip_black        = true,
  	encounter_rate         = 1,
-@@ -289,6 +372,7 @@ config := Config {
+@@ -289,11 +372,11 @@ config := Config {
  	text_subtitles         = true,
  	text_descriptions      = true,
  	battle_speed           = 1,
@@ -1714,7 +1774,12 @@ index e2cd88a..aafe56e 100644
  	battle_quick_turns     = true,
  	battle_quick_idle      = true,
  	battle_quick_victory   = true,
-@@ -361,6 +445,9 @@ boot :: proc() -> bool {
+ 	battle_damage_numbers  = true,
+-	battle_skip_seen       = true,
+ 	battle_sure_learn      = true,
+ 	battle_guard_ap        = true,
+ 	battle_examine         = true,
+@@ -361,6 +444,9 @@ boot :: proc() -> bool {
  	}
  	config_boot = config
  	render.hardware_renderer = config.window_hardware
@@ -1724,7 +1789,7 @@ index e2cd88a..aafe56e 100644
  	return true
  }
  
-@@ -368,17 +455,27 @@ boot :: proc() -> bool {
+@@ -368,17 +454,27 @@ boot :: proc() -> bool {
  init :: proc() -> bool {
  	masters_init()
  	host.vblank_hook = vblank
@@ -1753,7 +1818,7 @@ index e2cd88a..aafe56e 100644
  }
  
  // Follow the game's state once per emulated vblank.
-@@ -399,6 +496,7 @@ vblank :: proc() {
+@@ -399,6 +495,7 @@ vblank :: proc() {
  	combo_menu_vblank()
  	balance_vblank()
  	autoplay_vblank()
@@ -1761,7 +1826,7 @@ index e2cd88a..aafe56e 100644
  	interiors_vblank()
  	pressed := panel_vblank()
  	journal_select(pressed)
-@@ -453,8 +551,68 @@ apply_setting :: proc(section, key, value: string) -> bool {
+@@ -453,8 +550,68 @@ apply_setting :: proc(section, key, value: string) -> bool {
  		return parse_bool(value, &config.window_depth_of_field)
  	case section == "window" && key == "color_grade":
  		return parse_bool(value, &config.window_color_grade)
@@ -1830,7 +1895,16 @@ index e2cd88a..aafe56e 100644
  	case section == "window":
  		return apply_window_setting(key, value)
  	case section == "audio" && key == "latency_ms":
-@@ -541,6 +699,8 @@ apply_setting :: proc(section, key, value: string) -> bool {
+@@ -530,6 +687,8 @@ apply_setting :: proc(section, key, value: string) -> bool {
+ 	case section == "battle" && key == "zenny_rate":
+ 		return parse_range(value, 0, MAX_RATE, &config.battle_zenny_rate)
+ 	case section == "battle" && key == "seen":
++		return true // by file, before `scenes`: it took one scene for another
++	case section == "battle" && key == "scenes":
+ 		return parse_int(value, 0, CINEMATICS_ALL, &config.battle_seen)
+ 	case section == "battle" && key == "combos":
+ 		return parse_int(value, 0, COMBOS_ALL, &config.battle_combos)
+@@ -541,6 +700,8 @@ apply_setting :: proc(section, key, value: string) -> bool {
  		return parse_bool(value, &config.battle_balance)
  	case section == "battle" && key == "combo_uses":
  		return parse_combo_uses(value, &config.battle_combo_uses)
@@ -1839,7 +1913,7 @@ index e2cd88a..aafe56e 100644
  	case section == "minigame" && key == "speed":
  		return parse_range(value, core.AUDIO_MIN_SPEED, 1, &config.minigame_speed)
  	case section == "text" && key == "instant":
-@@ -549,6 +709,14 @@ apply_setting :: proc(section, key, value: string) -> bool {
+@@ -549,6 +710,14 @@ apply_setting :: proc(section, key, value: string) -> bool {
  		return parse_bool(value, &config.text_hold_to_advance)
  	case section == "text" && key == "subtitles":
  		return parse_bool(value, &config.text_subtitles)
@@ -1854,7 +1928,7 @@ index e2cd88a..aafe56e 100644
  	case section == "text" && key == "descriptions":
  		return parse_bool(value, &config.text_descriptions)
  	case section == "camera" && key == "rotate_speed":
-@@ -602,6 +770,8 @@ apply_window_setting :: proc(key, value: string) -> bool {
+@@ -602,6 +771,8 @@ apply_window_setting :: proc(key, value: string) -> bool {
  		return parse_bool(value, &w.fullscreen)
  	case "pause_unfocused":
  		return parse_bool(value, &w.pause_unfocused)
@@ -1863,7 +1937,7 @@ index e2cd88a..aafe56e 100644
  	case "scale":
  		switch value {
  		case "fit":
-@@ -693,3 +863,30 @@ parse_range :: proc(value: string, lo, hi: f64, out: ^f64) -> bool {
+@@ -693,3 +864,30 @@ parse_range :: proc(value: string, lo, hi: f64, out: ^f64) -> bool {
  	out^ = v
  	return true
  }
@@ -1896,10 +1970,10 @@ index e2cd88a..aafe56e 100644
 +}
 diff --git a/port/src/qol/debug.odin b/port/src/qol/debug.odin
 new file mode 100644
-index 0000000..f6269ab
+index 0000000..035974b
 --- /dev/null
 +++ b/port/src/qol/debug.odin
-@@ -0,0 +1,1094 @@
+@@ -0,0 +1,1100 @@
 +// Debug mode (not a PS1 feature): F10 opens a menu over the field or a battle
 +// to go to any map, start any battle, turn features on and off and keep the
 +// party safe while testing. It is driven by the keyboard alone (arrows, Page
@@ -2139,6 +2213,12 @@ index 0000000..f6269ab
 +ACT_ATTACK :: 1
 +@(private = "file")
 +ACT_MAGIC :: 4
++
++// Whether the next attack turns into a skill chosen here.
++@(private)
++debug_casting :: proc() -> bool {
++	return dbg.spell != 0
++}
 +
 +// As the party's commands are in, the first attack among them turns into the
 +// skill chosen.

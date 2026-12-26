@@ -1,166 +1,138 @@
 <p align="center">
-  <img src="docs/img/capa.jpg" alt="Capa de Breath of Embers: o grupo reunido numa clareira da floresta" width="520">
+  <img src="docs/img/capa.jpg" alt="Capa de Breath of Embers: o grupo reunido numa clareira da floresta" width="560">
 </p>
+
+<p align="center"><b>Um remake HD-2D de fã, feito em cima de Breath of Fire IV.</b></p>
 
 <p align="center">
-  <b>Um remake HD-2D de fã, feito em cima de Breath of Fire IV.</b><br>
+  Versão 0.16 · em desenvolvimento · <a href="README.en.md">English</a> · <a href="docs/INSTALAR.md">Instalar</a> · <a href="MUDANCAS.md">Diário de mudanças</a>
 </p>
 
-<p align="center">
-  <img src="https://img.shields.io/badge/vers%C3%A3o-0.15-e8582a" alt="versão 0.15">
-  <img src="https://img.shields.io/badge/estado-em%20desenvolvimento-ffb14e" alt="em desenvolvimento">
-  <img src="https://img.shields.io/badge/licen%C3%A7a-GPL--3.0-5b2338" alt="GPL-3.0">
-  <img src="https://img.shields.io/badge/n%C3%A3o%20inclui-o%20jogo-23142c" alt="não inclui o jogo">
-</p>
-
-<p align="center">
-  <a href="#antes-e-depois">Antes e depois</a> ·
-  <a href="#por-que-eu-fiz-isto">Por que eu fiz isto</a> ·
-  <a href="#o-que-mudou">O que mudou</a> ·
-  <a href="#como-está-sendo-feito">Como está sendo feito</a> ·
-  <a href="#próximos-passos">Próximos passos</a> ·
-  <a href="docs/INSTALAR.md">Instalar</a> ·
-  <a href="README.en.md"><b>English</b></a>
-</p>
-
----
-
-## Antes e depois
-
-Mesma cena e mesma câmera. À esquerda da barra, a imagem do PlayStation em 320x240. À direita, o Breath of Embers.
-
-<p align="center"><img src="docs/img/barra-vila.gif" alt="Barra passando sobre a vila: do original para o remake" width="100%"></p>
-
-<table>
-  <tr>
-    <td width="50%"><img src="docs/img/barra-batalha.gif" alt="Batalha, antes e depois"></td>
-    <td width="50%"><img src="docs/img/barra-lago.gif" alt="Lago, antes e depois"></td>
-  </tr>
-</table>
-
-> **Quer puxar a barra você mesmo?** O GitHub não deixa um README ter partes interativas. Baixe o repositório e abra [`docs/comparador.html`](docs/comparador.html) no navegador: são nove cenas para arrastar.
-
-## Por que eu fiz isto
+<p align="center"><img src="docs/img/dragao.webp" alt="O dragão vermelho nasce do círculo mágico, passa na frente da lua e cospe fogo" width="100%"></p>
 
 Breath of Fire IV fez parte da minha infância. Foi nele que me apaixonei por pixel art, e até hoje, para mim, as animações dele estão entre as melhores que já vi.
 
-É uma pena que a franquia tenha sido esquecida. Para matar essa vontade de ver algo novo, decidi embarcar nesta jornada junto com o Claude, e está sendo uma experiência muito boa.
+É uma pena que a franquia tenha sido esquecida. Para matar essa vontade de ver algo novo, decidi embarcar nesta jornada junto com o Claude, e está sendo uma experiência muito boa. Eu só queria fazer, em cima do BoF IV, algo que tivesse a minha cara.
 
-Estou construindo nos meus moldes. Eu só queria fazer, em cima do BoF IV, algo que tivesse a minha cara. Mas nada aqui é definitivo: **tudo é reversível e alterável**. Se você prefere o pixel original, a câmera original ou o jogo sem partícula nenhuma, é só desligar.
+O nome vem daí. O fogo ficou esquecido, mas a brasa continua acesa.
 
-Sempre fiz com muito amor e vou continuar me dedicando. Espero que agrade a maior parte de quem também guarda esse jogo na memória.
+## O mesmo lugar, camada por camada
 
-O nome vem daí: o fogo ficou esquecido, mas a brasa continua acesa.
+<p align="center"><img src="docs/img/camadas.webp" alt="A vila sendo montada em oito etapas, da imagem do PlayStation até a imagem final" width="100%"></p>
 
-## O que mudou
+A cena acima é uma das vilas do jogo. A primeira imagem é o que o PlayStation mostrava, em 320x240. Daí em diante cada camada entra sozinha, com o jogo rodando, para dar para ver o que cada uma faz:
 
-### Personagens: pixel art respeitada
+1. **O desenho.** Personagens e letras passam para a resolução da tela, só com as cores que já estavam neles.
+2. **O chão.** Pedra, grama e madeira ganham quatro vezes mais detalhe. São 1.951 páginas de textura refeitas, de todos os mapas, arenas, chefes e cenas de dragão. Na vegetação pintamos folha por folha, porque o verde borrado era o que mais entregava a idade.
+3. **A sombra.** No original todo mundo pisa numa mancha preta redonda. Aqui cada um projeta a própria silhueta, e o encontro da parede com o chão escurece.
+4. **A luz.** Raios de sol entram pelo cenário e sombras de nuvem passam devagar pelo chão.
+5. **A água.** O riacho reflete a margem e as pessoas, e ondula.
+6. **O ar.** Pólen, folhas, pétalas e, às vezes, uma borboleta.
+7. **A lente.** Foco no grupo, com o resto levemente fora, como numa maquete fotografada de perto.
 
-Todo sprite do jogo (grupo, moradores, inimigos, chefes) é redesenhado em alta resolução na hora, usando só as cores do desenho original. As animações são as mesmas, quadro a quadro. Você escolhe o estilo:
+Qualquer uma dessas camadas pode ser desligada. Desligando todas, você volta para a primeira imagem.
+
+## Andando
+
+<p align="center"><img src="docs/img/andando.webp" alt="Tela dividida: o mesmo passeio pela vila no original e no remake, ao mesmo tempo" width="100%"></p>
+
+O mesmo passeio, com os mesmos comandos, nos dois lados da barra. Para puxar a barra você mesmo, baixe o repositório e abra o [`docs/comparador.html`](docs/comparador.html) no navegador. São nove cenas.
+
+## Os sprites continuam sprites
+
+<p align="center"><img src="docs/img/nina.webp" alt="A animação de batalha da Nina de perto: original à esquerda, remake à direita" width="100%"></p>
+
+Esta foi a parte em que mais voltamos atrás.
+
+Numa das primeiras versões, os retratos dos personagens foram refeitos em alta resolução. Ficaram nítidos e ficaram errados: o rosto deformava, não era mais a Nina. Eu disse "se não der para fazer algo fiel, não mexa", e o desenho original voltou para o lugar. Desde então isso virou regra. Outra regra nasceu junto: nada pode ficar com cara de massinha.
+
+Por isso o sprite novo é calculado a partir do antigo, no momento em que aparece na tela, com a paleta dele. Os quadros da animação são os mesmos de 2000, na mesma ordem e no mesmo tempo. O que mudou é que o degrau do pixel ficou com metade do tamanho e o corpo ganhou volume: um lado mais claro, outro mais escuro, em degraus de pixel, vindo do mesmo lado do sol daquele mapa.
 
 <p align="center"><img src="docs/img/estilos-de-sprite.png" alt="Os três estilos de sprite lado a lado" width="100%"></p>
 
-| Estilo | Como fica |
-|---|---|
-| **Pixel perfeito** | o pixel original, quadrado e nítido, sem mexer em nada |
-| **Pixel definido** (padrão) | pixel com metade do tamanho, ainda pixelado |
-| **Liso** | os degraus dos pixels viram curvas |
+Um amigo pediu a opção de pixel perfeito, e ela está lá, junto com as linhas de TV de tubo. Também tem o estilo liso, para quem prefere.
 
-Por cima vai o **volume**: luz e sombra em degraus de pixel, que arredondam braços, pernas e roupa sem mudar o desenho. A força é ajustável.
+## Os dragões
 
-<p align="center"><img src="docs/img/volume.png" alt="Personagem e cavalo antes e depois do volume" width="100%"></p>
+As cenas de dragão são filmadas de perto, e por isso eram a parte que mais sofria numa tela grande.
 
-### Mundo: luz, ar e água
+O dragão vermelho da abertura desta página é um desenho só, de 256 por 256 pixels, onde cabem asa, escama, garra e dente. O jogo pinta esse desenho com sete paletas de dezesseis cores, uma para cada parte do corpo. Na primeira tentativa de passar para HD, o programa confundiu duas paletas parecidas e a garganta saiu verde-esmeralda. Agora cada parte usa a sua. O mesmo foi feito nas outras cenas de dragão: são dezesseis ao todo.
 
-<p align="center"><img src="docs/img/campo.gif" alt="Caminhando pela vila com luz, partículas e foco de câmera" width="100%"></p>
+O rastro das asas também deu trabalho. O jogo faz esse efeito copiando a imagem anterior e girando um pouquinho, quadro após quadro. Em tela larga a cópia acabava numa linha reta; hoje ela se apaga no escuro.
 
-- **Acabamento HD-2D:** raios de luz, sombra de nuvens passando no chão, foco de câmera, brilho e sombra de contato.
-- **Cada lugar tem o seu ar:** folhas na mata, pétalas e borboletas na vila, areia no deserto, brasa no vulcão, neve, gotas na caverna. São 16 ambientes, com formas e movimentos diferentes, não só cores.
-- **Clima:** limpo, chuva, neve ou mudando sozinho.
-- **Água** com reflexo, ondas e brilho do sol.
-- **Hora do dia:** do jeito do mapa, ou amanhecer, dia, entardecer, noite e ciclo completo.
-- **Cenários** com textura quatro vezes maior, e vegetação repintada: folhas e lâminas de grama no lugar do borrão verde.
+### Uma carinha escondida desde 2000
 
-<table>
-  <tr>
-    <td width="50%"><img src="docs/img/chuva.gif" alt="Chuva caindo na vila"><br><sub><b>Chuva.</b> A luz esfria e as gotas marcam o chão.</sub></td>
-    <td width="50%"><img src="docs/img/agua.gif" alt="Lago com reflexo e ondas"><br><sub><b>Água.</b> Ondas, reflexo e névoa sobre o lago.</sub></td>
-  </tr>
-</table>
+<p align="center"><img src="docs/img/carinha.png" alt="Textura da cabeça de um dragão. No lugar do olho, uma carinha desenhada com dois risquinhos e uma boca" width="100%"></p>
 
-### Batalha
+Abrindo as texturas de outro dragão, achamos isto. No lugar do olho, alguém da equipe desenhou uma carinha. Até onde eu vi, no jogo o olho fica por cima e ninguém vê.
 
-<p align="center"><img src="docs/img/batalha.gif" alt="Um turno de batalha com os novos números e efeitos de impacto" width="100%"></p>
+Em outra textura, a do círculo mágico, os pedaços do chão estão numerados à mão, de 1 a 36, para quem fosse montar a cena não se perder.
 
-- Números de dano novos, que saltam e assentam.
-- Faíscas, clarão e tremor curto quando o golpe acerta.
-- Sombra macia no lugar da mancha preta.
-- Arenas em alta resolução.
+Achar essas coisas lembra que teve gente ali. É por causa delas que a primeira preocupação deste projeto é não apagar o que já estava bom.
 
-### Menus e telas
+## Cada lugar tem o seu ar
+
+<p align="center"><img src="docs/img/lugares.webp" alt="Seis lugares do jogo em movimento, cada um com o seu clima" width="100%"></p>
+
+Na primeira versão todo mapa tinha a mesma poeirinha, só mudava a cor. Ficou sem graça. Hoje são dezesseis tipos de lugar, e cada um se move do seu jeito: a folha cai girando, a areia passa rasteira em rajadas, a brasa sobe tremendo, a gota da caverna pinga e some.
+
+<p align="center"><img src="docs/img/dia.webp" alt="A vila do amanhecer até a noite" width="100%"></p>
+
+A hora do dia pode seguir o mapa, como no original, ou correr sozinha num ciclo de 24 minutos. De noite o grupo carrega uma luz.
+
+## Batalha
+
+<p align="center"><img src="docs/img/batalha.webp" alt="Um turno de batalha com os números novos e os efeitos de impacto" width="100%"></p>
+
+O golpe agora tem peso: faísca, um clarão curto e um tremor. Os números de dano foram redesenhados e saltam antes de assentar.
+
+Aqui quase estragamos uma coisa do jogo. Eu mandei um print de umas colunas coloridas em volta da Nina quando ela conjurava, achando que era problema de textura, e o Claude concordou comigo. Fomos olhar o disco e nós dois estávamos errados: elas são o anel de conjuração original, feito de ladrilhos com as cores dela. Em vez de sumir, o anel virou luz.
+
+## Menus e título
 
 <p align="center"><img src="docs/img/titulo.jpg" alt="Tela de título: um dragão de folhas sobre um campo, em aquarela" width="100%"></p>
 
+A tela de título ganhou uma aquarela com um dragão de folhas. Por dentro, janelas, letras, números e ícones foram refeitos um por um, no mesmo lugar e com as mesmas cores. Quem jogou deve achar tudo sem procurar.
+
 <p align="center"><img src="docs/img/menu.png" alt="Menu do acampamento, antes e depois" width="100%"></p>
 
-- Janelas, letras, ícones e números refeitos em alta resolução, inclusive nas lojas e na batalha.
-- Tela de título nova: um dragão de folhas em aquarela, pintado para caber na tela larga.
-- Filme de abertura em HD.
-- Tela larga (16:9) no campo e na batalha, mostrando mais cenário.
-- Modo foto (F9), avanço rápido (F8) e linhas de TV para quem sente falta do tubo.
+## O que deu errado no caminho
 
-A lista completa, versão por versão, está em [`MUDANCAS.md`](MUDANCAS.md).
+Algumas histórias, porque o resultado sozinho não conta como foi:
+
+- **O cânion furado.** Com a câmera livre apareceram buracos brancos no chão do cânion, na descida depois do deserto. Não era erro nosso: o cenário original tem frestas entre as rampas e as paredes, só que a câmera fixa nunca passava por ali. Tapamos com poeira e sombra.
+- **A mata que virou lago.** Numa floresta apareceram losangos azulados debaixo das árvores. O programa ainda media a altura da água pelo mapa anterior e achava que a grama estava no fundo de um lago.
+- **O círculo que não fechava.** Quando o grupo troca de mapa, um círculo preto se fecha em volta dele. Na tela larga sobrava paisagem nos cantos. E às vezes faltava uma fatia, porque o programa confundia um canto do círculo com uma pedra do cenário.
+- **O moinho cortado.** Em tela larga, o céu pintado atrás do moinho acabava antes da tela. Quem desenhou em 2000 não tinha como saber que alguém ia olhar para o lado.
+
+A lista completa está no [diário de mudanças](MUDANCAS.md).
 
 ## Como está sendo feito
 
-O ponto de partida é o [bof4-recomp](https://github.com/plaught-armor/bof4-recomp), que transforma o código do jogo de PS1 em um programa nativo de PC. Dele vêm a base técnica, a câmera em terceira pessoa e boa parte das opções de conforto. O Breath of Embers é a camada de cima: a imagem, o ambiente, os efeitos, a interface e as ferramentas de teste.
+A base é o [bof4-recomp](https://github.com/plaught-armor/bof4-recomp), do plaught-armor, que transforma o código do jogo de PS1 em um programa nativo de PC. Dele vêm a fundação técnica, a câmera em terceira pessoa e muitas das opções de conforto. O Breath of Embers é a camada de cima.
 
-Eu dirijo: escolho o rumo, jogo, aponto o que está errado e digo o que tem que ficar como era. O [Claude](https://claude.com) escreve o código e testa.
+Sim, tem IA nisto, e prefiro dizer com todas as letras. Eu dirijo: jogo, aponto o que está estranho, digo o que tem que ficar como era. O [Claude](https://claude.com) escreve o código, testa e me mostra. As texturas ampliadas também passam por uma rede neural, e depois são corrigidas para que, reduzidas ao tamanho antigo, voltem a dar o desenho original. O critério é meu, e o carinho também.
 
-```mermaid
-flowchart LR
-  A[Eu jogo e aponto] --> B[Claude reproduz a cena]
-  B --> C[Muda o código]
-  C --> D[Joga sozinho e compara as imagens]
-  D -->|ficou estranho| C
-  D -->|ficou bom| E[Nova versão]
-  E --> A
-```
+Para testar, o jogo tem um painel próprio (F10), que vai para qualquer mapa, começa qualquer batalha e liga ou desliga cada efeito.
 
-Regras que valem desde o começo:
+<p align="center"><img src="docs/img/debug.gif" alt="Percorrendo o menu de debug" width="80%"></p>
 
-1. **Fidelidade primeiro.** Se não dá para fazer fiel, não mexe. Os retratos em HD ficaram deformados numa versão e voltaram ao desenho original.
-2. **Nada de cara de massinha.** Sprite continua sprite.
-3. **Tudo tem botão de desligar.**
+## O que vem agora
 
-### Modo debug
+As magias, que ainda não passaram pelo tratamento que os dragões tiveram. Depois, o mapa-múndi e as janelas acesas à noite.
 
-Para testar rápido, o jogo tem um painel próprio (F10): ir para qualquer mapa, começar qualquer batalha ou chefe, ligar e desligar cada efeito, trocar clima e hora do dia.
+## Se você quiser jogar
 
-<p align="center"><img src="docs/img/debug.gif" alt="Percorrendo o menu de debug" width="100%"></p>
+O passo a passo está em [`docs/INSTALAR.md`](docs/INSTALAR.md). Precisa da sua própria cópia de Breath of Fire IV de PS1, versão americana.
 
-O mesmo painel é comandado por roteiros automáticos. É assim que dezenas de mapas e batalhas são percorridos e fotografados antes de cada versão. Todas as cenas do jogo nesta página saíram desse sistema.
+Este repositório **não tem o jogo**, nem música, filme ou texturas. Também ficam de fora os pacotes em HD de cenário, interface e filme que aparecem nas imagens, porque são feitos em cima da arte da Capcom. Sem eles o jogo funciona, e continuam valendo sprites, luz, clima, água, partículas e efeitos, que são calculados na hora a partir do seu disco.
 
-## Próximos passos
+## Obrigado
 
-- [x] Ícones e letras que ainda estavam no pixel antigo
-- [x] Vegetação mais bem definida
-- [ ] Luz dos personagens vindo do mesmo lado do sol de cada mapa
-- [ ] Dragões em 3D com mais detalhe
-- [ ] Efeitos de magia em alta resolução
+À equipe da Capcom que desenhou, animou e compôs Breath of Fire IV. E a quem deixou aquela carinha no olho do dragão.
 
-## O que não está aqui
+Ao [plaught-armor](https://github.com/plaught-armor), autor do [bof4-recomp](https://github.com/plaught-armor/bof4-recomp) e do [ps-recomp](https://github.com/plaught-armor/ps-recomp). Sem esse trabalho, nada disto existiria.
 
-Este repositório **não tem o jogo**, nem imagem de disco, música, filme ou texturas. Também ficam de fora os pacotes de cenário, interface e filme em HD que aparecem nas imagens, porque são feitos em cima da arte da Capcom. Sem eles o código funciona: sprites, luz, clima, água, partículas e efeitos são calculados na hora, a partir do seu próprio disco.
+---
 
-## Créditos
-
-- **Breath of Fire IV** e os personagens que aparecem na capa e nas capturas são da Capcom. Todo o carinho deste projeto é por causa de quem desenhou, animou e compôs aquele jogo.
-- **[plaught-armor](https://github.com/plaught-armor)**, autor do [bof4-recomp](https://github.com/plaught-armor/bof4-recomp) e do [ps-recomp](https://github.com/plaught-armor/ps-recomp). Sem esse trabalho, nada disto existiria.
-- Código escrito com o [Claude](https://claude.com), da Anthropic.
-
-## Licença e aviso
-
-O código segue a [GPL-3.0](LICENSE), a mesma do projeto de origem.
-
-Projeto de fã, sem fins lucrativos, sem ligação com a Capcom nem aprovação dela. *Breath of Fire* é marca da Capcom. As imagens do jogo aparecem aqui só para mostrar o trabalho feito. É preciso ter a sua própria cópia do jogo.
+<sub>Código sob a [GPL-3.0](LICENSE), a mesma do projeto de origem. Projeto de fã, sem fins lucrativos, sem ligação com a Capcom nem aprovação dela. *Breath of Fire* e os personagens da capa e das capturas são da Capcom; as imagens do jogo aparecem aqui só para mostrar o trabalho feito.</sub>

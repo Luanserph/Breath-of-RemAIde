@@ -1,54 +1,63 @@
-# Mudanças
+# Diário de mudanças
 
-O que o Breath of Embers acrescenta ao [bof4-recomp](https://github.com/plaught-armor/bof4-recomp). O detalhe técnico está em `docs/port-changes.md`, dentro do código depois de aplicado o `patches/jogo.patch`.
+O que o Breath of Embers foi acrescentando ao [bof4-recomp](https://github.com/plaught-armor/bof4-recomp), da versão mais nova para a mais antiga. O detalhe técnico fica em `docs/port-changes.md`, dentro do código depois de aplicado o `patches/jogo.patch`.
+
+## 0.16
+
+A versão dos dragões.
+
+As cenas de transformação nunca tinham passado para HD, porque as texturas delas moram em arquivos separados dos mapas. Agora têm quatro vezes mais detalhe, e a noite dessas cenas voltou a ser preta: antes a poeira da arena continuava voando no meio do nada. O rastro das asas também deixou de acabar numa linha reta em tela larga. São dezesseis cenas ao todo.
+
+Para ver qualquer uma sem ter que chegar lá no jogo: F10, na página Batalha, "O próximo Atacar vira". Escolha o dragão, comece uma luta e mande atacar.
+
+A luz nos personagens passou a vir do mesmo lado do sol de cada mapa. E sumiram os losangos azulados que apareciam debaixo das árvores em algumas matas; o programa achava que ali era o fundo de um lago.
+
+O círculo preto que fecha a tela ao trocar de mapa agora cobre a tela larga inteira, sem fatia faltando.
 
 ## 0.15
-- Tela de título nova: dragão de folhas em aquarela, com o campo estendido até as bordas da tela larga.
-- Ícones de itens, magias, equipamentos e comandos redesenhados.
-- Na batalha: barra de vida do inimigo, ordem dos turnos, contagem de combo e botões em alta resolução.
-- Mais 112 retratos de fala em alta resolução, fiéis ao desenho original.
-- Vegetação dos mapas repintada: 822 páginas de textura.
-- Fundo do cenário completo nas laterais da tela larga (moinho) e sem a cor amarela que vazava atrás de alguns mapas.
+
+A versão dos detalhes pequenos.
+
+Item, magia, espada, escudo: todos os ícones foram redesenhados, um por um. Na batalha, a barra de vida do inimigo, a ordem dos turnos e a contagem de combo ainda estavam no pixel antigo ao lado de letras novas, e isso incomodava. Mais 112 rostos de quem conversa com você também entraram, fiéis ao desenho de antes.
+
+O verde dos mapas foi repintado: 822 páginas de textura com folha e lâmina de grama.
+
+A tela de título ganhou a aquarela do dragão de folhas.
+
+Dois consertos de tela larga: o céu do moinho agora vai até a borda, e o amarelo que vazava atrás de alguns cenários acabou.
 
 ## 0.14
-- Volume nos personagens: luz e sombra em degraus de pixel, com força ajustável. O desenho não muda.
-- Cânion do deserto: os buracos brancos no chão, que só a câmera nova mostrava, viraram poeira e fundo escuro.
-- Anel de conjuração redesenhado como colunas de luz.
-- Menu debug e avisos em português ou inglês.
-- Areia mais leve no ar do deserto e do cânion.
+
+Os personagens ganharam volume. É luz e sombra em degraus de pixel, por cima do desenho, e dá para regular a força.
+
+O cânion da descida depois do deserto deixou de ter buracos brancos no chão. O anel de conjuração, que quase foi removido por engano, virou colunas de luz.
+
+O painel de debug e os avisos passaram a falar português ou inglês. E a areia no ar ficou mais leve, porque estava escondendo o cenário.
 
 ## 0.13
-- Sprites em três estilos: pixel perfeito, pixel definido (padrão) e liso.
-- Linhas de TV (scanlines), com força ajustável.
-- Números de batalha novos, com animação.
-- Dezesseis tipos de ambiente, cada um com partículas e movimento próprios.
-- Clima: do mapa, limpo, chuva, neve ou mudando sozinho.
-- Água com reflexo, ondas e brilho do sol.
-- Faíscas, clarão e tremor quando um golpe acerta.
-- Lista longa do menu debug corrigida.
+
+A pedido de um amigo, entrou o pixel perfeito, e com ele as linhas de TV de tubo. O padrão virou o pixel definido: metade do tamanho, ainda pixelado.
+
+Todo lugar tinha a mesma poeirinha de cores diferentes. Agora são dezesseis tipos de ambiente, cada um com seu movimento. Vieram junto a chuva, a neve, a água com reflexo, os números de batalha novos e o tranco quando o golpe acerta.
 
 ## 0.12
-- Mapa-múndi em HD: moldura, legenda, placas e nomes.
-- Menu de pesca em HD.
+
+O mapa-múndi e a pescaria: moldura, legenda, placas, nomes e o menu de pesca em alta resolução.
 
 ## 0.11
-- Texturas de todos os mapas e arenas ampliadas quatro vezes.
-- Contornos do 3D e sombras sem serrilhado.
+
+As texturas de todos os mapas e arenas, ampliadas quatro vezes. Foi a que mais mudou o jogo de uma vez só. O serrilhado do 3D e das sombras também foi embora.
 
 ## 0.10
-- Sprites em alta resolução para grupo, moradores, inimigos e chefes.
-- Tela de título e filme de abertura em HD.
-- Retratos de volta ao desenho original: a versão em HD não estava fiel.
+
+Todos os sprites em alta resolução: grupo, moradores, inimigos e chefes. Título e filme de abertura também.
+
+E um passo para trás. Os retratos refeitos na versão anterior não estavam fiéis, então o desenho original voltou.
 
 ## 0.9
-- Tela de Status com arte de corpo inteiro.
-- Letras que deformavam nos menus e áudio que engasgava, corrigidos.
+
+A tela de Status passou a mostrar o personagem de corpo inteiro. As letras pararam de deformar nos menus, e o áudio parou de engasgar.
 
 ## Antes disso
-- Acabamento HD-2D: luz, partículas, foco de câmera, sombra de contato e brilho.
-- Hora do dia, com ciclo completo.
-- Sombras projetadas com a forma de cada personagem.
-- Tela larga no campo e na batalha.
-- Menus, janelas e letras em alta resolução.
-- Modo foto, avanço rápido e modo debug.
-- Desenho pela placa de vídeo mais leve, que alivia sozinho quando o PC não acompanha.
+
+Foi quando o jogo virou HD-2D: luz, partículas, foco de câmera, hora do dia, sombra com a forma de cada um, tela larga. Os menus e as letras foram refeitos pela primeira vez. Chegaram o modo foto, o avanço rápido e o painel de debug.

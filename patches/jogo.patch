@@ -1,5 +1,5 @@
 diff --git a/docs/port-changes.md b/docs/port-changes.md
-index 8ca7917..9fb9852 100644
+index 8ca7917..1fe3e6b 100644
 --- a/docs/port-changes.md
 +++ b/docs/port-changes.md
 @@ -24,14 +24,28 @@ up, fix or open up what it already does.
@@ -32,7 +32,7 @@ index 8ca7917..9fb9852 100644
  - Sky backdrop: outdoor maps fill the void past the map edge (seen from the
    low camera) with a sky/haze gradient per map.
  - Depth buffer under the third-person camera, so floors no longer cut
-@@ -40,6 +54,83 @@ up, fix or open up what it already does.
+@@ -40,6 +54,91 @@ up, fix or open up what it already does.
  - Longer, eased screen fades.
  - Screen shake can be turned off.
  
@@ -71,7 +71,8 @@ index 8ca7917..9fb9852 100644
 +- **Sprite depth** (`sprite_depth`, 0.8) *(not a game feature)*: a drawing is
 +  taken for a relief, round at its outline and at its inner dark lines, and lit
 +  from above and one side, in whole steps a pixel at a time (`cel_relief` in
-+  `ps-recomp` sprite_hd.odin). 0 leaves it as drawn.
++  `ps-recomp` sprite_hd.odin). 0 leaves it as drawn. The side is the one the
++  map's sun comes from (`sprite_light`).
 +- **Casting ring** *(not a game feature)*: the ring of coloured bars round who
 +  casts a spell is drawn as shafts of light in the same colours (`cel_light`).
 +- **Gorge** *(not a game feature)*: map 0414 stands in white mist that shows
@@ -92,6 +93,13 @@ index 8ca7917..9fb9852 100644
 +  fades them (`ps-recomp` tex_hd.odin, `map_colour` in shaders/hi_draw.glsl).
 +  With it the stairs of the scene's outlines are smoothed (`stair_smooth` in
 +  shaders/finish.comp), and those of a cast shadow.
++  The pack also has the scenes of the dragons' attacks and other spells,
++  whose 16-colour pages take up to seven palettes each.
++- **Dragon scenes** *(not a game feature)*: while a skill plays a scene of its
++  own (`cinematic_scene` in `src/qol/cinematics.odin`) the battle's dust and
++  haze stay out of it, and the trail the game makes of the picture before
++  fades towards the console's sides in the wide view (`trail_of` in
++  `ps-recomp` echo.odin).
 +- **HD world map** *(not a game feature)*: `hd/mundi.hd`, a third art pack with
 +  its frame, legend, plates and place names, and fishing's menu; the
 +  traveller is scaled as the field's people are.
@@ -116,7 +124,7 @@ index 8ca7917..9fb9852 100644
  ## Field
  
  - **Third-person camera** *(not a game feature)*: the game's own height
-@@ -162,8 +253,29 @@ up, fix or open up what it already does.
+@@ -162,8 +261,29 @@ up, fix or open up what it already does.
  - Skip black: full speed while the screen is all black.
  - Movies and streamed audio keep their normal pace.
  
@@ -138,7 +146,7 @@ index 8ca7917..9fb9852 100644
  
 +- **Language** (`[text] language`, auto) *(not a game feature)*: the port's own
 +  menu and notices in Portuguese or English (`src/qol/language.odin`).
-+- Debug menu (F10, `qol/debug.odin`): jump to any map, start any battle or boss,
++- Debug menu (F10, `qol/debug.odin`): jump to any map, start any battle or boss, turn the next attack into any spell or dragon,
 +  turn features on and off, protect or heal the party; autosave stays off once it
 +  has changed the game. Autoplay scripts drive it too: `jump M S`, `battle AREA
 +  BOSS`, `photo YAW PITCH ZOOM LIGHT`, `debug KEY`, `later MS KEY`.
@@ -148,10 +156,10 @@ index 8ca7917..9fb9852 100644
  - `BOF4_WARP` to load any save on another map; `BOF4_NPC_SPRITE` to list and
 diff --git a/port/src/qol/ambience.odin b/port/src/qol/ambience.odin
 new file mode 100644
-index 0000000..2ccafe3
+index 0000000..3cb07a1
 --- /dev/null
 +++ b/port/src/qol/ambience.odin
-@@ -0,0 +1,702 @@
+@@ -0,0 +1,721 @@
 +// What the scene's finish is told of the scene (render finish.odin): the
 +// view it was drawn from, the map's light (light.odin), the lens, and what
 +// floats in the air. The particles stand in the world: each has a place that
@@ -514,7 +522,26 @@ index 0000000..2ccafe3
 +	l.rot, l.tr, l.h, l.of, l.seconds = v.rot, v.tr, v.h, v.of, v.seconds
 +	s, c := math.sincos(math.to_radians(light.angle))
 +	l.sun = linalg.normalize([3]f32{-s * light.length, 1, c * light.length})
++	// The people's volume is lit from the same side of the picture; near the
++	// middle it stays as it was.
++	if across := v.rot[0][0] * l.sun.x + v.rot[0][2] * l.sun.z; abs(across) > 0.18 && !fight {
++		render.sprite_light = across > 0 ? 1 : -1
++	} else if fight {
++		render.sprite_light = -1
++	}
 +	l.sun_col = linalg.lerp(hour.sun, [3]f32{0.42, 0.56, 1.0}, night) * light.tint * light.tint
++	if fight && cinematic_scene() {
++		// The void a dragon comes out of has no air of its own.
++		l.day = 1
++		if render.bloom_effects {
++			l.bloom, l.bright = 0.34, 0.60
++		}
++		if render.vignette {
++			l.vignette = 0.30
++		}
++		l.smooth = true
++		return true
++	}
 +	if config.window_light_shafts {
 +		l.shafts = 0.17 * open * (1 - 0.4 * night)
 +		l.clouds = 0.62 * open
@@ -1079,7 +1106,7 @@ index 0000000..1ecdd68
 +	return room || open < 0.5 ? .Room : green > 0.5 ? .Woods : .Dirt
 +}
 diff --git a/port/src/qol/autoplay.odin b/port/src/qol/autoplay.odin
-index b3e15fc..25d5e58 100644
+index b3e15fc..2662d72 100644
 --- a/port/src/qol/autoplay.odin
 +++ b/port/src/qol/autoplay.odin
 @@ -69,6 +69,8 @@
@@ -1099,7 +1126,15 @@ index b3e15fc..25d5e58 100644
  
  import "ps:core"
  
-@@ -200,6 +203,13 @@ Op :: enum u8 {
+@@ -184,6 +187,7 @@ Op :: enum u8 {
+ 	Until_Map,
+ 	Until_Field,
+ 	Until_World,
++	Until_Byte,
+ 	Log,
+ 	Poke,
+ 	Point,
+@@ -200,6 +204,13 @@ Op :: enum u8 {
  	Doors,
  	Clock,
  	Boss,
@@ -1113,7 +1148,19 @@ index b3e15fc..25d5e58 100644
  }
  
  @(private = "file")
-@@ -587,6 +597,53 @@ parse_step :: proc(line: string) -> (s: Step, ok: bool) {
+@@ -515,6 +526,11 @@ parse_step :: proc(line: string) -> (s: Step, ok: bool) {
+ 			s.op = .Until_Field
+ 		case "world":
+ 			s.op = .Until_World
++		case "byte":
++			// Until the game's byte at an address (hex) is a value.
++			s.op = .Until_Byte
++			s.a = num(words, 2, 16) or_return
++			s.b = num(words, 3) or_return
+ 		case:
+ 			return
+ 		}
+@@ -587,6 +603,53 @@ parse_step :: proc(line: string) -> (s: Step, ok: bool) {
  		if s.a < 1 || s.a > BOSS_FILES {
  			return
  		}
@@ -1167,7 +1214,7 @@ index b3e15fc..25d5e58 100644
  	case "quit":
  		s.op = .Quit
  	case:
-@@ -602,7 +659,7 @@ autoplay_vblank :: proc() {
+@@ -602,7 +665,7 @@ autoplay_vblank :: proc() {
  		return
  	}
  	if auto.cheat {
@@ -1176,7 +1223,7 @@ index b3e15fc..25d5e58 100644
  	}
  	// A replay (BOF4_REPLAY) leading up to the script plays out untouched.
  	if len(auto.steps) == 0 || host.host_presents() <= host.replay_end {
-@@ -681,6 +738,15 @@ autoplay_vblank :: proc() {
+@@ -681,6 +744,15 @@ autoplay_vblank :: proc() {
  	}
  }
  
@@ -1192,7 +1239,19 @@ index b3e15fc..25d5e58 100644
  @(private = "file")
  trace_line :: proc(step: Step) {
  	obj := leader_obj()
-@@ -777,6 +843,51 @@ run_step :: proc(s: ^Step) -> bool {
+@@ -733,8 +805,10 @@ run_step :: proc(s: ^Step) -> bool {
+ 	case .Log:
+ 		pos := leader_obj() + OBJ_POS
+ 		x, z := (i32(cpu.lw(pos)) + 0x8000) >> 16, (i32(cpu.lw(pos + 8)) + 0x8000) >> 16
+-		fmt.eprintfln("autoplay: %s (map %04x.%d tile %d,%d, present %d)", s.text, cpu.lhu(MAP_ID), cpu.lbu(MAP_SECTION), x, z, host.host_presents())
++		fmt.eprintfln("autoplay: %s (menu %d.%d.%d.%d map %04x.%d tile %d,%d, present %d)", s.text, cpu.lbu(0x8011ded4), cpu.lbu(0x8011ded5), cpu.lbu(0x8011ded6), cpu.lbu(0x8011ded7), cpu.lhu(MAP_ID), cpu.lbu(MAP_SECTION), x, z, host.host_presents())
+ 		return true
++	case .Until_Byte:
++		return cpu.lbu(u32(s.a)) == u32(s.b)
+ 	case .Poke:
+ 		cpu.sb(u32(s.a), u32(s.b))
+ 		fmt.eprintfln("autoplay: poke %08x = %d", u32(s.a), s.b)
+@@ -777,6 +851,51 @@ run_step :: proc(s: ^Step) -> bool {
  	case .Boss:
  		auto.boss = u32(s.a)
  		return true
@@ -1244,7 +1303,7 @@ index b3e15fc..25d5e58 100644
  	case .Quit:
  		fmt.eprintfln("autoplay: done at present %d", host.host_presents())
  		cpu.ram_dump_env()
-@@ -1204,13 +1315,13 @@ talk_stair :: proc(leader: [2]i32) -> (stair: [3]i32, ok: bool) {
+@@ -1204,13 +1323,13 @@ talk_stair :: proc(leader: [2]i32) -> (stair: [3]i32, ok: bool) {
  }
  
  // Whether NPC slot i is in use on the leader's layer.
@@ -1260,7 +1319,7 @@ index b3e15fc..25d5e58 100644
  npc_tile :: proc(i: u32) -> [2]i32 {
  	pos := NPCS + i * NPC_SIZE + OBJ_POS
  	return {(i32(cpu.lw(pos)) + 0x8000) >> 16, (i32(cpu.lw(pos + 8)) + 0x8000) >> 16}
-@@ -1463,7 +1574,7 @@ cancel_button :: proc() -> u16 {
+@@ -1463,7 +1582,7 @@ cancel_button :: proc() -> u16 {
  	return host.PAD_TRIANGLE
  }
  
@@ -1269,7 +1328,7 @@ index b3e15fc..25d5e58 100644
  has_control :: proc() -> bool {
  	if cpu.lw(SLOT_ENGINE) != FLD_MAIN_ID || cpu.lhu(GAME_MODE) != MODE_FIELD {
  		return false
-@@ -1479,7 +1590,7 @@ on_world_map :: proc() -> bool {
+@@ -1479,7 +1598,7 @@ on_world_map :: proc() -> bool {
  }
  
  // Push the left stick toward world angle `degrees`.
@@ -1278,7 +1337,7 @@ index b3e15fc..25d5e58 100644
  steer :: proc(degrees: f64) {
  	yaw := f64(cpu.lhu(CAMERA_YAW)) * 360.0 / 4096
  	a := math.to_radians(degrees - yaw)
-@@ -1712,13 +1823,16 @@ distances :: proc(g: Grid, x, z: i32) {
+@@ -1712,13 +1831,16 @@ distances :: proc(g: Grid, x, z: i32) {
  // BOF4_CHEAT=hp: hits on the party do no damage.
  @(private)
  autoplay_party_unhurt :: proc() -> bool {
@@ -1298,7 +1357,7 @@ index b3e15fc..25d5e58 100644
  	battle := cpu.lhu(GAME_MODE) == MODE_BATTLE
  	if !battle {
  		auto.fighters = {}
-@@ -1742,7 +1856,7 @@ cheat :: proc() {
+@@ -1742,7 +1864,7 @@ cheat :: proc() {
  			continue
  		}
  		cpu.sh(at + CHAR_HP, cpu.lhu(at + RECORD_HP_MAX))
@@ -1307,6 +1366,52 @@ index b3e15fc..25d5e58 100644
  			continue
  		}
  		for s in u32(0) ..< 3 {
+diff --git a/port/src/qol/cinematics.odin b/port/src/qol/cinematics.odin
+index 74cccbe..1648c74 100644
+--- a/port/src/qol/cinematics.odin
++++ b/port/src/qol/cinematics.odin
+@@ -44,6 +44,21 @@ cinematics: struct {
+ 	skipped:  int,
+ 	// The battle loaded MAGRET since the last vblank.
+ 	returned: bool,
++	// A dragon's scene is on: not the battle's ground, air or weather.
++	scene:    bool,
++}
++
++// Game files of the dragon attacks (MDEMO060 to MDEMO249), whose scenes have
++// no companion file.
++@(private = "file")
++FIRST_DEMO :: 279
++@(private = "file")
++LAST_DEMO :: 293
++
++// Whether the battle shows a skill's own scene.
++@(private)
++cinematic_scene :: proc() -> bool {
++	return cinematics.scene && cpu.lhu(GAME_MODE) == MODE_BATTLE
+ }
+ 
+ @(private)
+@@ -61,14 +76,19 @@ cinematics_read :: proc(lba: u32) {
+ 	}
+ 	if lba == cpu.lw(FILE_TABLE + MAGRET_FILE * 4) {
+ 		cinematics.returned = true
++		cinematics.scene = false
+ 		return
+ 	}
++	for f in u32(FIRST_DEMO) ..= LAST_DEMO {
++		cinematics.scene ||= lba == cpu.lw(FILE_TABLE + f * 4)
++	}
+ 	if cinematics.playing != 0 {
+ 		return
+ 	}
+ 	for f in u32(FIRST_CINEMATIC) ..= LAST_CINEMATIC {
+ 		if lba == cpu.lw(FILE_TABLE + f * 4) {
+ 			cinematics.playing = 1 << (f - FIRST_CINEMATIC)
++			cinematics.scene = true
+ 			if config.battle_skip_seen && config.battle_seen & cinematics.playing != 0 {
+ 				cinematics.skipped = 0
+ 			}
 diff --git a/port/src/qol/config.odin b/port/src/qol/config.odin
 index e2cd88a..fe5cc2b 100644
 --- a/port/src/qol/config.odin
@@ -1632,10 +1737,10 @@ index e2cd88a..fe5cc2b 100644
 +}
 diff --git a/port/src/qol/debug.odin b/port/src/qol/debug.odin
 new file mode 100644
-index 0000000..de22f8d
+index 0000000..2b30565
 --- /dev/null
 +++ b/port/src/qol/debug.odin
-@@ -0,0 +1,939 @@
+@@ -0,0 +1,988 @@
 +// Debug mode (not a PS1 feature): F10 opens a menu over the field or a battle
 +// to go to any map, start any battle, turn features on and off and keep the
 +// party safe while testing. It is driven by the keyboard alone (arrows, Page
@@ -1753,6 +1858,7 @@ index 0000000..de22f8d
 +	Area_Names,
 +	Boss,
 +	Boss_Names,
++	Cast,
 +	Option,
 +	Fast,
 +	Fast_Times,
@@ -1849,7 +1955,48 @@ index 0000000..de22f8d
 +	message:   string,
 +	safe:      bool,
 +	strong:    bool,
++	// What the party's next attack turns into (an index of CASTS, 0 none),
++	// and the battle's phase as last seen.
++	spell:     int,
++	phase_was: u32,
 +}
++
++// The skills debug mode can turn an attack into: the dragons' first, then the
++// party's spells.
++@(private = "file")
++CASTS := [?]u8{0, 60, 61, 62, 63, 64, 65, 66, 74, 75, 67, 68, 69, 70, 71, 72, 73, 77, 78, 79, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 38, 40, 43, 44, 47, 49, 50, 51, 53, 56, 57}
++
++// Actions a combatant takes (its record's kind and skill, battle.md).
++@(private = "file")
++ACT_ATTACK :: 1
++@(private = "file")
++ACT_MAGIC :: 4
++
++// As the party's commands are in, the first attack among them turns into the
++// skill chosen.
++@(private = "file")
++cast_tick :: proc() {
++	if cpu.lhu(GAME_MODE) != MODE_BATTLE {
++		dbg.phase_was = 0
++		return
++	}
++	now := cpu.lbu(CHOOSING_PHASE)
++	defer dbg.phase_was = now
++	if dbg.spell == 0 || dbg.phase_was != 1 || now == 1 {
++		return
++	}
++	for i in u32(0) ..< 6 {
++		p := party_combatant(i)
++		if cpu.lbu(p + 313) == ACT_ATTACK {
++			cpu.sb(p + 313, ACT_MAGIC)
++			cpu.sh(p + 314, u32(CASTS[dbg.spell]))
++			dbg.used = true
++			return
++		}
++	}
++}
++@(private = "file")
++CHOOSING_PHASE :: 0x8011ded4
 +
 +@(private)
 +debug_init :: proc() -> bool {
@@ -1964,7 +2111,7 @@ index 0000000..de22f8d
 +@(private = "file")
 +rows_of :: proc(p: Page) -> []Row {
 +	@(static) lugares := [?]Row{.Next_Town, .Kind, .Map, .Section, .Go, .Back, .Free}
-+	@(static) batalha := [?]Row{.Fight_Here, .Area, .Area_Names, .Boss, .Boss_Names}
++	@(static) batalha := [?]Row{.Fight_Here, .Area, .Area_Names, .Boss, .Boss_Names, .Cast}
 +	@(static) visual: [len(VISUAL)]Row
 +	@(static) jogo := [?]Row{.Fast, .Fast_Times, .Status, .Safe, .Strong, .Heal, .Zenny, .Encounters, .Autosave, .Language}
 +	switch p {
@@ -2028,6 +2175,10 @@ index 0000000..de22f8d
 +		return say("Lutar com o chefe", "Fight boss"), fmt.tprintf(say("%d de %d", "%d of %d"), dbg.boss, BOSSES)
 +	case .Boss_Names:
 +		return "", enemies_of(u32(AREAB_FILE + AREAS_LAST + dbg.boss))
++	case .Cast:
++		buf: [64]u8
++		skill := CASTS[dbg.spell]
++		return say("O próximo Atacar vira", "The next Attack becomes"), skill == 0 ? say("Atacar", "Attack") : fmt.tprintf("%d %s", skill, skill_name(skill, buf[:]))
 +	case .Option:
 +		o := option_find(VISUAL[i][0])
 +		text := option_text(o^)
@@ -2088,6 +2239,8 @@ index 0000000..de22f8d
 +		dbg.area = wrap(dbg.area + dir, 0, AREAS_LAST)
 +	case .Boss:
 +		dbg.boss = wrap(dbg.boss + dir, 1, BOSSES)
++	case .Cast:
++		dbg.spell = wrap(dbg.spell + dir, 0, len(CASTS) - 1)
 +	case .Option:
 +		option_step(option_find(VISUAL[i][0])^, dir)
 +	case .Language:
@@ -2268,6 +2421,7 @@ index 0000000..de22f8d
 +	cheat_party(dbg.safe, dbg.strong)
 +	jump_tick()
 +	fight_tick()
++	cast_tick()
 +}
 +
 +@(private = "file")
@@ -2572,7 +2726,7 @@ index 0000000..de22f8d
 +	}
 +	h := here()
 +	menu_text(x, foot, dbg.message != "" ? pt(dbg.message) : fmt.tprintf(say("Mapa %04X.%d  casa %d,%d", "Map %04X.%d  cell %d,%d"), h.map_id, h.section, h.x, h.z), MENU_WHITE)
-+	menu_text(x, foot - MENU_LINE_H, pt(dbg.page == .Batalha ? say("Esq/Dir troca o número, Enter começa", "Left/Right changes the number, Enter starts") : say("Esq/Dir troca o valor, Enter usa", "Left/Right changes the value, Enter uses it")), MENU_GREY)
++	menu_text(x, foot - MENU_LINE_H, pt(dbg.page == .Batalha ? say("Esq/Dir troca o número, Enter começa", "Left/Right changes, Enter starts") : say("Esq/Dir troca o valor, Enter usa", "Left/Right changes, Enter uses it")), MENU_GREY)
 +	menu_text(x, foot + MENU_LINE_H, pt(say("PgUp/PgDn troca de página   F10 sai", "PgUp/PgDn changes page   F10 leaves")), MENU_GREY)
 +}
 diff --git a/port/src/qol/encounter.odin b/port/src/qol/encounter.odin
@@ -4716,10 +4870,10 @@ index e745a9a..eec48a4 100644
  	switch op >> 5 {
 diff --git a/port/src/qol/water_quads.odin b/port/src/qol/water_quads.odin
 new file mode 100644
-index 0000000..bcac44e
+index 0000000..25791d9
 --- /dev/null
 +++ b/port/src/qol/water_quads.odin
-@@ -0,0 +1,189 @@
+@@ -0,0 +1,196 @@
 +// Which of the map's polygons are still water, whose glints the game lays on
 +// top (render water.odin has the ones that move): flat ones of water's
 +// colours, where the party cannot walk to, no higher than the party's ground or so,
@@ -4842,7 +4996,14 @@ index 0000000..bcac44e
 +		seen.stamp = now
 +		obj := leader_obj() + 0xc
 +		// In cells, 16.16.
-+		seen.party = f32(i32(cpu.lw(obj + 4))) / 65536 * 128
++		party := f32(i32(cpu.lw(obj + 4))) / 65536 * 128
++		// Just into a map the leader still stands where the last one left it,
++		// and what was judged from there is wrong here.
++		if abs(party - seen.party) > 64 {
++			seen.has = false
++			clear(&seen.quads)
++		}
++		seen.party = party
 +		here := piece_of((i32(cpu.lw(obj)) + 0x8000) >> 16, (i32(cpu.lw(obj + 8)) + 0x8000) >> 16)
 +		if here != 0 && here != seen.here {
 +			seen.here = here

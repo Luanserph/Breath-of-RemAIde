@@ -1,84 +1,136 @@
 <p align="center">
-  <img src="docs/img/capa.jpg" alt="Breath of Embers cover: the party gathered in a forest glade" width="520">
+  <img src="docs/img/capa.jpg" alt="Breath of Embers cover: the party gathered in a forest glade" width="560">
 </p>
+
+<p align="center"><b>A fan-made HD-2D remake, built on top of Breath of Fire IV.</b></p>
 
 <p align="center">
-  <b>A fan-made HD-2D remake built on top of Breath of Fire IV.</b><br>
-  The art from 2000 is still the star. Everything around it got light, air and depth.
+  Version 0.16 · in development · <a href="README.md">Português</a> · <a href="docs/INSTALL.md">Install</a>
 </p>
 
-<p align="center">
-  <a href="#before-and-after">Before and after</a> ·
-  <a href="#why">Why</a> ·
-  <a href="#what-changed">What changed</a> ·
-  <a href="#how-it-is-made">How it is made</a> ·
-  <a href="docs/INSTALL.md">Install</a> ·
-  <a href="README.md"><b>Português</b></a>
-</p>
+<p align="center"><img src="docs/img/dragao.webp" alt="The red dragon rises from the magic circle, passes in front of the moon and breathes fire" width="100%"></p>
 
----
+Breath of Fire IV was part of my childhood. It is where I fell in love with pixel art, and to me its animations are still among the best I have ever seen.
 
-## Before and after
+It is a shame the series was forgotten. I wanted to see something new, so I set out on this journey with Claude, and it has been a great experience. I just wanted to make, on top of BoF IV, something that felt like mine.
 
-Same scene, same camera. Left of the bar: the PlayStation picture at 320x240. Right: Breath of Embers.
+That is where the name comes from. The fire was forgotten, but the ember still glows.
 
-<p align="center"><img src="docs/img/barra-vila.gif" alt="A bar sweeping over a village, from the original to the remake" width="100%"></p>
+## The same place, one layer at a time
 
-<table>
-  <tr>
-    <td width="50%"><img src="docs/img/barra-batalha.gif" alt="A battle, before and after"></td>
-    <td width="50%"><img src="docs/img/barra-lago.gif" alt="A lake, before and after"></td>
-  </tr>
-</table>
+<p align="center"><img src="docs/img/layers.webp" alt="A village put together in eight steps, from the PlayStation picture to the final one" width="100%"></p>
 
-To drag the bar yourself, download the repository and open [`docs/comparador.html`](docs/comparador.html) in a browser.
+This is one of the game's villages. The first picture is what the PlayStation showed, at 320x240. From there each layer comes in on its own, with the game running:
 
-## Why
+1. **The drawing.** Characters and letters move to your screen's resolution, using only the colours they already had.
+2. **The ground.** Stone, grass and wood get four times the detail: 1,951 texture pages, from every map, arena, boss and dragon scene. The greenery was painted leaf by leaf, because the blurry green was what gave the game's age away.
+3. **The shadow.** In the original, everyone stands on a round black blob. Here each one casts their own shape, and the corners where walls meet the ground get darker.
+4. **The light.** Sunbeams come through the scenery and cloud shadows drift over the ground.
+5. **The water.** The stream reflects the bank and the people on it, and it ripples.
+6. **The air.** Pollen, leaves, petals and, now and then, a butterfly.
+7. **The lens.** The party in focus and the rest slightly soft, like a model photographed up close.
 
-Breath of Fire IV was part of my childhood. It is where I fell in love with pixel art, and to me its animations are still among the best I have seen. The series was left behind, and I wanted to see something new, so I set out on this with Claude. It has been a great experience.
+Any of these can be turned off. Turn them all off and you are back at the first picture.
 
-I am building it my own way, but nothing here is final: **every change can be turned off or altered**. I only wanted to make something on top of BoF IV that felt like mine. I have always worked on it with love, and I will keep at it.
+## Walking
 
-The name comes from that: the fire was forgotten, but the ember still glows.
+<p align="center"><img src="docs/img/andando.webp" alt="Split screen: the same walk through the village in the original and in the remake, at the same time" width="100%"></p>
 
-## What changed
+The same walk, with the same button presses, on both sides of the bar. To drag the bar yourself, download the repository and open [`docs/comparador.html`](docs/comparador.html) in your browser. There are nine scenes.
 
-- **Sprites** redrawn in high resolution as the game runs, in the original colours, with the original animation. Three styles: pixel perfect, defined pixels (default) and smooth. Light and shade in whole pixel steps give them volume.
-- **HD-2D finish:** light shafts, cloud shadows, depth of field, bloom and contact shadows.
-- **Sixteen kinds of place**, each with its own particles and motion, plus rain, snow and a time of day.
-- **Water** with reflections, waves and glitter.
-- **Battles** with new damage numbers, sparks, a flash and a short shake on a hit.
-- **Menus, text, icons and opening movie** in high resolution, and a new title screen.
-- **Vegetation** repainted: leaves and grass blades instead of a green blur.
-- **Widescreen, photo mode, fast forward, scanlines** and a debug menu that also drives the automatic tests.
+## Sprites stay sprites
 
-<p align="center"><img src="docs/img/campo.gif" alt="Walking through a village with light, particles and depth of field" width="100%"></p>
+<p align="center"><img src="docs/img/nina.webp" alt="Nina's battle animation up close: original on the left, remake on the right" width="100%"></p>
 
-<table>
-  <tr>
-    <td width="50%"><img src="docs/img/chuva.gif" alt="Rain over a village"></td>
-    <td width="50%"><img src="docs/img/agua.gif" alt="A lake with waves and reflections"></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="docs/img/batalha.gif" alt="A turn of battle with the new numbers"></td>
-    <td width="50%"><img src="docs/img/debug.gif" alt="Going through the debug menu"></td>
-  </tr>
-</table>
+This is where we backtracked the most.
+
+In an early version the portraits were redone in high resolution. They came out sharp, and they came out wrong: the faces were warped, and that was not Nina any more. I said "if it can't be faithful, don't touch it", and the original drawings went back in. That became a rule. Another came with it: nothing may look like clay.
+
+So the new sprite is worked out from the old one as it reaches the screen, with its own palette. The frames are the ones from 2000, in the same order and with the same timing. What changed is that the pixel step is half the size and the body has volume: one side lighter, the other darker, in whole pixel steps, lit from the same side as that map's sun.
 
 <p align="center"><img src="docs/img/estilos-de-sprite.png" alt="The three sprite styles side by side" width="100%"></p>
 
-## Playing in English
+A friend asked for a pixel-perfect option, so it is there, along with CRT scanlines. There is a smooth style too, if you like that better.
 
-The text comes from your disc, so an untouched US disc plays in English. What this project adds, the debug menu and its notices, follows your computer's language and can be set in F10 > Game > Language. See [Installing](docs/INSTALL.md).
+## The dragons
+
+The dragon scenes are filmed up close, so they suffered the most on a big screen.
+
+The red dragon at the top of this page is a single 256 by 256 drawing that holds wings, scales, claws and teeth. The game paints it with seven palettes of sixteen colours, one for each part of the body. On the first try at HD, the program mixed up two similar palettes and the throat came out emerald green. Now each part gets its own. The other dragon scenes were done the same way: sixteen of them in all.
+
+The trail behind the wings took work too. The game makes it by copying the previous picture and turning it a little, frame after frame. In widescreen the copy ended in a straight line; now it fades into the dark.
+
+### A little face, hidden since 2000
+
+<p align="center"><img src="docs/img/carinha.png" alt="Texture of a dragon's head. Where the eye goes there is a little face, two strokes and a mouth" width="100%"></p>
+
+We found this while opening another dragon's textures. Where the eye goes, someone on the team drew a little face. As far as I can tell, the eye covers it in the game and nobody ever sees it.
+
+In another texture, the magic circle's, the pieces of the floor are numbered by hand from 1 to 36, so that whoever put the scene together would not get lost.
+
+Finding things like these reminds you that there were people there. They are why this project's first concern is not to erase what was already good.
+
+## Every place has its own air
+
+<p align="center"><img src="docs/img/lugares.webp" alt="Six places from the game in motion, each with its own weather" width="100%"></p>
+
+At first every map had the same dust in a different colour. It was dull. Now there are sixteen kinds of place, and each one moves in its own way: leaves spin as they fall, sand blows low in gusts, embers rise trembling, a cave's drop falls and is gone.
+
+<p align="center"><img src="docs/img/day.webp" alt="The village from dawn to night" width="100%"></p>
+
+The time of day can follow the map, as in the original, or run on its own in a 24-minute cycle. At night the party carries a light.
+
+## Battle
+
+<p align="center"><img src="docs/img/batalha.webp" alt="A turn of battle with the new numbers and impact effects" width="100%"></p>
+
+Blows have weight now: sparks, a short flash and a shake. The damage numbers were redrawn, and they jump before they settle.
+
+We nearly ruined something here. I sent a screenshot of some coloured columns around Nina as she cast a spell, thinking the textures were broken, and Claude agreed with me. We checked the disc and we were both wrong: they are the game's original casting ring, made of tiles in her own colours. Instead of going away, the ring became light.
+
+## Menus and title
+
+<p align="center"><img src="docs/img/titulo.jpg" alt="Title screen: a leaf dragon over a field, in watercolour" width="100%"></p>
+
+The title screen got a watercolour of a leaf dragon. Inside, windows, letters, numbers and icons were redone one by one, in the same places and the same colours. If you have played it, you should find everything without looking.
+
+<p align="center"><img src="docs/img/menu.png" alt="The camp menu, before and after" width="100%"></p>
+
+## What went wrong along the way
+
+- **The canyon with holes.** With a free camera, white holes showed up in the canyon floor, on the way down after the desert. The original scenery has gaps between the ramps and the walls, but the fixed camera never passed by them. We filled them with dust and shade.
+- **The forest that became a lake.** Bluish diamonds appeared under the trees in one forest. The program was still using the previous map's water level and thought the grass was the bottom of a lake.
+- **The circle that did not close.** When the party changes maps, a black circle closes around them. In widescreen the scenery showed at the corners. Now and then a slice was missing too, because the program mistook a corner of the circle for a rock in the scene.
+- **The cut-off windmill.** In widescreen, the painted sky behind the windmill ended before the screen did. Whoever painted it in 2000 could not know that someone would look to the side.
 
 ## How it is made
 
-The base is [bof4-recomp](https://github.com/plaught-armor/bof4-recomp), a static recompilation of the PS1 game into a native PC program. The technical groundwork, the third-person camera and many comfort options come from there. Breath of Embers is the layer on top. I direct, play and point at what is wrong; [Claude](https://claude.com) writes the code and tests it.
+The base is [bof4-recomp](https://github.com/plaught-armor/bof4-recomp), by plaught-armor, which turns the PS1 game's code into a native PC program. The technical foundation, the third-person camera and many of the comfort options come from it. Breath of Embers is the layer on top.
 
-## What is not here
+Yes, there is AI in this, and I would rather say it plainly. I direct: I play, point at what looks off, and say what has to stay as it was. [Claude](https://claude.com) writes the code, tests it and shows me. The enlarged textures also go through a neural network, and are then corrected so that, shrunk back to the old size, they give the original drawing again. The judgement is mine, and so is the love.
 
-**No game data**: no disc image, music, movie or textures. The HD packs for maps, interface and movie seen in the pictures are left out too, because they are built on Capcom's art. You need your own copy of the US PS1 release.
+For testing, the game has its own panel (F10) that goes to any map, starts any battle and turns each effect on or off.
 
-## Licence and notice
+<p align="center"><img src="docs/img/debug.gif" alt="Going through the debug menu" width="80%"></p>
 
-Code under the [GPL-3.0](LICENSE), like the project it builds on. This is a non-profit fan project, not affiliated with or endorsed by Capcom. *Breath of Fire* is a trademark of Capcom.
+## What comes next
+
+The spells, which have not had the treatment the dragons got. Then the world map, and windows lit at night.
+
+## If you want to play
+
+See [Installing](docs/INSTALL.md). You need your own copy of the US PS1 release of Breath of Fire IV.
+
+The text comes from your disc, so an untouched US disc plays in English. What this project adds, the debug panel and its notices, follows your computer's language, and you can set it in F10 > Game > Language.
+
+This repository **does not contain the game**, nor its music, movie or textures. The HD packs for scenery, interface and movie seen in the pictures are left out too, because they are built on Capcom's art. The game runs without them, and you still get the sprites, light, weather, water, particles and effects, which are worked out from your own disc as you play.
+
+## Thank you
+
+To the Capcom team that drew, animated and composed Breath of Fire IV. And to whoever left that little face in the dragon's eye.
+
+To [plaught-armor](https://github.com/plaught-armor), author of [bof4-recomp](https://github.com/plaught-armor/bof4-recomp) and [ps-recomp](https://github.com/plaught-armor/ps-recomp). None of this would exist without that work.
+
+---
+
+<sub>Code under the [GPL-3.0](LICENSE), like the project it builds on. A non-profit fan project, not affiliated with or endorsed by Capcom. *Breath of Fire* and the characters on the cover and in the captures belong to Capcom; the game's pictures appear here only to show the work done.</sub>

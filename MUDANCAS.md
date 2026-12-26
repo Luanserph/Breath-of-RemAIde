@@ -6,7 +6,7 @@ O que o Breath of Embers foi acrescentando ao [bof4-recomp](https://github.com/p
 
 A versão dos dragões.
 
-As cenas de transformação nunca tinham passado para HD, porque as texturas delas moram em arquivos separados dos mapas. Agora têm quatro vezes mais detalhe, e a noite dessas cenas voltou a ser preta: antes a poeira da arena continuava voando no meio do nada. O rastro das asas também deixou de acabar numa linha reta em tela larga. São dezesseis cenas ao todo.
+As cenas de transformação nunca tinham passado para HD, porque as texturas delas moram em arquivos separados dos mapas. Agora têm quatro vezes mais detalhe, e a noite dessas cenas voltou a ser preta: antes a poeira da arena continuava voando no meio do nada. O rastro das asas também deixou de acabar numa linha reta em tela larga. São dezesseis cenas ao todo. As que têm fundo pintado no tamanho da tela antiga aparecem em 4:3, inteiras, como foram feitas.
 
 Para ver qualquer uma sem ter que chegar lá no jogo: F10, na página Batalha, "O próximo Atacar vira". Escolha o dragão, comece uma luta e mande atacar.
 

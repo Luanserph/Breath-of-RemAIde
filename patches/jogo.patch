@@ -1367,15 +1367,96 @@ index b3e15fc..2662d72 100644
  		}
  		for s in u32(0) ..< 3 {
 diff --git a/port/src/qol/cinematics.odin b/port/src/qol/cinematics.odin
-index 74cccbe..1648c74 100644
+index 74cccbe..f72dde6 100644
 --- a/port/src/qol/cinematics.odin
 +++ b/port/src/qol/cinematics.odin
-@@ -44,6 +44,21 @@ cinematics: struct {
+@@ -10,10 +10,12 @@
+ // exactly as if the cinematic had been watched.
+ package qol
+ 
++import "core:slice"
+ import "core:strconv"
+ 
+ import cpu "ps:psx/cpu"
+ import host "ps:psx/host"
++import render "ps:psx/render"
+ import spu "ps:psx/spu"
+ 
+ import "ps:core"
+@@ -44,6 +46,95 @@ cinematics: struct {
  	skipped:  int,
  	// The battle loaded MAGRET since the last vblank.
  	returned: bool,
 +	// A dragon's scene is on: not the battle's ground, air or weather.
 +	scene:    bool,
++	// Vblanks since it began, and whether it shows as the console did, 4:3:
++	// most have painted backdrops that end with the console's screen.
++	since:    int,
++	coming:   bool, // a skill that will play one
++	// When the narrow view came, -1 once it is over.
++	at:       int,
++	narrow:   bool,
++}
++
++// The skills whose scenes fill the wide view.
++@(private = "file")
++SCENES_WIDE := [?]u32{60, 64, 66, 69, 74, 245, 249}
++// Vblanks the wide view waits at most for the flash that hides its change.
++@(private = "file")
++NARROW_WAIT :: 240
++// The round's action: its kind and skill.
++@(private = "file")
++ACTION_KIND :: 0x8011e0c1
++@(private = "file")
++ACTION_SKILL :: 0x8011e0c2
++
++@(private = "file")
++scene_begin :: proc() {
++	if !cinematics.scene {
++		if !cinematics.coming {
++			cinematics.since, cinematics.at = 0, 0
++		}
++		cinematics.scene = true
++	}
++}
++
++// The wide view gives way under a scene's first flash, and comes back with
++// the battle.
++@(private = "file")
++scene_view :: proc() {
++	on := cinematic_scene() || cinematics.coming && cpu.lhu(GAME_MODE) == MODE_BATTLE
++	cinematics.since += 1
++	if !on || !config.window.widescreen {
++		if cinematics.narrow {
++			cinematics.narrow = false
++			render.wide.on = config.window.widescreen
++		}
++		return
++	}
++	a := render.finish_average
++	light := (a.r + a.g + a.b) / 3
++	dark := light > 0 && light < 0.004
++	fills := slice.contains(SCENES_WIDE[:], cpu.lhu(ACTION_SKILL))
++	if cinematics.narrow {
++		// A scene that fills the wide view takes it back in the dark.
++		if fills && cinematics.since - cinematics.at > 20 && (dark || cinematics.since - cinematics.at > NARROW_WAIT) {
++			cinematics.narrow, cinematics.at = false, -1
++			render.wide.on = true
++			return
++		}
++		// (A setting changed meanwhile turns it on again.)
++		render.wide.on = false
++		return
++	}
++	if cinematics.at < 0 {
++		return
++	}
++	// The battle freezes first, a copy of the console's screen.
++	frozen := cpu.vblanks() - render.screen_copied < 120
++	if frozen || !fills && cinematics.scene && (cinematics.since > 20 && dark || cinematics.since > NARROW_WAIT) {
++		cinematics.narrow, cinematics.at = true, cinematics.since
++		render.wide.on = false
++	}
 +}
 +
 +// Game files of the dragon attacks (MDEMO060 to MDEMO249), whose scenes have
@@ -1385,6 +1466,12 @@ index 74cccbe..1648c74 100644
 +@(private = "file")
 +LAST_DEMO :: 293
 +
++// Game files of the battlefields and the bosses (BWORLD).
++@(private = "file")
++GROUND_FIRST :: 331
++@(private = "file")
++GROUND_LAST :: 331 + 130 + 32
++
 +// Whether the battle shows a skill's own scene.
 +@(private)
 +cinematic_scene :: proc() -> bool {
@@ -1392,15 +1479,31 @@ index 74cccbe..1648c74 100644
  }
  
  @(private)
-@@ -61,14 +76,19 @@ cinematics_read :: proc(lba: u32) {
+@@ -61,14 +152,35 @@ cinematics_read :: proc(lba: u32) {
  	}
  	if lba == cpu.lw(FILE_TABLE + MAGRET_FILE * 4) {
  		cinematics.returned = true
-+		cinematics.scene = false
++		cinematics.scene, cinematics.coming = false, false
  		return
  	}
 +	for f in u32(FIRST_DEMO) ..= LAST_DEMO {
-+		cinematics.scene ||= lba == cpu.lw(FILE_TABLE + f * 4)
++		if lba == cpu.lw(FILE_TABLE + f * 4) {
++			scene_begin()
++		}
++	}
++	// The battle's own ground is loaded again: the scene is over.
++	if (cinematics.scene || cinematics.coming) && lba >= cpu.lw(FILE_TABLE + GROUND_FIRST * 4) && lba <= cpu.lw(FILE_TABLE + GROUND_LAST * 4) {
++		cinematics.scene, cinematics.coming = false, false
++	}
++	// One of them has no such file.
++	if cpu.lbu(ACTION_KIND) == 4 && !cinematics.scene && !cinematics.coming {
++		switch cpu.lhu(ACTION_SKILL) {
++		case 69:
++			scene_begin()
++		case 67 ..= 73:
++			// The rest load it after the battle's picture has frozen.
++			cinematics.coming, cinematics.since, cinematics.at = true, 0, 0
++		}
 +	}
  	if cinematics.playing != 0 {
  		return
@@ -1408,10 +1511,18 @@ index 74cccbe..1648c74 100644
  	for f in u32(FIRST_CINEMATIC) ..= LAST_CINEMATIC {
  		if lba == cpu.lw(FILE_TABLE + f * 4) {
  			cinematics.playing = 1 << (f - FIRST_CINEMATIC)
-+			cinematics.scene = true
++			scene_begin()
  			if config.battle_skip_seen && config.battle_seen & cinematics.playing != 0 {
  				cinematics.skipped = 0
  			}
+@@ -79,6 +191,7 @@ cinematics_read :: proc(lba: u32) {
+ 
+ @(private)
+ cinematics_vblank :: proc() {
++	scene_view()
+ 	if cinematics.playing == 0 {
+ 		cinematics.returned = false
+ 		return
 diff --git a/port/src/qol/config.odin b/port/src/qol/config.odin
 index e2cd88a..fe5cc2b 100644
 --- a/port/src/qol/config.odin

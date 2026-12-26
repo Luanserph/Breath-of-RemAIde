@@ -58,7 +58,7 @@ As cenas de dragão são filmadas de perto, e por isso eram a parte que mais sof
 
 O dragão vermelho da abertura desta página é um desenho só, de 256 por 256 pixels, onde cabem asa, escama, garra e dente. O jogo pinta esse desenho com sete paletas de dezesseis cores, uma para cada parte do corpo. Na primeira tentativa de passar para HD, o programa confundiu duas paletas parecidas e a garganta saiu verde-esmeralda. Agora cada parte usa a sua. O mesmo foi feito nas outras cenas de dragão: são dezesseis ao todo.
 
-O rastro das asas também deu trabalho. O jogo faz esse efeito copiando a imagem anterior e girando um pouquinho, quadro após quadro. Em tela larga a cópia acabava numa linha reta; hoje ela se apaga no escuro.
+O rastro das asas também deu trabalho. O jogo faz esse efeito copiando a imagem anterior e girando um pouquinho, quadro após quadro. Em tela larga a cópia acabava numa linha reta; hoje ela se apaga no escuro. Algumas cenas têm o céu pintado no tamanho exato da TV de 2000, e essas ficam em 4:3, inteiras, como foram feitas.
 
 ### Uma carinha escondida desde 2000
 

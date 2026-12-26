@@ -1585,10 +1585,10 @@ index be93f87..fb8d4bf 100644
  			// Nothing of the room drawn there (its black curtain is left
 diff --git a/psx/render/echo.odin b/psx/render/echo.odin
 new file mode 100644
-index 0000000..74d1b52
+index 0000000..4b8d552
 --- /dev/null
 +++ b/psx/render/echo.odin
-@@ -0,0 +1,140 @@
+@@ -0,0 +1,146 @@
 +// Polygons textured with the picture itself (not a PS1 feature): the game
 +// makes something see-through by drawing it with what lies behind it, taken
 +// from the frame buffer. Two ways:
@@ -1665,11 +1665,17 @@ index 0000000..74d1b52
 +@(private = "file")
 +echo_seen: u64
 +
++// When the game last copied its whole screen into a texture page.
++screen_copied: u64
++
 +// The game is about to move VRAM pixels sx, sy, w x h to dx, dy: keep the
 +// hi-res frame buffer when they are its own. Call with the queues drawn.
 +@(private)
 +echo_take :: proc(sx, sy, dx, dy, w, h: i32) -> bool {
 +	echo.live = false
++	if h >= 200 && sx < wide.x + wide.w && dx >= wide.x + wide.w {
++		screen_copied = cpu.vblanks()
++	}
 +	if target_count != 2 || wide.w <= 0 || w < 8 || h < 8 || dx < wide.x + wide.w || !wide_rows(sy, sy) {
 +		return false
 +	}

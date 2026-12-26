@@ -58,7 +58,7 @@ The dragon scenes are filmed up close, so they suffered the most on a big screen
 
 The red dragon at the top of this page is a single 256 by 256 drawing that holds wings, scales, claws and teeth. The game paints it with seven palettes of sixteen colours, one for each part of the body. On the first try at HD, the program mixed up two similar palettes and the throat came out emerald green. Now each part gets its own. The other dragon scenes were done the same way: sixteen of them in all.
 
-The trail behind the wings took work too. The game makes it by copying the previous picture and turning it a little, frame after frame. In widescreen the copy ended in a straight line; now it fades into the dark.
+The trail behind the wings took work too. The game makes it by copying the previous picture and turning it a little, frame after frame. In widescreen the copy ended in a straight line; now it fades into the dark. Some scenes have a sky painted to the exact size of a TV from 2000, and those stay in 4:3, whole, the way they were made.
 
 ### A little face, hidden since 2000
 

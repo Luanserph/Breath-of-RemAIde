@@ -1,5 +1,5 @@
 diff --git a/docs/port-changes.md b/docs/port-changes.md
-index 8ca7917..6ddf81c 100644
+index 8ca7917..c9a7fa9 100644
 --- a/docs/port-changes.md
 +++ b/docs/port-changes.md
 @@ -24,14 +24,28 @@ up, fix or open up what it already does.
@@ -124,7 +124,7 @@ index 8ca7917..6ddf81c 100644
  ## Field
  
  - **Third-person camera** *(not a game feature)*: the game's own height
-@@ -162,8 +261,35 @@ up, fix or open up what it already does.
+@@ -162,8 +261,38 @@ up, fix or open up what it already does.
  - Skip black: full speed while the screen is all black.
  - Movies and streamed audio keep their normal pace.
  
@@ -155,11 +155,27 @@ index 8ca7917..6ddf81c 100644
 +  and loads the map again with them.
 +- Skill cinematics are told apart by the skill, not by the first file they load,
 +  which several share; `skip_seen` is off unless asked for (`[battle] scenes`).
++- The card's draws and conversions are sent without waiting for them; they are
++  waited for when the host next touches the picture (`vk_settle`, `vk_host`).
++  `BOF4_IN_STEP=1` waits for each, to check one way against the other.
 +- `registro.txt` (`host/record_log.odin`): each run's pace, slow pictures, where
 +  their time went, and what the game was doing if it stopped or fell.
  - `BOF4_DEBUG_DIR` input recording and F12 snapshots (picture, RAM, VRAM);
    `BOF4_CAPTURE` real-time video capture.
  - `BOF4_WARP` to load any save on another map; `BOF4_NPC_SPRITE` to list and
+diff --git a/port/build.bat b/port/build.bat
+index 17144cb..febd49c 100644
+--- a/port/build.bat
++++ b/port/build.bat
+@@ -16,7 +16,7 @@ if not "%~1"=="debug" goto build
+ set DEBUG=-debug
+ set ARGS=%ARGS:*debug=%
+ :build
+-odin build src -out:bof4.exe -use-separate-modules %DEBUG% -o:%BOF4_OPT% -microarch:%BOF4_ARCH% -collection:ps=%PS_RECOMP% -define:ENV_PREFIX=BOF4_ -extra-linker-flags:/STACK:8388608 %ARGS%
++odin build src -out:bof4.exe -use-separate-modules %DEBUG% -o:%BOF4_OPT% -microarch:%BOF4_ARCH% -collection:ps=%PS_RECOMP% -define:ENV_PREFIX=BOF4_ -extra-linker-flags:"/STACK:8388608 /MAP:bof4.map" %ARGS%
+ if errorlevel 1 exit /b 1
+ for /f "delims=" %%r in ('odin root') do set ODIN_ROOT=%%r
+ copy /y "%ODIN_ROOT%\vendor\sdl2\SDL2.dll" . >nul
 diff --git a/port/src/qol/ambience.odin b/port/src/qol/ambience.odin
 new file mode 100644
 index 0000000..3cb07a1

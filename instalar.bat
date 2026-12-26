@@ -60,8 +60,7 @@ copy /y "%BIN%" "bof4-recomp\Breath of Fire IV (Track 1).bin" >nul || goto falho
 >> "bof4-recomp\Breath of Fire IV.cue" echo     INDEX 01 00:00:00
 if not exist bof4-recomp\port\bof4.ini copy bof4.ini bof4-recomp\port\bof4.ini >nul
 if not exist bof4-recomp\port\hd mkdir bof4-recomp\port\hd
-rem Os pacotes em HD sao opcionais e nao vem no repositorio.
-if exist hd\ui.hd copy /y hd\ui.hd bof4-recomp\port\hd\ui.hd >nul
+copy /y hd\ui.hd bof4-recomp\port\hd\ui.hd >nul || goto falhou
 if not exist hd\filme.1 goto semfilme
 copy /y hd\filme.* bof4-recomp\port\hd\ >nul || goto falhou
 :semfilme
@@ -76,8 +75,10 @@ if not exist bof4-recomp\port\bof4.exe goto livre
 echo Compilando. Pode demorar varios minutos e usar uns 10 GB de RAM.
 cd bof4-recomp
 call setup.bat
-if errorlevel 1 (echo ERRO: a compilacao parou. As ultimas linhas acima dizem o motivo. & goto falhou)
+if errorlevel 1 (echo ERRO: a compilacao parou. Copie as ultimas linhas acima e me mande. & goto falhou)
 cd /d "%~dp0"
+rem A SDL oficial 2.32.10 (libsdl.org): a que vem com o Odin e antiga e nao sincroniza com o monitor.
+if exist SDL2.dll copy /y SDL2.dll bof4-recomp\port\SDL2.dll >nul || goto falhou
 copy /y versao.txt bof4-recomp\.remake-versao >nul
 if defined REMAKE_AUTO exit /b 0
 echo.

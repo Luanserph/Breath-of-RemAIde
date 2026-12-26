@@ -2,6 +2,16 @@
 
 O que o Breath of Embers foi acrescentando ao [bof4-recomp](https://github.com/plaught-armor/bof4-recomp), da versão mais nova para a mais antiga. O detalhe técnico fica em `docs/port-changes.md`, dentro do código depois de aplicado o `patches/jogo.patch`.
 
+## 0.19
+
+A versão da fluidez, feita em cima do primeiro registro de uma partida de verdade, numa RTX 5070 com monitor de 120 Hz.
+
+O registro contou uma história que olho nenhum contaria. Na média o jogo tinha folga, só que o trabalho vinha em solavanco: um quadro levava 20 ms, o seguinte 3, o outro 20 de novo. Metade chegava atrasada. O programa mandava o desenho para a placa e ficava parado esperando, três vezes por quadro. Agora ele manda e segue trabalhando enquanto a placa desenha.
+
+A outra metade era o monitor. A SDL que vem com o Odin é antiga e não sabe acompanhar o ritmo da tela, então nem num monitor de 120 Hz o jogo sincronizava. A versão nova sabe.
+
+Tudo isso sem mudar um pixel: comparei as imagens das cenas de antes e de depois e são idênticas.
+
 ## 0.18
 
 O Meteoro travava a tela: a Nina parada no preto, sem som, até a cena acabar por trás. Não era o jogo que parava. Existe uma opção que pula as cenas já vistas, e ela reconhecia cada cena pelo primeiro arquivo que o disco lia. Só que várias delas começam pelo mesmo arquivo. Quem tinha visto a GigaFlama "já tinha visto" o Meteoro, e o jogo segurava a imagem enquanto corria com a cena escondida.

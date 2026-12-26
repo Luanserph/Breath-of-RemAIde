@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Breath of Embers: antes e depois</title>
+<meta name="claude:search" content="Comparador antes e depois do projeto Breath of Embers. A pessoa arrasta uma barra sobre nove cenas para comparar a imagem original de PlayStation com o remake HD-2D feito por fã. Página clara com banner ilustrado de dragão. Before and after image slider.">
+<style>
+:root{--noite:#16323f;--ameixa:#eaf3e4;--brasa:#ec6f2c;--ouro:#fff2cf;--tinta:#16323f;--mudo:#53686b}
+*{box-sizing:border-box}
+html{color-scheme:light}
+body{margin:0;background:#fdfdf8;color:var(--tinta);font:17px/1.55 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;min-height:100vh}
+main{max-width:1240px;margin:0 auto;padding-bottom:56px}
+.faixa{display:block;width:100%;height:auto;image-rendering:auto}
+.corpo{padding:0 20px}
+h1{font-size:clamp(1.5rem,3.2vw,2.2rem);font-weight:600;line-height:1.2;margin:28px 0 6px;text-wrap:balance}
+p{margin:0 0 20px;max-width:62ch;color:#35505a}
+.palco{position:relative;aspect-ratio:4/3;width:min(100%,calc(78vh*4/3));margin:0 auto;background:#000;border:1px solid #16323f;border-radius:6px;overflow:hidden;touch-action:pan-y;user-select:none;cursor:ew-resize}
+.palco img{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.velho{clip-path:inset(0 calc(100% - var(--p,50%)) 0 0);image-rendering:pixelated}
+.barra{position:absolute;top:0;bottom:0;left:var(--p,50%);width:3px;margin-left:-1.5px;background:var(--ouro);box-shadow:0 0 14px var(--brasa);pointer-events:none}
+.barra::after{content:"";position:absolute;top:50%;left:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:var(--noite) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffd48a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 7l-5 5 5 5M15 7l5 5-5 5'/%3E%3C/svg%3E") center/26px no-repeat;border:2px solid var(--ouro)}
+.palco input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:ew-resize}
+.palco:focus-within{outline:3px solid var(--brasa);outline-offset:3px}
+.rotulo{position:absolute;top:12px;padding:3px 11px;background:#16323fdd;color:#fff;border-radius:3px;font-size:.88rem;pointer-events:none}
+.e{left:12px}.d{right:12px;color:var(--ouro)}
+.cenas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:14px 0 30px;padding:0;list-style:none}
+.cenas button{width:100%;padding:0;border:2px solid transparent;border-radius:5px;background:var(--ameixa);color:inherit;font:inherit;font-size:.92rem;cursor:pointer;overflow:hidden;text-align:left}
+.cenas img{width:100%;aspect-ratio:4/3;display:block;object-fit:cover}
+.cenas span{display:block;padding:5px 9px 7px}
+.cenas button:hover{border-color:#8fc4a4}
+.cenas button[aria-pressed=true]{border-color:var(--brasa);font-weight:600}
+.cenas button:focus-visible{outline:3px solid var(--brasa);outline-offset:2px}
+.topo{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
+#lingua{font:inherit;font-size:.95rem;min-height:44px;padding:0 14px;background:none;border:1px solid #8fc4a4;border-radius:5px;color:inherit;cursor:pointer}
+#lingua:hover{background:var(--ameixa)}#lingua:focus-visible{outline:3px solid var(--brasa);outline-offset:2px}
+.fim{font-size:.9rem;color:var(--mudo)}
+</style>
+</head>
+<body>
+<main>
+<img class="faixa" id="faixa" src="img/banner.png" alt="Breath of Embers">
+<div class="corpo">
+<div class="topo"><h1 id="tit">Puxe a barra e compare</h1><button id="lingua" type="button">English</button></div>
+<p id="legenda"></p>
+<div class="palco" id="palco">
+  <img id="novo" alt="">
+  <img id="velho" class="velho" alt="">
+  <div class="rotulo e">PlayStation, 320x240</div>
+  <div class="rotulo d">Breath of Embers</div>
+  <div class="barra"></div>
+  <input id="p" type="range" min="0" max="100" step="0.1" value="50" aria-label="Posição da barra entre o original e o remake">
+</div>
+<ul class="cenas" id="cenas"></ul>
+<p class="fim" id="fim">Mesma cena e mesma câmera nos dois lados. As cenas mostram os pacotes em HD, que não vêm no repositório. Projeto de fã, sem ligação com a Capcom.</p>
+</div>
+</main>
+<script>
+const CENAS=[{"id": "vila", "nome": "Vila com riacho", "texto": "Repare no riacho, na grama e no contorno dos personagens."}, {"id": "batalha", "nome": "Batalha no campo", "texto": "Letras, retrato, sombras e arena."}, {"id": "deserto", "nome": "Batalha no desfiladeiro", "texto": "O mesmo quadro de batalha, com a areia passando."}, {"id": "lago", "nome": "Lago", "texto": "A água lisa ganhou ondas, reflexo e névoa."}, {"id": "patio", "nome": "Pátio de pedra", "texto": "A textura da pedra é onde a diferença mais aparece."}, {"id": "aldeia", "nome": "Aldeia", "texto": "Telhado, poço e folhagem."}, {"id": "lavoura", "nome": "Lavoura", "texto": "Terra, cerca e plantas."}, {"id": "penhasco", "nome": "Batalha no penhasco", "texto": "Inimigo grande, com sombra macia no chão."}, {"id": "menu", "nome": "Menu do acampamento", "texto": "Janelas, letras e ícones refeitos."}];
+const $=i=>document.getElementById(i),palco=$('palco'),p=$('p');
+const pos=v=>{p.value=v;palco.style.setProperty('--p',v+'%')};
+p.addEventListener('input',()=>pos(p.value));
+const mover=e=>{const r=palco.getBoundingClientRect();pos(Math.min(100,Math.max(0,(e.clientX-r.left)/r.width*100)))};
+let preso=false;
+palco.addEventListener('pointerdown',e=>{preso=true;try{palco.setPointerCapture(e.pointerId)}catch(_){ }mover(e);p.focus({preventScroll:true});e.preventDefault()});
+palco.addEventListener('pointermove',e=>{if(preso)mover(e)});
+for(const n of['pointerup','pointercancel'])palco.addEventListener(n,()=>preso=false);
+const EN={"vila": ["Village by a stream", "Look at the stream, the grass and the outline of the people."], "batalha": ["Battle in the field", "Text, portrait, shadows and arena."], "deserto": ["Battle in the gorge", "The same moment of battle, with sand blowing by."], "lago": ["Lake", "The flat water got waves, reflections and mist."], "patio": ["Stone courtyard", "Stone texture is where the difference shows most."], "aldeia": ["Hamlet", "Roof, well and foliage."], "lavoura": ["Farmland", "Soil, fence and plants."], "penhasco": ["Battle on the cliff", "A large enemy, with a soft shadow on the ground."], "menu": ["Camp menu", "Windows, text and icons redone."]};
+const FIM={pt:$('fim').textContent,en:'Same scene and same camera on both sides. The scenes show the HD packs, which are not in the repository. A fan project, not affiliated with Capcom.'};
+let atual=0,en=!(navigator.language||'pt').toLowerCase().startsWith('pt');
+const nome=c=>en?EN[c.id][0]:c.nome,texto=c=>en?EN[c.id][1]:c.texto;
+const rotulos=()=>{
+  document.documentElement.lang=en?'en':'pt-BR';
+  $('tit').textContent=en?'Drag the bar and compare':'Puxe a barra e compare';
+  $('lingua').textContent=en?'Português':'English';
+  $('faixa').src=en?'img/banner-en.png':'img/banner.png';
+  $('fim').textContent=en?FIM.en:FIM.pt;
+  p.setAttribute('aria-label',en?'Position of the bar between the original and the remake':'Posição da barra entre o original e o remake');
+  $('legenda').textContent=texto(CENAS[atual]);
+  $('novo').alt=nome(CENAS[atual])+(en?', in the remake':', no remake');
+  $('velho').alt=nome(CENAS[atual])+(en?', in the original':', no original');
+  [...$('cenas').querySelectorAll('span')].forEach((x,k)=>x.textContent=nome(CENAS[k]));
+};
+const abrir=i=>{
+  atual=i;const c=CENAS[i];
+  $('novo').src='img/cenas/'+c.id+'-novo.jpg';$('velho').src='img/cenas/'+c.id+'-antigo.png';
+  [...$('cenas').querySelectorAll('button')].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
+  pos(50);rotulos();
+};
+CENAS.forEach((c,i)=>{
+  const li=document.createElement('li'),b=document.createElement('button'),m=document.createElement('img'),x=document.createElement('span');
+  m.src='img/cenas/'+c.id+'-novo.jpg';m.alt='';m.loading='lazy';b.type='button';b.append(m,x);b.onclick=()=>abrir(i);li.append(b);$('cenas').append(li);
+});
+$('lingua').onclick=()=>{en=!en;rotulos()};
+abrir(0);
+</script>
+</body>
+</html>

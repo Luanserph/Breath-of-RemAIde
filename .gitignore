@@ -1,0 +1,14 @@
+# O jogo e tudo que nasce dele ficam fora do repositorio
+bof4-recomp/
+disco/
+odin*/
+hd/
+personagens/
+*.bin
+*.cue
+*.iso
+*.img
+*.chd
+*.mcd
+*.exe
+photos/

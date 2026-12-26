@@ -1,0 +1,4949 @@
+diff --git a/docs/port-changes.md b/docs/port-changes.md
+index 8ca7917..2620977 100644
+--- a/docs/port-changes.md
++++ b/docs/port-changes.md
+@@ -24,14 +24,28 @@ up, fix or open up what it already does.
+   nearest or linear filter, pause when unfocused (and Pause/P/guide button).
+ - Hi-res drawing: the scene at 1, 2 or 4 times the PS1 resolution, drawn on
+   the GPU (Vulkan 1.3, default) or the CPU, in true colour with no dither.
++- Widescreen *(not a game feature)*: 16:9 with more of the scene at the sides, in
++  the field and in battle, at detail 2 and 4 (`ps-recomp/psx/render/wide.odin`);
++  the 640-wide menus and the movies stay 4:3 in the middle.
++- HD art *(not a game feature)*: the menus' windows, text, labels, icons and
++  portraits redrawn in high resolution (`hd/ui.hd`, `ps-recomp/psx/render/hd.odin`),
++  at detail 2 and 4; text is set at the new font's own advances.
+ - Smooth motion: an in-between picture for every repeated frame, so the
+   30 fps game shows at 60/120/240 Hz (field and battle redraw the scene with
+-  blended matrices; other screens blend their prims).
++  blended matrices; other screens blend their prims, text only when the
++  whole line moved as one).
+ - Optional smoothing of effects and textures at detail 2/4 (texels stay
+   square with soft edges).
+ - HD-2D style extras on the third-person field *(not game features)*:
+   bloom around additive effects, depth of field, per-map colour grade,
+   vignette, distance fog.
++- Cast shadows on the third-person field *(not a game feature)*: people cast
++  their own shape on the ground instead of the round blob (`[window]
++  cast_shadows`, `shadow_angle`, `shadow_length`, `shadow_dark`,
++  `shadow_soft`), softer the further from the feet. Photo mode sets the light
++  of each map (shadows and colour, `qol/light.odin`), kept in `luz.tsv`.
++- Photo mode *(not a game feature)*: F9 on the field freezes the game and
++  frees the camera; Enter saves a PNG in `photos/` (`qol/photo.odin`).
+ - Sky backdrop: outdoor maps fill the void past the map edge (seen from the
+   low camera) with a sky/haze gradient per map.
+ - Depth buffer under the third-person camera, so floors no longer cut
+@@ -40,6 +54,68 @@ up, fix or open up what it already does.
+ - Longer, eased screen fades.
+ - Screen shake can be turned off.
+ 
++- **HD-2D finish** (`hd2d`, on) *(not a game feature)*: on Vulkan the scene's
++  picture, once drawn and before the menus and text go over it, gets ambient
++  occlusion, clouds' shadows, light shafts, particles that suit the map, a
++  lens that follows the party, bloom and a film-like tone (`ps-recomp`
++  finish.odin, shaders/finish.comp; the look per scene in
++  `src/qol/ambience.odin`). `particles`, `light_shafts` and
++  `ambient_occlusion` turn its parts off; `time_of_day` lights outdoor maps
++  for an hour, or through a day of 24 minutes.
++- **Air and weather** *(not a game feature)*: each field map is one of sixteen
++  kinds of place (a table by map, `src/qol/ambience_map.odin`), each with its
++  own particles, shapes and motion (leaves, petals, butterflies, running sand,
++  embers and ash, snow, drops, rising lights) and a haze drifting over the
++  ground. `weather` picks the map's own, clear, rain, snow or changing; rain
++  rings on the ground and dims the light. A walk with many lines drawn is
++  taken for the game's own rain.
++- **Water** (`water`, on) *(not a game feature)*: water polygons mirror the
++  scene (screen-space, in shaders/finish.comp's `water`), with waves, light on
++  the bed and glitter. Those whose texels the game rewrites are found in VRAM
++  (`ps-recomp` water.odin), the still ones by flatness, colour, level and
++  whether the party can walk there (`src/qol/water_quads.odin`).
++- **Scanlines** (`scanlines`, 0) *(not a game feature)*: a television's lines
++  over the picture (shaders/frame.comp).
++
++- **HD sprites** (`hd_sprites`, on) *(not a game feature)*: on Vulkan the
++  pieces of a person or monster are put together as they stand on the screen
++  and redrawn in one of three styles (`sprite_style`): `pixel`, the drawing's
++  own square pixels; `fine`, pixels half their size set by the pattern of the
++  pixels round them (after xBRZ), each in one of the drawing's own colours; or
++  `smooth`, the same scaling left as curves. `fine` and `smooth` have a
++  thin line drawn in (`sprite_ink`); worked out once a cel (`ps-recomp`
++  sprite_hd.odin, `M_HD` in shaders/hi_draw.glsl). The black patch a fighter's
++  drawing has for a shadow is laid on the ground as a soft shade.
++- **HD opening movie** (`hd_movie`, on) *(not a game feature)*: the frames
++  redrawn at 1280x960 (`hd/filme.1` and on), found by the picture the console
++  shows, with Portuguese lines of their own (`ps-recomp` host/movie_hd.odin).
++- **HD maps** (`hd_maps`, on) *(not a game feature)*: on Vulkan the world's
++  and the battlefields' texture pages at four times their size (`hd/mapas.1`
++  and on), found by the texels VRAM holds, tile by tile; a tile the game
++  changes as it goes (water, torches) stays the game's, and a palette it fades
++  fades them (`ps-recomp` tex_hd.odin, `map_colour` in shaders/hi_draw.glsl).
++  With it the stairs of the scene's outlines are smoothed (`stair_smooth` in
++  shaders/finish.comp), and those of a cast shadow.
++- **HD world map** *(not a game feature)*: `hd/mundi.hd`, a third art pack with
++  its frame, legend, plates and place names, and fishing's menu; the
++  traveller is scaled as the field's people are.
++- **HD battle figures** *(not a game feature)*: `hd/luta.hd`, the numbers and
++  words that spring out of a hit. They burst out large and settle, a little
++  larger the more they are worth, red when the party is hit
++  (`src/qol/popup.odin`, `hd_pop_add` in `ps-recomp` hd.odin).
++- **Hit effects** (`hit_effects`, on) *(not a game feature)*: sparks, a flash
++  and a short shake where a blow lands, rising lights for a heal
++  (`src/qol/impact.odin`).
++- **HD title** *(not a game feature)*: `hd/titulo.hd`, a second art pack with
++  a backdrop for the screen's plain rectangle, going on at the window's sides
++  (`hd/titulo.jpg`).
++
++- **Status screen** *(not a game feature)*: with the wide view, the camp
++  menu's Status windows part to the sides and the character's own picture,
++  a file of the player's in `personagens/`, stands between them
++  (`src/qol/status_screen.odin`, `ps-recomp` hd_art.odin). Files in
++  `personagens/retratos/` take the place of the menus' portraits.
++
+ ## Field
+ 
+ - **Third-person camera** *(not a game feature)*: the game's own height
+@@ -162,8 +238,27 @@ up, fix or open up what it already does.
+ - Skip black: full speed while the screen is all black.
+ - Movies and streamed audio keep their normal pace.
+ 
++## Pace
++
++- Fast forward (F8 or the right stick's press, `[game] fast_forward`, x2..x4):
++  the sound goes along, higher.
++- F7 shows the graphics card drawing, pictures a second and the host's load.
++- A host that falls behind leaves the in-between pictures out for a while and
++  slows the sound with the game instead of letting it break up.
++- Shapes drawn see-through with the screen itself (`render/echo.odin`) take it
++  from the high resolution picture: no waiting for the card at each polygon, no
++  grain, and no stray memory at the wide view's sides.
++- On the graphics card only the picture crosses the bus each frame; the depth
++  and ghost buffers stay on it. A card of its own is taken before the one in
++  the processor.
++
+ ## Debug and modding aids *(not game features)*
+ 
++- Debug menu (F10, `qol/debug.odin`): jump to any map, start any battle or boss,
++  turn features on and off, protect or heal the party; autosave stays off once it
++  has changed the game. Autoplay scripts drive it too: `jump M S`, `battle AREA
++  BOSS`, `photo YAW PITCH ZOOM LIGHT`, `debug KEY`, `later MS KEY`.
++
+ - `BOF4_DEBUG_DIR` input recording and F12 snapshots (picture, RAM, VRAM);
+   `BOF4_CAPTURE` real-time video capture.
+ - `BOF4_WARP` to load any save on another map; `BOF4_NPC_SPRITE` to list and
+diff --git a/port/src/qol/ambience.odin b/port/src/qol/ambience.odin
+new file mode 100644
+index 0000000..46bcb17
+--- /dev/null
++++ b/port/src/qol/ambience.odin
+@@ -0,0 +1,695 @@
++// What the scene's finish is told of the scene (render finish.odin): the
++// view it was drawn from, the map's light (light.odin), the lens, and what
++// floats in the air. The particles stand in the world: each has a place that
++// follows from its number and the time alone, wrapped into a box round the
++// party, so pictures between two frames, or a scene held still by photo
++// mode, need nothing remembered.
++//
++// The air suits the map (ambience_map.odin's table): leaves come down in the
++// woods, sand runs over the desert, embers rise by the lava, it snows on the
++// mountain, lights go up in the old tombs. Each kind has its own shape and
++// way of moving, not just its colour. The hour, the party's choice of
++// weather (window.weather) and the game's own rain change it.
++package qol
++
++import "core:math"
++import "core:math/linalg"
++
++import cpu "ps:psx/cpu"
++import gte "ps:psx/gte"
++import io "ps:psx/io"
++import render "ps:psx/render"
++
++// The hour the scene is lit for, outdoors.
++@(private)
++Time_Of_Day :: enum u8 {
++	Map,
++	Dawn,
++	Day,
++	Dusk,
++	Night,
++	Cycle,
++}
++@(private)
++TIME_OF_DAY_KEYS := [Time_Of_Day]string {
++	.Map   = "map",
++	.Dawn  = "dawn",
++	.Day   = "day",
++	.Dusk  = "dusk",
++	.Night = "night",
++	.Cycle = "cycle",
++}
++@(private)
++TIME_OF_DAY_TEXT := [Time_Of_Day]string {
++	.Map   = "Map's",
++	.Dawn  = "Dawn",
++	.Day   = "Day",
++	.Dusk  = "Dusk",
++	.Night = "Night",
++	.Cycle = "Cycle",
++}
++@(private)
++TIME_OF_DAY_PT := [Time_Of_Day]string {
++	.Map   = "Do mapa",
++	.Dawn  = "Amanhecer",
++	.Day   = "Dia",
++	.Dusk  = "Entardecer",
++	.Night = "Noite",
++	.Cycle = "Ciclo",
++}
++
++// An hour: the light over everything, the sun's colour, how much of a
++// night it is.
++@(private = "file")
++Hour :: struct {
++	day, sun: [3]f32,
++	night:    f32,
++}
++
++@(private = "file")
++HOURS := [Time_Of_Day]Hour {
++	.Map   = {1, {1.0, 0.90, 0.74}, 0},
++	.Dawn  = {{0.98, 0.78, 0.76}, {1.0, 0.72, 0.58}, 0.15},
++	.Day   = {{1.02, 1.0, 0.96}, {1.0, 0.92, 0.78}, 0},
++	.Dusk  = {{1.08, 0.68, 0.46}, {1.0, 0.56, 0.28}, 0.2},
++	.Night = {{0.17, 0.26, 0.52}, {0.42, 0.56, 1.0}, 1},
++	.Cycle = {},
++}
++
++// The day's round: each hour's middle, as a share of it, by day's length.
++@(private = "file")
++DAY_SECONDS :: 24 * 60
++@(private = "file")
++ROUND := [?]struct {
++	at:   f32,
++	hour: Time_Of_Day,
++}{{0, .Day}, {0.38, .Day}, {0.50, .Dusk}, {0.62, .Night}, {0.84, .Night}, {0.93, .Dawn}, {1, .Day}}
++
++@(private = "file")
++hour_now :: proc(seconds: f32) -> Hour {
++	if config.window_time_of_day != .Cycle {
++		return HOURS[config.window_time_of_day]
++	}
++	t := math.mod(seconds, DAY_SECONDS) / DAY_SECONDS
++	for r, i in ROUND[1:] {
++		if t <= r.at {
++			was := ROUND[i]
++			a, b := HOURS[was.hour], HOURS[r.hour]
++			k := math.smoothstep(was.at, r.at, t)
++			return {linalg.lerp(a.day, b.day, [3]f32{k, k, k}), linalg.lerp(a.sun, b.sun, [3]f32{k, k, k}), math.lerp(a.night, b.night, k)}
++		}
++	}
++	return HOURS[.Day]
++}
++
++// The hour's light as last put on the scene: its average colour has it.
++@(private = "file")
++day_was := [3]f32{1, 1, 1}
++
++@(private = "file")
++map_was: u32
++// The farthest a pixel's own depth says (render HI_DEPTH).
++@(private = "file")
++DEPTH_MOST :: 63 * 64
++
++@(private = "file")
++View :: struct {
++	rot:     [3][3]f32,
++	tr:      [3]f32,
++	h:       f32,
++	of:      [2]f32,
++	// The depth in focus, and whether the port's own camera made the view.
++	focus:   f32,
++	ours:    bool,
++	seconds: f32,
++	stamp:   u64,
++}
++
++// The view last built: the game's frame's, and a frozen-time pass's.
++@(private = "file")
++views: [2]View
++
++// Vblanks a view stands for the picture walked after it.
++@(private = "file")
++VIEW_VBLANKS :: 6
++@(private = "file")
++FRAMES_PER_S :: 30
++@(private = "file")
++MODE_FIELD :: 2
++@(private = "file")
++MODE_EVENT :: 4
++@(private = "file")
++MODE_FIGHT :: 5
++@(private = "file")
++MODE_SHOP :: 7
++@(private = "file")
++ROOMS :: 0x0200
++
++// The box round the party particles live in: across, up, and how far below
++// the party's feet it starts (world units, 128 a cell).
++@(private = "file")
++BOX :: [3]f32{1900, 620, 1900}
++@(private = "file")
++BOX_BELOW :: 60
++// Nearer the lens than this a particle fades out.
++@(private = "file")
++LENS_NEAR :: 110
++
++@(private)
++Kind :: enum {
++	Mote, // hangs in a room's light
++	Dust, // carried along by the wind
++	Pollen,
++	Firefly,
++	Leaf,
++	Autumn, // a leaf fallen brown and red
++	Petal,
++	Butterfly,
++	Sand, // grains running with the wind, low
++	Rain,
++	Snow,
++	Ember,
++	Ash,
++	Spray, // off a falls or the sea
++	Drip, // a drop from a cave's ceiling
++	Glim, // a light going up
++	Square, // the same, in the spirits' places
++}
++
++@(private = "file")
++Air :: struct {
++	count:        int,
++	light:        [3]f32,
++	small, large: f32, // radius, world units
++	wind:         [3]f32, // units a second
++	sway:         f32, // units it wanders
++	pulse:        f32, // how much its light comes and goes
++	shape:        render.Finish_Shape,
++	long:         f32, // times its radius, a streak along its way
++	solid:        f32, // how much it hides
++	high:         f32, // of the box's height, from its floor; 0 all of it
++}
++
++@(private = "file")
++AIRS := [Kind]Air {
++	.Mote = {count = 340, light = {0.34, 0.31, 0.26}, small = 1.8, large = 4.2, wind = {5, 3, 4}, sway = 26},
++	.Dust = {count = 420, light = {0.36, 0.32, 0.24}, small = 1.6, large = 4.2, wind = {74, 5, 26}, sway = 30},
++	.Pollen = {count = 420, light = {0.42, 0.45, 0.22}, small = 1.9, large = 4.6, wind = {17, 6, 11}, sway = 46},
++	.Firefly = {count = 90, light = {0.75, 1.0, 0.30}, small = 1.3, large = 2.2, wind = {6, 2, 5}, sway = 90, pulse = 1},
++	.Leaf = {count = 130, light = {1, 1, 1}, small = 5.4, large = 9.5, wind = {38, -44, 16}, sway = 62, shape = .Leaf, long = 1.9, solid = 1},
++	.Autumn = {count = 230, light = {1, 1, 1}, small = 5.4, large = 10, wind = {52, -46, 22}, sway = 70, shape = .Leaf, long = 1.7, solid = 1},
++	.Petal = {count = 130, light = {1, 1, 1}, small = 3.4, large = 5.4, wind = {44, -26, 20}, sway = 54, shape = .Leaf, long = 1.3, solid = 1},
++	.Butterfly = {count = 9, light = {1, 1, 1}, small = 6.5, large = 9, wind = {14, 0, 9}, sway = 130, shape = .Wings, long = 0.9, solid = 1, high = 0.30},
++	.Sand = {count = 720, light = {0.86, 0.72, 0.46}, small = 0.8, large = 1.7, wind = {560, -8, 190}, sway = 16, shape = .Streak, long = 16, solid = 0.5, high = 0.55},
++	.Rain = {count = 1700, light = {0.56, 0.66, 0.80}, small = 0.62, large = 1.05, wind = {-150, -1500, 30}, sway = 0, shape = .Streak, long = 46, solid = 0.30},
++	.Snow = {count = 1250, light = {0.92, 0.95, 1.0}, small = 2.6, large = 6.6, wind = {46, -84, 20}, sway = 46, solid = 0.95},
++	.Ember = {count = 330, light = {1.6, 0.52, 0.12}, small = 1.8, large = 4.0, wind = {22, 92, 9}, sway = 44, pulse = 0.6},
++	.Ash = {count = 210, light = {0.30, 0.28, 0.28}, small = 2.4, large = 4.8, wind = {30, -32, 12}, sway = 50, shape = .Leaf, long = 1.2, solid = 0.9},
++	.Spray = {count = 100, light = {0.036, 0.043, 0.046}, small = 18, large = 44, wind = {52, 14, 24}, sway = 40, high = 0.35},
++	.Drip = {count = 46, light = {0.62, 0.74, 0.84}, small = 0.8, large = 1.2, wind = {0, -620, 0}, sway = 0, shape = .Streak, long = 14, solid = 0.4},
++	.Glim = {count = 220, light = {0.30, 0.95, 0.80}, small = 1.8, large = 4.4, wind = {4, 34, 3}, sway = 22, pulse = 0.8},
++	.Square = {count = 150, light = {0.22, 0.62, 1.05}, small = 2.4, large = 6.0, wind = {3, 30, 2}, sway = 10, pulse = 0.6, shape = .Square, long = 1},
++}
++
++// The colours of what is solid, one for each of its kind in turn.
++@(private = "file")
++LEAVES := [?][3]f32{{0.16, 0.34, 0.06}, {0.26, 0.42, 0.08}, {0.38, 0.44, 0.09}, {0.12, 0.25, 0.05}}
++@(private = "file")
++BROWNS := [?][3]f32{{0.52, 0.22, 0.04}, {0.60, 0.36, 0.06}, {0.42, 0.10, 0.03}, {0.30, 0.17, 0.06}}
++@(private = "file")
++PETALS := [?][3]f32{{0.86, 0.66, 0.70}, {0.88, 0.84, 0.80}, {0.84, 0.72, 0.36}}
++@(private = "file")
++WINGS := [?][3]f32{{0.86, 0.84, 0.74}, {0.86, 0.62, 0.12}, {0.26, 0.46, 0.84}}
++
++// Drops a round of the ground's rings shows, by the drops in the air.
++@(private = "file")
++GAME_RAIN_LINES :: 24
++
++// How hard it rains, snows: eased, so weather sets in.
++@(private = "file")
++sky: struct {
++	rain, snow: f32,
++	stamp:      u64,
++	env:        Env,
++	map_id:     u32,
++}
++
++// The weather asked for, 0 .. 1 of each, over what the map has.
++@(private = "file")
++sky_now :: proc(env: Env, seconds: f32) -> (rain, snow: f32) {
++	under := ENV_SKY[env]
++	if under == .None {
++		return
++	}
++	switch config.window_weather {
++	case .Map:
++	case .Clear:
++		return 0, 0
++	case .Rain:
++		return 1, 0
++	case .Snow:
++		return 0, 1
++	case .Changing:
++		// Rounds of eleven minutes, wet for about three; never on sand.
++		if under == .Open {
++			n := math.mod(seconds, 660) / 660
++			rain = math.smoothstep(f32(0.60), 0.66, n) * (1 - math.smoothstep(f32(0.90), 0.96, n))
++		}
++	}
++	if u64(render.lines_drawn) >= GAME_RAIN_LINES {
++		rain = max(rain, 0.7)
++	}
++	return
++}
++
++@(private = "file")
++parts: [render.FINISH_PARTS]render.Finish_Part
++
++@(private)
++ambience_init :: proc() -> bool {
++	render.finish_hook = finish_look
++	render.finish_on = config.window_hd2d
++	return true
++}
++
++// The camera has built a view (third_person_view): keep it. `focus` is the
++// party's depth under the port's camera, 0 under the game's.
++@(private)
++ambience_view :: proc(focus: f32) {
++	v := &views[io.events_frozen ? 1 : 0]
++	m: [3][3]f32
++	t: [3]f32
++	for r in 0 ..< 3 {
++		for k in 0 ..< 3 {
++			m[r][k] = f32(i16(cpu.lhu(CAM_MATRIX + u32(6 * r + 2 * k)))) / 0x1000
++		}
++		t[r] = f32(i32(cpu.lw(CAM_TR + u32(4 * r))))
++	}
++	if gte.exact_on() {
++		e := &gte.exact_view
++		at, was := t, m
++		for r in 0 ..< 3 {
++			t[r] = f32(e.m[r][0]) * at[0] + f32(e.m[r][1]) * at[1] + f32(e.m[r][2]) * at[2] + f32(e.t[r])
++			for k in 0 ..< 3 {
++				m[r][k] = f32(e.m[r][0]) * was[0][k] + f32(e.m[r][1]) * was[1][k] + f32(e.m[r][2]) * was[2][k]
++			}
++		}
++	}
++	h, of := render.gte_projection()
++	v^ = {
++		rot     = m,
++		tr      = t,
++		h       = f32(h),
++		of      = of,
++		focus   = focus > 0 ? focus : f32(i32(cpu.lw(CAM_DISTANCE_AT))),
++		ours    = focus > 0,
++		seconds = (f32(cpu.lw(GAME_FRAME) & 0xfffff) + (inbetween_replaying ? inbetween_at - 1 : 0)) / FRAMES_PER_S,
++		stamp   = cpu.vblanks(),
++	}
++}
++
++@(private = "file")
++CAM_DISTANCE_AT :: 0x8013819c
++
++@(private = "file")
++finish_look :: proc(l: ^render.Finish_Look) -> bool {
++	v := &views[io.events_frozen ? 1 : 0]
++	if io.events_frozen && cpu.vblanks() - v.stamp > VIEW_VBLANKS {
++		// A pass that built no view of its own shows the frame's.
++		v = &views[0]
++	}
++	mode := cpu.lhu(GAME_MODE)
++	switch mode {
++	case MODE_FIELD, MODE_EVENT, MODE_SHOP, MODE_FIGHT:
++	case:
++		return false
++	}
++	if v.stamp == 0 || cpu.vblanks() - v.stamp > VIEW_VBLANKS || interior_pass {
++		return false
++	}
++	fight := mode == MODE_FIGHT
++	if here := u32(cpu.lhu(MAP_ID)) | u32(mode) << 16; here != map_was {
++		map_was = here
++		render.finish_average, render.finish_depth = {}, 0
++	}
++	room := !fight && cpu.lhu(MAP_ID) & ROOMS != 0
++	light, _ := light_now()
++	avg := render.finish_average / day_was
++	total := max(avg.r + avg.g + avg.b, 1e-3)
++	green := math.smoothstep(f32(-0.01), f32(0.05), (avg.g - avg.r) / total)
++	lum := linalg.dot(avg, [3]f32{0.25, 0.65, 0.10})
++	night := math.smoothstep(f32(1.15), f32(1.45), light.tint.b / max(light.tint.r, 0.1))
++	// A cave: dark ground under no sky.
++	open := room ? 0 : math.smoothstep(f32(0.02), f32(0.07), lum)
++	hour := hour_now(v.seconds)
++	day := linalg.lerp([3]f32{1, 1, 1}, hour.day, open * (1 - night * hour.night))
++	if !io.events_frozen {
++		day_was = day
++	}
++	l.day = day
++	fall := hour.night * open
++	night = max(night, fall)
++
++	l.rot, l.tr, l.h, l.of, l.seconds = v.rot, v.tr, v.h, v.of, v.seconds
++	s, c := math.sincos(math.to_radians(light.angle))
++	l.sun = linalg.normalize([3]f32{-s * light.length, 1, c * light.length})
++	l.sun_col = linalg.lerp(hour.sun, [3]f32{0.42, 0.56, 1.0}, night) * light.tint * light.tint
++	if config.window_light_shafts {
++		l.shafts = 0.17 * open * (1 - 0.4 * night)
++		l.clouds = 0.62 * open
++		l.dapple = 0.55 * green * open
++	}
++	l.size = 760
++	l.wind = {0.035, 0.018}
++	if config.window_ambient_occlusion {
++		l.ao, l.reach = 0.62, 72
++	}
++	if fall > 0.3 && !fight {
++		// By night the party carries a light.
++		l.lamp = {0, 0, v.focus}
++		l.lamp_reach = 420
++		l.lamp_light = 0.85 * (fall - 0.3) / 0.7
++	}
++	if render.depth_of_field {
++		// Never far from what fills the middle: a party hidden behind a
++		// cliff would leave the whole picture blurred.
++		at := v.focus
++		if d := render.finish_depth; d > 0 {
++			// (The picture's depths stop at DEPTH_MOST.)
++			at = clamp(at, d * 0.85, d < DEPTH_MOST * 0.95 ? d * 1.1 : max(f32))
++		}
++		l.focus, l.band, l.ramp, l.blur, l.tilt = at, 190, 1100, 2.9, 0.75
++		if !v.ours {
++			// The game's own camera frames the whole stage.
++			l.band, l.ramp, l.blur, l.tilt = at * 0.32, at * 0.9, 1.7, 0.6
++			if fight {
++				l.blur, l.tilt = 2.3, 0.9
++			}
++		}
++	}
++	if render.bloom_effects {
++		l.bloom, l.bright = 0.20, 0.86
++		if room || open < 0.5 {
++			// Lamps and windows light up the dark.
++			l.bloom, l.bright = 0.30, 0.58
++		}
++	}
++	if render.vignette {
++		l.vignette = 0.30
++	}
++	l.grain = 0.004
++	l.smooth = true
++	env := env_now(room, green, open)
++	rain, snow := sky_now(env, v.seconds)
++	if sky.map_id != map_was || sky.env != env {
++		sky.map_id, sky.env, sky.rain, sky.snow = map_was, env, rain, snow
++	}
++	if !io.events_frozen && cpu.vblanks() != sky.stamp {
++		sky.stamp = cpu.vblanks()
++		sky.rain += clamp(rain - sky.rain, -0.008, 0.008)
++		sky.snow += clamp(snow - sky.snow, -0.008, 0.008)
++	}
++	rain, snow = sky.rain, sky.snow
++	l.rain = rain
++	if rain + snow > 0 {
++		// Clouds over it all: no sun, a cooler light.
++		k := min(rain + snow * 0.6, 1)
++		l.shafts *= 1 - 0.85 * k
++		l.dapple *= 1 - k
++		l.clouds *= 1 - 0.7 * k
++		l.day *= linalg.lerp([3]f32{1, 1, 1}, [3]f32{0.70, 0.78, 0.88}, [3]f32{k, k, k} * (snow > rain ? 0.35 : 1))
++	}
++	if config.window_water {
++		l.water = 1
++		l.water_level, l.water_leveled = water_level()
++		// A cave has no sky to mirror.
++		tone := avg / max(lum, 1e-3)
++		l.water_sky = linalg.lerp([3]f32{1, 1, 1}, tone, [3]f32{0.35, 0.35, 0.35}) * linalg.lerp([3]f32{0.03, 0.05, 0.06}, [3]f32{0.30, 0.46, 0.54}, [3]f32{open, open, open}) * clamp(lum * 7, 0.3, 1)
++		if env_now(room, green, open) == .Swamp {
++			l.water_sky *= [3]f32{0.55, 0.70, 0.55}
++		}
++	}
++	n := 0
++	defer l.parts = parts[:n]
++	if fight && config.window_hit_effects {
++		n = impact_look(l, parts[:], n, v.seconds)
++	}
++	if config.window_particles {
++		e := &ENVS[env]
++		lit := l.day * (0.55 + 0.45 * clamp(lum * 6, 0, 1))
++		for f in e.air {
++			if f.share <= 0 {
++				continue
++			}
++			share := f.share
++			#partial switch f.kind {
++			case .Butterfly, .Petal:
++				share *= (1 - night) * (1 - rain) * (1 - snow)
++			case .Pollen, .Dust, .Sand:
++				share *= (1 - 0.6 * night) * (1 - 0.9 * rain) * (1 - 0.7 * snow)
++			case .Firefly:
++				share *= max(night, env == .Night_Woods || env == .Swamp ? 0.6 : 0) * (1 - rain)
++			}
++			n = air_fill(f.kind, n, share, v, l, lit)
++		}
++		if fall > 0 && ENV_SKY[env] == .Open && env != .Night_Woods && env != .Swamp {
++			n = air_fill(.Firefly, n, max(green, 0.35) * fall * (1 - rain), v, l, lit)
++		}
++		if snow > 0 {
++			n = air_fill(.Snow, n, snow, v, l, lit)
++		}
++		if rain > 0 {
++			n = air_fill(.Rain, n, rain, v, l, lit)
++		}
++		if e.haze > 0 || rain > 0 {
++			k := e.haze > 0 ? e.haze : 0
++			l.haze_col = e.haze_col * lit
++			l.haze_wind, l.haze_size, l.haze_long = e.haze_wind, e.haze_size, e.haze_long
++			if rain * 0.22 > k {
++				k = rain * 0.22
++				l.haze_col = [3]f32{0.42, 0.48, 0.54} * lit
++				l.haze_wind, l.haze_size, l.haze_long = {60, 20}, 420, 2
++			}
++			l.haze = k
++		}
++	}
++	return true
++}
++
++// The clock of the view last built.
++@(private)
++view_seconds :: proc() -> f32 {
++	return views[0].seconds
++}
++
++// Three numbers of 0 ..< 1 for particle i.
++@(private)
++seed :: proc(i: u32, salt: u32) -> [3]f32 {
++	h := (i + 1) * 0x9e3779b1 ~ salt * 0x85ebca6b
++	o: [3]f32
++	for &x in o {
++		h = (h ~ (h >> 15)) * 0x2c1b3c6d
++		h = (h ~ (h >> 12)) * 0x297a2d39
++		h ~= h >> 15
++		x = f32(h & 0xffffff) / 0x1000000
++	}
++	return o
++}
++
++// The world's way `w` as the screen has it at a point c of the view.
++@(private = "file")
++way_on_screen :: proc(v: ^View, c, w: [3]f32) -> (way: [2]f32, foreshortened: f32) {
++	d: [3]f32
++	for r in 0 ..< 3 {
++		d[r] = v.rot[r][0] * w.x + v.rot[r][1] * w.y + v.rot[r][2] * w.z
++	}
++	p := [2]f32{d.x - c.x / c.z * d.z, d.y - c.y / c.z * d.z}
++	n := linalg.length(p)
++	if n < 1e-4 {
++		return {0, 1}, 0
++	}
++	return p / n, n
++}
++
++// Put `share` of a kind's particles in view into parts from n on; how many
++// there are then. What is solid takes the light `lit`.
++@(private = "file")
++air_fill :: proc(kind: Kind, n: int, share: f32, v: ^View, l: ^render.Finish_Look, lit: [3]f32) -> int {
++	a := &AIRS[kind]
++	n := n
++	// The middle of the box: the point in focus, on the party's ground.
++	at := [3]f32{0, 0, v.focus} - v.tr
++	mid: [3]f32
++	for k in 0 ..< 3 {
++		mid[k] = v.rot[0][k] * at.x + v.rot[1][k] * at.y + v.rot[2][k] * at.z
++	}
++	box := BOX
++	if a.high > 0 {
++		box.y *= a.high
++	}
++	low := mid - box / 2
++	low.y = mid.y - BOX_BELOW
++	t := v.seconds
++	for i in 0 ..< int(f32(a.count) * clamp(share, 0, 2)) {
++		if n == len(parts) {
++			break
++		}
++		p, q := seed(u32(i), u32(kind) * 2 + 1), seed(u32(i), u32(kind) * 2 + 2)
++		w := p * box + a.wind * t * (0.6 + 0.8 * q.x)
++		turn := t * (0.25 + 0.5 * q.y) + q.z * 2 * math.PI
++		w += [3]f32{math.sin(turn), 0.6 * math.sin(turn * 1.3 + q.x * 6), math.cos(turn * 0.8)} * a.sway
++		// Into the box, wherever it now stands.
++		edge := f32(1)
++		for k in 0 ..< 3 {
++			u := math.mod(w[k] - low[k], box[k])
++			if u < 0 {
++				u += box[k]
++			}
++			// It fades at the box's sides, where it would jump across.
++			edge *= clamp(min(u, box[k] - u) / (box[k] * 0.08), 0, 1)
++			w[k] = low[k] + u
++		}
++		c: [3]f32
++		for r in 0 ..< 3 {
++			c[r] = v.rot[r][0] * w.x + v.rot[r][1] * w.y + v.rot[r][2] * w.z + v.tr[r]
++		}
++		if c.z < LENS_NEAR * 0.5 || edge <= 0 {
++			continue
++		}
++		zoom := v.h / c.z
++		sx, sy := v.of.x + c.x * zoom, v.of.y + c.y * zoom
++		if sx < -70 || sx > 390 || sy < -16 || sy > 256 {
++			continue
++		}
++		size := math.lerp(a.small, a.large, q.y * q.y) * zoom
++		near := clamp((c.z - LENS_NEAR * 0.5) / LENS_NEAR, 0, 1)
++		if a.shape != .Mote {
++			part := render.Finish_Part {
++				at     = {sx, sy},
++				z      = c.z,
++				shape  = a.shape,
++				long   = a.long,
++				radius = size,
++				way    = {1, 0},
++				solid  = a.solid * edge * near,
++			}
++			colour := a.light
++			#partial switch a.shape {
++			case .Streak:
++				speed := a.wind
++				if a.sway > 0 {
++					speed.y += 30 * math.sin(turn * 3)
++				}
++				short: f32
++				part.way, short = way_on_screen(v, c, linalg.normalize(speed))
++				part.long = max(a.long * short, 1)
++				if kind == .Drip {
++					// Now and then, not all at once.
++					part.solid *= math.sin(t * 0.9 + q.z * 40) > 0.55 ? 1 : 0
++				}
++				colour *= lit
++			case .Leaf:
++				// It turns over as it falls: seen edge on, it is thin.
++				spin := t * (1.6 + 2.4 * q.x) + q.z * 6.28
++				flip := math.abs(math.cos(spin))
++				angle := math.sin(turn * 1.7) * 1.4 + q.x * 6.28 + t * (q.z - 0.5) * 1.6
++				part.way = {math.cos(angle), math.sin(angle) * 0.8}
++				part.way = linalg.normalize(part.way)
++				part.radius = size * (0.28 + 0.52 * flip)
++				part.long = a.long * size / part.radius
++				side := math.cos(spin) > 0 ? f32(1.15) : 0.82
++				#partial switch kind {
++				case .Leaf:
++					colour = LEAVES[i % len(LEAVES)]
++				case .Autumn:
++					colour = BROWNS[i % len(BROWNS)]
++				case .Petal:
++					colour = PETALS[i % len(PETALS)]
++				}
++				colour *= lit * side
++			case .Square:
++				angle := q.z * 6.28 + t * (q.x - 0.5) * 0.9
++				part.way = {math.cos(angle), math.sin(angle)}
++				p := 0.5 + 0.5 * math.sin(t * (0.8 + q.x) + q.z * 6.28)
++				colour *= math.lerp(1 - a.pulse, 1, p)
++			case .Wings:
++				// Where it heads: the way it sways.
++				head := [3]f32{math.cos(turn), 0, -math.sin(turn * 0.8)} * a.sway * 0.4 + a.wind
++				part.way, _ = way_on_screen(v, c, linalg.normalize(head))
++				beat := math.abs(math.sin(t * (7 + 4 * q.x) + q.z * 6.28))
++				// It sails now and then.
++				if math.sin(t * 0.8 + q.z * 9) > 0.7 {
++					beat = 1
++				}
++				part.flat = 0.18 + 0.82 * beat
++				colour = WINGS[i % len(WINGS)] * lit
++			}
++			if part.radius < 0.32 {
++				// Thinner than the picture shows: fainter instead.
++				part.solid *= part.radius / 0.32
++				colour *= part.radius / 0.32
++				part.long *= part.radius / 0.32
++				part.radius = 0.32
++			}
++			cover := edge * near
++			if part.solid == 0 && kind != .Square {
++				continue
++			}
++			part.light = colour * cover
++			parts[n] = part
++			n += 1
++			continue
++		}
++		// Out of focus its light spreads over the lens's disc.
++		coc := l.focus > 0 ? clamp((abs(c.z - l.focus) - l.band) / l.ramp, 0, 1) * l.blur * 1.5 : 0
++		if c.z < l.focus * 0.45 {
++			coc = max(coc, (l.focus * 0.45 / c.z - 1) * 3.2)
++		}
++		// A far one is a faint point, not a smaller one.
++		faint := min(size / 0.5, 1)
++		size = max(size, 0.5)
++		radius := min(math.sqrt(size * size + coc * coc), 9)
++		bright := (size * size) / (radius * radius) * edge * near
++		// A disc keeps a little more than its share, as bokeh reads.
++		bright = math.lerp(bright, math.sqrt(bright) * edge, f32(0.35))
++		if a.solid > 0 {
++			// A flake: white, not shining.
++			k := bright * faint
++			if k < 0.02 {
++				continue
++			}
++			parts[n] = {
++				at     = {sx, sy},
++				z      = c.z,
++				radius = radius * 1.25,
++				light  = a.light * lit * k,
++				flat   = 0.5,
++				solid  = a.solid * k,
++			}
++			n += 1
++			continue
++		}
++		if a.pulse >= 1 {
++			p := max(math.sin(t * (0.7 + 0.6 * q.x) + q.z * 6.28), 0)
++			bright = edge * p * p * 1.6
++		} else if a.pulse > 0 {
++			p := 0.5 + 0.5 * math.sin(t * (2.3 + 3.1 * q.x) + q.z * 6.28)
++			bright *= math.lerp(1 - a.pulse, 1.5, p * p)
++		} else {
++			bright *= 0.55 + 0.45 * math.sin(t * (1.1 + 1.7 * q.x) + q.z * 6.28)
++		}
++		bright *= faint * faint
++		if bright < 0.02 {
++			continue
++		}
++		parts[n] = {
++			at     = {sx, sy},
++			z      = c.z,
++			radius = radius,
++			light  = a.light * bright * 2.6,
++			flat   = clamp(coc / (coc + size) * 1.1, 0, 1),
++		}
++		n += 1
++	}
++	return n
++}
+diff --git a/port/src/qol/ambience_map.odin b/port/src/qol/ambience_map.odin
+new file mode 100644
+index 0000000..3cef9b7
+--- /dev/null
++++ b/port/src/qol/ambience_map.odin
+@@ -0,0 +1,218 @@
++// What kind of place each field map is, for the air it has (ambience.odin),
++// told from the art of its files: WORLD/AREAM, S, D and E, by number.
++package qol
++
++import cpu "ps:psx/cpu"
++
++@(private)
++Env :: enum u8 {
++	None, // nothing in the air: the world map, a sky
++	Room,
++	Dirt, // bare ground and stone under the sky
++	Green_Town,
++	Sand_Town,
++	Woods,
++	Autumn,
++	Night_Woods,
++	Meadow,
++	Sand,
++	Water, // a shore, a falls
++	Cave,
++	Fire,
++	Tomb,
++	Spirit,
++	Snow,
++	Swamp,
++}
++
++@(private)
++Weather :: enum u8 {
++	Map,
++	Clear,
++	Rain,
++	Snow,
++	Changing,
++}
++@(private)
++WEATHER_KEYS := [Weather]string{.Map = "map", .Clear = "clear", .Rain = "rain", .Snow = "snow", .Changing = "changing"}
++@(private)
++WEATHER_TEXT := [Weather]string{.Map = "Map's", .Clear = "Clear", .Rain = "Rain", .Snow = "Snow", .Changing = "Changing"}
++@(private)
++WEATHER_PT := [Weather]string{.Map = "Do mapa", .Clear = "Limpo", .Rain = "Chuva", .Snow = "Neve", .Changing = "Muda sozinho"}
++
++// Whether weather reaches a place, and whether it rains there by itself.
++@(private)
++Env_Sky :: enum u8 {
++	None,
++	Open,
++	Dry,
++}
++@(private)
++ENV_SKY := [Env]Env_Sky {
++	.None        = .None,
++	.Room        = .None,
++	.Cave        = .None,
++	.Tomb        = .None,
++	.Spirit      = .None,
++	.Dirt        = .Open,
++	.Green_Town  = .Open,
++	.Woods       = .Open,
++	.Autumn      = .Open,
++	.Night_Woods = .Open,
++	.Meadow      = .Open,
++	.Water       = .Open,
++	.Swamp       = .Open,
++	.Sand        = .Dry,
++	.Sand_Town   = .Dry,
++	.Fire        = .Dry,
++	.Snow        = .Dry,
++}
++
++@(private)
++Env_Air :: struct {
++	kind:  Kind,
++	share: f32,
++}
++@(private)
++Env_Look :: struct {
++	air:       [4]Env_Air,
++	haze_col:  [3]f32,
++	haze:      f32,
++	haze_wind: [2]f32,
++	haze_size: f32,
++	haze_long: f32,
++}
++@(private)
++ENVS := [Env]Env_Look {
++	.None = {},
++	.Room = {air = {0 = {.Mote, 1}}},
++	.Dirt = {air = {0 = {.Dust, 0.9}, 1 = {.Autumn, 0.10}}},
++	.Green_Town = {air = {0 = {.Pollen, 0.45}, 1 = {.Leaf, 0.45}, 2 = {.Petal, 0.35}, 3 = {.Butterfly, 0.6}}},
++	.Sand_Town = {air = {0 = {.Dust, 0.8}, 1 = {.Sand, 0.30}}, haze_col = {0.62, 0.50, 0.32}, haze = 0.16, haze_wind = {150, 50}, haze_size = 260, haze_long = 4},
++	.Woods = {air = {0 = {.Leaf, 1}, 1 = {.Pollen, 0.45}, 2 = {.Butterfly, 0.35}}},
++	.Autumn = {air = {0 = {.Autumn, 1}, 1 = {.Pollen, 0.25}}},
++	.Night_Woods = {air = {0 = {.Firefly, 1}, 1 = {.Leaf, 0.35}}, haze_col = {0.20, 0.30, 0.34}, haze = 0.34, haze_wind = {16, 7}, haze_size = 330, haze_long = 2.4},
++	.Meadow = {air = {0 = {.Pollen, 0.8}, 1 = {.Petal, 0.8}, 2 = {.Butterfly, 1}}},
++	.Sand = {air = {0 = {.Sand, 1}, 1 = {.Dust, 0.5}}, haze_col = {0.66, 0.52, 0.32}, haze = 0.34, haze_wind = {300, 100}, haze_size = 240, haze_long = 5},
++	.Water = {air = {0 = {.Spray, 1}, 1 = {.Pollen, 0.15}}, haze_col = {0.52, 0.62, 0.66}, haze = 0.16, haze_wind = {40, 16}, haze_size = 380, haze_long = 2},
++	.Cave = {air = {0 = {.Mote, 0.5}, 1 = {.Drip, 1}}, haze_col = {0.10, 0.12, 0.15}, haze = 0.22, haze_wind = {10, 5}, haze_size = 360, haze_long = 2},
++	.Fire = {air = {0 = {.Ember, 1}, 1 = {.Ash, 1}}, haze_col = {0.34, 0.13, 0.06}, haze = 0.30, haze_wind = {34, 14}, haze_size = 300, haze_long = 1.6},
++	.Tomb = {air = {0 = {.Glim, 1}, 1 = {.Mote, 0.35}}, haze_col = {0.08, 0.22, 0.21}, haze = 0.28, haze_wind = {12, 6}, haze_size = 340, haze_long = 2},
++	.Spirit = {air = {0 = {.Square, 1}, 1 = {.Glim, 0.35}}},
++	.Snow = {air = {0 = {.Snow, 0.8}}, haze_col = {0.74, 0.79, 0.86}, haze = 0.24, haze_wind = {120, 44}, haze_size = 280, haze_long = 3},
++	.Swamp = {air = {0 = {.Firefly, 0.5}, 1 = {.Pollen, 0.35}, 2 = {.Leaf, 0.3}}, haze_col = {0.30, 0.38, 0.30}, haze = 0.36, haze_wind = {14, 6}, haze_size = 340, haze_long = 2.6},
++}
++
++@(private = "file")
++TOWNS := [?]Env {
++	// 000
++	.Sand_Town, .Green_Town, .Sand_Town, .Dirt, .Dirt, .Woods, .Green_Town, .Dirt, .Dirt, .Green_Town,
++	// 010
++	.Green_Town, .Dirt, .Dirt, .Dirt, .Woods, .Dirt, .Dirt, .Water, .Dirt, .Meadow,
++	// 020
++	.Green_Town, .Water, .Dirt, .Green_Town, .Meadow, .Room, .Night_Woods, .Water, .Dirt, .Woods,
++	// 030
++	.Green_Town, .Green_Town, .Dirt, .Dirt, .Dirt, .Dirt, .Dirt, .Green_Town, .Snow, .Water,
++	// 040
++	.Night_Woods, .Sand_Town, .Sand_Town, .Meadow, .Dirt, .Dirt, .Night_Woods, .Sand_Town, .Autumn, .Water,
++	// 050
++	.Dirt, .Dirt, .Green_Town, .Water, .Autumn, .Water,
++}
++@(private = "file")
++ROOMS := [?]Env {
++	// 000
++	.Room, .Room, .Room, .Room, .Room, .Room, .Room, .Room, .Room, .Room,
++	// 010
++	.Room, .Room, .Room, .Room, .Room, .Room, .Room, .Room, .Room, .Room,
++	// 020
++	.Room, .Room, .Room, .Room, .Room, .Room, .Room, .Room, .Room, .Room,
++	// 030
++	.Room, .Room, .Room, .Room, .Room, .Room, .Room, .Room, .Room, .Room,
++	// 040
++	.Room, .Room, .Room, .Room, .Room, .Room, .Room, .Room, .Room, .Room,
++	// 050
++	.Room, .Room, .Room, .Room, .Room, .Room, .Water, .Woods, .Woods, .Woods,
++	// 060
++	.Woods,
++}
++@(private = "file")
++PATHS := [?]Env {
++	// 000
++	.Dirt, .Water, .Cave, .Dirt, .Sand, .Room, .Woods, .Cave, .Cave, .Cave,
++	// 010
++	.Woods, .Dirt, .Dirt, .Sand, .Tomb, .Room, .Room, .Cave, .Autumn, .Woods,
++	// 020
++	.Sand, .Woods, .Cave, .Meadow, .Woods, .Meadow, .Night_Woods, .Fire, .Sand, .Sand,
++	// 030
++	.Woods, .Autumn, .Dirt, .Sand, .Fire, .Fire, .Fire, .Tomb, .Tomb, .Spirit,
++	// 040
++	.Spirit, .Tomb, .Dirt, .Tomb, .Meadow, .Swamp, .Swamp, .Room, .Room, .Swamp,
++	// 050
++	.Dirt, .Room, .Woods, .Dirt, .Dirt, .Cave, .Room, .Night_Woods, .Fire, .Night_Woods,
++	// 060
++	.Autumn, .Woods, .Woods, .Woods, .Meadow, .Swamp, .Snow, .Cave, .Woods, .Room,
++	// 070
++	.Room, .Room, .Water, .Water, .Dirt, .Dirt, .Dirt, .Dirt, .Woods, .Woods,
++	// 080
++	.Woods, .Woods, .Room, .Room, .Cave, .Snow, .Water, .Cave, .Snow, .Water,
++	// 090
++	.Cave, .Cave, .Cave, .Woods, .Night_Woods, .Room, .Room, .Room, .Room, .Room,
++	// 100
++	.Room, .Woods, .Autumn, .Sand, .Cave, .Sand, .Swamp, .Sand, .Woods, .Cave,
++	// 110
++	.Sand, .Woods, .Cave, .Room, .Sand, .Meadow, .Meadow, .Tomb, .Sand, .Room,
++	// 120
++	.Room, .Snow, .Meadow, .Cave, .Cave, .Woods, .Cave, .Cave, .Room, .Room,
++	// 130
++	.Room, .Woods, .Water, .Water, .Snow, .Room, .Dirt, .Woods, .Room, .Room,
++	// 140
++	.Snow, .Room, .Room, .Dirt, .Sand, .Water, .Water, .Meadow, .Woods, .Water,
++	// 150
++	.Cave, .Sand, .Autumn, .Room, .Room, .Water, .Dirt, .Room, .Room, .Room,
++	// 160
++	.Room, .Room, .Room, .Room, .Room, .Room, .Room, .Room, .Room, .Room,
++	// 170
++	.Tomb, .Tomb, .Room, .Room, .Room, .Room,
++}
++@(private = "file")
++EVENTS := [?]Env {
++	// 000
++	.Water, .Water, .Room, .Water, .Water, .None, .Night_Woods, .Woods, .Woods, .Woods,
++	// 010
++	.Woods, .Sand, .Sand, .Night_Woods, .Night_Woods, .Sand_Town, .Sand_Town, .Sand_Town, .Sand_Town, .Woods,
++	// 020
++	.Sand, .Woods, .Woods, .Sand_Town, .Green_Town, .Green_Town, .Green_Town, .Green_Town, .Green_Town, .Dirt,
++	// 030
++	.Sand_Town, .Dirt, .Dirt, .Water, .Sand_Town, .Meadow, .Sand, .Green_Town, .Woods, .Dirt,
++	// 040
++	.Dirt, .Water, .Woods, .Sand, .Woods, .None, .Sand_Town, .Sand, .Meadow, .Water,
++	// 050
++	.Sand_Town, .Sand, .Sand, .Sand, .Woods, .Woods, .Autumn, .Autumn, .Woods, .Woods,
++	// 060
++	.Woods, .Sand, .Woods, .Woods, .Woods, .Sand, .Sand, .Woods, .Room, .Room,
++	// 070
++	.Swamp, .Woods, .Sand, .Woods, .Water, .Water, .Water, .Autumn, .Sand, .Green_Town,
++	// 080
++	.Woods,
++}
++
++// The kind of place the map loaded is; one not known by what it looks like.
++@(private)
++env_now :: proc(room: bool, green, open: f32) -> Env {
++	id := u32(cpu.lhu(MAP_ID))
++	table: []Env
++	switch id & 0x1e00 {
++	case 0x1000:
++		table = TOWNS[:]
++	case 0x0200:
++		table = ROOMS[:]
++	case 0x0400:
++		table = PATHS[:]
++	case 0x0800:
++		table = EVENTS[:]
++	}
++	if n := int(id & 0x1ff); n < len(table) {
++		return table[n]
++	}
++	return room || open < 0.5 ? .Room : green > 0.5 ? .Woods : .Dirt
++}
+diff --git a/port/src/qol/autoplay.odin b/port/src/qol/autoplay.odin
+index b3e15fc..25d5e58 100644
+--- a/port/src/qol/autoplay.odin
++++ b/port/src/qol/autoplay.odin
+@@ -69,6 +69,8 @@
+ //                     between is surveyed a warp per door)
+ //   clock N           run the CPU at N times the PS1's clock from here
+ //                     (io.clock_mul; testing only)
++//   detail N          draw at 1, 2 or 4 times the PS1's resolution
++//   set KEY VALUE     a setting of [window], as bof4.ini has it
+ //   quit              exit
+ //
+ // Every command but quit gives up after its timeout (`timeout N` sets it for
+@@ -87,6 +89,7 @@ import "core:strings"
+ import cpu "ps:psx/cpu"
+ import host "ps:psx/host"
+ import io "ps:psx/io"
++import sdl "vendor:sdl2"
+ 
+ import "ps:core"
+ 
+@@ -200,6 +203,13 @@ Op :: enum u8 {
+ 	Doors,
+ 	Clock,
+ 	Boss,
++	Debug,
++	Jump,
++	Battle,
++	Photo,
++	Detail,
++	Set,
++	Later,
+ }
+ 
+ @(private = "file")
+@@ -587,6 +597,53 @@ parse_step :: proc(line: string) -> (s: Step, ok: bool) {
+ 		if s.a < 1 || s.a > BOSS_FILES {
+ 			return
+ 		}
++	case "debug":
++		// A key of the debug menu (debug.odin).
++		s.op = .Debug
++		if len(words) < 2 {
++			return
++		}
++		s.text = strings.clone(words[1])
++	case "jump":
++		// debug.odin's jump to a map (hex) and section, on any free cell.
++		s.op = .Jump
++		s.a = num(words, 1, 16) or_return
++		s.b = num(words, 2) or_return
++	case "battle":
++		// debug.odin's battle: the area (-1 the map's), the boss (0 none).
++		s.op = .Battle
++		s.a = num(words, 1) or_return
++		s.b = num(words, 2) or_return
++	case "later":
++		// Press a key (its SDL name) MS milliseconds from now, for the
++		// loops that hold the game: photo mode.
++		s.op = .Later
++		s.a = num(words, 1) or_return
++		if len(words) < 3 {
++			return
++		}
++		s.b = i32(sdl.GetScancodeFromName(strings.clone_to_cstring(words[2], context.temp_allocator)))
++		if s.b == 0 {
++			return
++		}
++	case "photo":
++		// One photo (photo.odin): turn, pitch, zoom % and a light preset.
++		s.op = .Photo
++		s.a = num(words, 1) or_return
++		s.b = num(words, 2) or_return
++		s.args[0] = num(words, 3) or_return
++		s.args[1] = num(words, 4) or_return
++	case "detail":
++		// Draw at 1, 2 or 4 times the resolution from here.
++		s.op = .Detail
++		s.a = num(words, 1) or_return
++	case "set":
++		// A setting of [window], as bof4.ini has it: set KEY VALUE.
++		s.op = .Set
++		if len(words) < 3 {
++			return
++		}
++		s.text = strings.clone(strings.join(words[1:3], " ", context.temp_allocator))
+ 	case "quit":
+ 		s.op = .Quit
+ 	case:
+@@ -602,7 +659,7 @@ autoplay_vblank :: proc() {
+ 		return
+ 	}
+ 	if auto.cheat {
+-		cheat()
++		cheat_party(true, !auto.hp_only)
+ 	}
+ 	// A replay (BOF4_REPLAY) leading up to the script plays out untouched.
+ 	if len(auto.steps) == 0 || host.host_presents() <= host.replay_end {
+@@ -681,6 +738,15 @@ autoplay_vblank :: proc() {
+ 	}
+ }
+ 
++@(private = "file")
++later_key :: proc "c" (interval: u32, data: rawptr) -> u32 {
++	ev: sdl.Event
++	ev.type = .KEYDOWN
++	ev.key = {type = .KEYDOWN, keysym = {scancode = sdl.Scancode(uintptr(data))}}
++	sdl.PushEvent(&ev)
++	return 0
++}
++
+ @(private = "file")
+ trace_line :: proc(step: Step) {
+ 	obj := leader_obj()
+@@ -777,6 +843,51 @@ run_step :: proc(s: ^Step) -> bool {
+ 	case .Boss:
+ 		auto.boss = u32(s.a)
+ 		return true
++	case .Debug:
++		if !debug_press(s.text) {
++			fmt.eprintln("autoplay: no such debug key", s.text)
++		}
++		return true
++	case .Jump:
++		if auto.ticks == 0 {
++			debug_jump(u32(s.a), u32(s.b))
++		}
++		auto.why = "jumping"
++		// A map that opens with a scene gives no control: go on there.
++		if auto.ticks > 500 {
++			return true
++		}
++		return auto.ticks > 60 && !debug_jumping() && settle(has_control())
++	case .Battle:
++		if auto.ticks == 0 {
++			debug_battle(int(s.a), int(s.b))
++		}
++		auto.why = "no battle"
++		return cpu.lhu(GAME_MODE) == MODE_BATTLE
++	case .Later:
++		sdl.AddTimer(u32(s.a), later_key, rawptr(uintptr(s.b)))
++		return true
++	case .Detail:
++		config.window.detail = s.a >= 4 ? .X4 : s.a >= 2 ? .X2 : .X1
++		return host.window_apply(config.window)
++	case .Set:
++		at := strings.index_byte(s.text, ' ')
++		key := s.text[:at]
++		if !apply_setting("window", key, s.text[at + 1:]) {
++			fmt.eprintfln("auto: bad setting %s", s.text)
++			return true
++		}
++		for o in options {
++			if o.key == key && o.apply != nil {
++				o.apply()
++			}
++		}
++		return true
++	case .Photo:
++		if auto.ticks == 0 {
++			photo_ask(f64(s.a), f64(s.b), f64(s.args[0]) / 100, int(s.args[1]))
++		}
++		return !photo_asked()
+ 	case .Quit:
+ 		fmt.eprintfln("autoplay: done at present %d", host.host_presents())
+ 		cpu.ram_dump_env()
+@@ -1204,13 +1315,13 @@ talk_stair :: proc(leader: [2]i32) -> (stair: [3]i32, ok: bool) {
+ }
+ 
+ // Whether NPC slot i is in use on the leader's layer.
+-@(private = "file")
++@(private)
+ npc_here :: proc(i: u32) -> bool {
+ 	npc := NPCS + i * NPC_SIZE
+ 	return cpu.lbu(npc) != 0 && cpu.lbu(npc + OBJ_POS + POS_LAYER) == cpu.lbu(leader_obj() + OBJ_POS + POS_LAYER)
+ }
+ 
+-@(private = "file")
++@(private)
+ npc_tile :: proc(i: u32) -> [2]i32 {
+ 	pos := NPCS + i * NPC_SIZE + OBJ_POS
+ 	return {(i32(cpu.lw(pos)) + 0x8000) >> 16, (i32(cpu.lw(pos + 8)) + 0x8000) >> 16}
+@@ -1463,7 +1574,7 @@ cancel_button :: proc() -> u16 {
+ 	return host.PAD_TRIANGLE
+ }
+ 
+-@(private = "file")
++@(private)
+ has_control :: proc() -> bool {
+ 	if cpu.lw(SLOT_ENGINE) != FLD_MAIN_ID || cpu.lhu(GAME_MODE) != MODE_FIELD {
+ 		return false
+@@ -1479,7 +1590,7 @@ on_world_map :: proc() -> bool {
+ }
+ 
+ // Push the left stick toward world angle `degrees`.
+-@(private = "file")
++@(private)
+ steer :: proc(degrees: f64) {
+ 	yaw := f64(cpu.lhu(CAMERA_YAW)) * 360.0 / 4096
+ 	a := math.to_radians(degrees - yaw)
+@@ -1712,13 +1823,16 @@ distances :: proc(g: Grid, x, z: i32) {
+ // BOF4_CHEAT=hp: hits on the party do no damage.
+ @(private)
+ autoplay_party_unhurt :: proc() -> bool {
+-	return auto.hp_only
++	return auto.hp_only || debug_unhurt()
+ }
+ 
+ // Keep the party at full HP, and in battle strong (unless hp_only): a battle works on copies
+ // of the records (recomputing their stats as it starts), found by name.
+-@(private = "file")
+-cheat :: proc() {
++@(private)
++cheat_party :: proc(unhurt, strong: bool) {
++	if !unhurt && !strong {
++		return
++	}
+ 	battle := cpu.lhu(GAME_MODE) == MODE_BATTLE
+ 	if !battle {
+ 		auto.fighters = {}
+@@ -1742,7 +1856,7 @@ cheat :: proc() {
+ 			continue
+ 		}
+ 		cpu.sh(at + CHAR_HP, cpu.lhu(at + RECORD_HP_MAX))
+-		if auto.hp_only {
++		if !strong {
+ 			continue
+ 		}
+ 		for s in u32(0) ..< 3 {
+diff --git a/port/src/qol/config.odin b/port/src/qol/config.odin
+index e2cd88a..ebfa899 100644
+--- a/port/src/qol/config.odin
++++ b/port/src/qol/config.odin
+@@ -12,6 +12,8 @@
+ //   filter = nearest       ; nearest (sharp pixels) or linear (smoothed)
+ //   detail = 2             ; draw the scene at 1, 2 or 4 times the PS1's
+ //                          ; resolution
++//   widescreen = true      ; 16:9, with more of the scene at the sides, at
++//                          ; detail 2 and 4; false = the PS1's 4:3
+ //   pause_unfocused = true ; pause while another window has focus
+ //   smooth_motion = false  ; draw an in-between picture for each repeated
+ //                          ; frame (30 fps logic shown at 60): field maps
+@@ -29,10 +31,44 @@
+ //   depth_of_field = false ; third-person field: what stands far from the
+ //                          ; leader goes soft, at detail 2 and 4
+ //   color_grade = false    ; third-person field: each map's colour grade
++//   hd_sprites = true      ; people and monsters redrawn finer (a graphics
++//                          ; card draws them)
++//   sprite_style = fine    ; pixel (the game's own pixels, square and sharp),
++//                          ; fine (pixels half their size, still pixels) or
++//                          ; smooth (their stairs turned into curves)
++//   scanlines = 0          ; a television's dark lines, 0 (none) to 1
++//   sprite_ink = true      ; and their lines drawn in
++//   hd_maps = true         ; the maps' textures in high resolution (hd/mapas.1
++//                          ; and on; a graphics card draws them)
++//   hd_movie = true        ; the opening movie in high resolution (hd/filme.1
++//                          ; and on, at detail 2 and 4)
++//   hd2d = true            ; the scene finished as HD-2D, under the menus: light,
++//                          ; air and a lens (a graphics card draws it)
++//   particles = true       ; with hd2d: dust, pollen, motes, fireflies
++//   light_shafts = true    ; with hd2d: light between clouds and in the air
++//   ambient_occlusion = true ; with hd2d: shade where things meet
++//   time_of_day = map      ; with hd2d, outdoors: map (as each map is lit),
++//                          ; dawn, day, dusk, night, or cycle (a day of 24
++//                          ; minutes)
++//   weather = map          ; with hd2d, outdoors: map (as each place is),
++//                          ; clear, rain, snow, or changing (rain now and
++//                          ; then where it can)
++//   water = true           ; with hd2d: water mirrors what stands over it
++//   hit_effects = true     ; with hd2d: sparks, a flash and a shake at a blow
+ //   vignette = false       ; third-person field: darkened corners
++//   hd_art = true          ; the menus' windows, text and pictures redrawn in
++//                          ; high resolution (hd/ui.hd), at detail 2 and 4
++//   cast_shadows = true    ; third-person field: people cast their own shape
++//                          ; on the ground instead of the game's round blob
++//   shadow_angle = 40      ; degrees, the way shadows fall on the map (0 = the
++//                          ; map's north, turning east)
++//   shadow_length = 0.6    ; shadow length per unit of height, 0.1 to 2
++//   shadow_dark = 0.4      ; how dark, 0.05 to 0.9
++//   shadow_soft = 1        ; how soft their edge, 0 (sharp) to 4. Maps with a
++//                          ; light of their own (luz.tsv, light.odin) take that
+ //
+ //   [audio]
+-//   latency_ms = 50        ; from a sound being mixed to the speakers, 20..250
++//   latency_ms = 100       ; from a sound being mixed to the speakers, 20..250
+ //
+ //   [disc]
+ //   instant_loading = true ; run at full host speed while the disc loads
+@@ -214,6 +250,26 @@ Config :: struct {
+ 	window_depth_of_field: bool,
+ 	window_color_grade:    bool,
+ 	window_vignette:       bool,
++	window_hd2d:           bool,
++	window_particles:      bool,
++	window_light_shafts:   bool,
++	window_ambient_occlusion: bool,
++	window_hd_sprites:     bool,
++	window_sprite_ink:     bool,
++	window_sprite_style:   render.Sprite_Style,
++	window_scanlines:      f64,
++	window_hd_movie:       bool,
++	window_hd_maps:        bool,
++	window_time_of_day:    Time_Of_Day,
++	window_weather:        Weather,
++	window_water:          bool,
++	window_hit_effects:    bool,
++	window_hd_art:         bool,
++	window_cast_shadows:   bool,
++	window_shadow_angle:   f64,
++	window_shadow_length:  f64,
++	window_shadow_dark:    f64,
++	window_shadow_soft:    f64,
+ 	audio_latency_ms:      int,
+ 	disc_instant_loading:  bool,
+ 	disc_skip_black:       bool,
+@@ -224,6 +280,7 @@ Config :: struct {
+ 	field_restored_items:  bool,
+ 	field_teacher:         bool,
+ 	text_instant:          bool,
++	fast_forward:          f64,
+ 	text_hold_to_advance:  bool,
+ 	text_subtitles:        bool,
+ 	text_descriptions:     bool,
+@@ -276,9 +333,26 @@ Config :: struct {
+ }
+ 
+ config := Config {
+-	window                 = {pause_unfocused = true, detail = .X2},
++	window                 = {pause_unfocused = true, detail = .X2, widescreen = true},
+ 	window_hardware        = true,
+-	audio_latency_ms       = 50,
++	window_hd_art          = true,
++	window_cast_shadows    = true,
++	window_hd2d            = true,
++	window_particles       = true,
++	window_light_shafts    = true,
++	window_ambient_occlusion = true,
++	window_hd_sprites      = true,
++	window_sprite_ink      = true,
++	window_sprite_style    = .Fine,
++	window_water           = true,
++	window_hit_effects     = true,
++	window_hd_movie        = true,
++	window_hd_maps         = true,
++	window_shadow_angle    = 40,
++	window_shadow_length   = 0.6,
++	window_shadow_dark     = 0.4,
++	window_shadow_soft     = 1,
++	audio_latency_ms       = 100,
+ 	disc_instant_loading   = true,
+ 	disc_skip_black        = true,
+ 	encounter_rate         = 1,
+@@ -289,6 +363,7 @@ config := Config {
+ 	text_subtitles         = true,
+ 	text_descriptions      = true,
+ 	battle_speed           = 1,
++	fast_forward           = 3,
+ 	battle_quick_turns     = true,
+ 	battle_quick_idle      = true,
+ 	battle_quick_victory   = true,
+@@ -361,6 +436,9 @@ boot :: proc() -> bool {
+ 	}
+ 	config_boot = config
+ 	render.hardware_renderer = config.window_hardware
++	// The game's two frame buffers, and the shape the window opens in.
++	render.wide.w, render.wide.h, render.wide.pitch = 320, 240, 256
++	render.wide.on = config.window.widescreen && config.window.detail != .X1
+ 	return true
+ }
+ 
+@@ -373,12 +451,20 @@ init :: proc() -> bool {
+ 	render.smooth_textures = config.window_smooth_textures
+ 	render.bloom_effects = config.window_bloom_effects
+ 	render.depth_of_field = config.window_depth_of_field
++	render.sprite_hd = config.window_hd_sprites
++	render.sprite_ink = config.window_sprite_ink
++	render.sprite_style = config.window_sprite_style
++	render.scanlines = config.window_scanlines
++	host.movie_hd = config.window_hd_movie
++	render.tex_hd = config.window_hd_maps
++	host.movie_lines = config.text_subtitles
+ 	render.vignette = config.window_vignette
+ 	host.skip_black = config.disc_skip_black
++	hd_init()
+ 	core.audio_apply(config.audio_latency_ms)
+ 	bios.pad_set_rumble(1)
+ 	host.mouse_drag = config.camera_mouse
+-	return host.window_apply(config.window) && encounter_init() && text_init() && camera_init() && movement_init() && save_init() && tracker_init() && popup_init() && learning_init() && combo_menu_init() && guard_init() && rewards_init() && damage_init() && ai_init() && ko_loss_init() && status_init() && victory_init() && quick_battle_init() && shake_init() && warp_init() && menu_draw_init() && button_text_init() && identify_init() && balance_init() && camp_menu_init() && setting_menu_init() && map_geometry_init() && collision_init() && sections_init() && fade_init() && inbetween_init() && interiors_init() && map_mods_init() && map_editor_init() && mouse_menus_init() && dengeki_init() && restored_init() && teacher_init() && descriptions_init() && npc_swap_init() && cinematics_init() && autoplay_init()
++	return host.window_apply(config.window) && encounter_init() && text_init() && camera_init() && movement_init() && save_init() && tracker_init() && popup_init() && learning_init() && combo_menu_init() && guard_init() && rewards_init() && damage_init() && ai_init() && ko_loss_init() && status_init() && victory_init() && quick_battle_init() && shake_init() && warp_init() && menu_draw_init() && button_text_init() && identify_init() && balance_init() && camp_menu_init() && status_screen_init() && setting_menu_init() && map_geometry_init() && collision_init() && sections_init() && fade_init() && inbetween_init() && interiors_init() && map_mods_init() && map_editor_init() && photo_init() && debug_init() && fast_init() && light_init() && ambience_init() && mouse_menus_init() && dengeki_init() && restored_init() && teacher_init() && descriptions_init() && npc_swap_init() && cinematics_init() && autoplay_init()
+ }
+ 
+ // Follow the game's state once per emulated vblank.
+@@ -399,6 +485,7 @@ vblank :: proc() {
+ 	combo_menu_vblank()
+ 	balance_vblank()
+ 	autoplay_vblank()
++	debug_vblank()
+ 	interiors_vblank()
+ 	pressed := panel_vblank()
+ 	journal_select(pressed)
+@@ -453,8 +540,66 @@ apply_setting :: proc(section, key, value: string) -> bool {
+ 		return parse_bool(value, &config.window_depth_of_field)
+ 	case section == "window" && key == "color_grade":
+ 		return parse_bool(value, &config.window_color_grade)
++	case section == "window" && key == "hd2d":
++		return parse_bool(value, &config.window_hd2d)
++	case section == "window" && key == "time_of_day":
++		for name, hour in TIME_OF_DAY_KEYS {
++			if value == name {
++				config.window_time_of_day = hour
++				return true
++			}
++		}
++		return false
++	case section == "window" && key == "weather":
++		for name, weather in WEATHER_KEYS {
++			if value == name {
++				config.window_weather = weather
++				return true
++			}
++		}
++		return false
++	case section == "window" && key == "water":
++		return parse_bool(value, &config.window_water)
++	case section == "window" && key == "hit_effects":
++		return parse_bool(value, &config.window_hit_effects)
++	case section == "window" && key == "hd_sprites":
++		return parse_bool(value, &config.window_hd_sprites)
++	case section == "window" && key == "sprite_ink":
++		return parse_bool(value, &config.window_sprite_ink)
++	case section == "window" && key == "sprite_style":
++		for name, style in SPRITE_STYLE_KEYS {
++			if value == name {
++				config.window_sprite_style = style
++				return true
++			}
++		}
++		return false
++	case section == "window" && key == "scanlines":
++		return parse_range(value, 0, 1, &config.window_scanlines)
++	case section == "window" && key == "hd_maps":
++		return parse_bool(value, &config.window_hd_maps)
++	case section == "window" && key == "hd_movie":
++		return parse_bool(value, &config.window_hd_movie)
++	case section == "window" && key == "particles":
++		return parse_bool(value, &config.window_particles)
++	case section == "window" && key == "light_shafts":
++		return parse_bool(value, &config.window_light_shafts)
++	case section == "window" && key == "ambient_occlusion":
++		return parse_bool(value, &config.window_ambient_occlusion)
+ 	case section == "window" && key == "vignette":
+ 		return parse_bool(value, &config.window_vignette)
++	case section == "window" && key == "hd_art":
++		return parse_bool(value, &config.window_hd_art)
++	case section == "window" && key == "cast_shadows":
++		return parse_bool(value, &config.window_cast_shadows)
++	case section == "window" && key == "shadow_angle":
++		return parse_range(value, 0, 360, &config.window_shadow_angle)
++	case section == "window" && key == "shadow_length":
++		return parse_range(value, 0.1, 2, &config.window_shadow_length)
++	case section == "window" && key == "shadow_dark":
++		return parse_range(value, 0.05, 0.9, &config.window_shadow_dark)
++	case section == "window" && key == "shadow_soft":
++		return parse_range(value, 0, 4, &config.window_shadow_soft)
+ 	case section == "window":
+ 		return apply_window_setting(key, value)
+ 	case section == "audio" && key == "latency_ms":
+@@ -541,6 +686,8 @@ apply_setting :: proc(section, key, value: string) -> bool {
+ 		return parse_bool(value, &config.battle_balance)
+ 	case section == "battle" && key == "combo_uses":
+ 		return parse_combo_uses(value, &config.battle_combo_uses)
++	case section == "game" && key == "fast_forward":
++		return parse_range(value, 2, MAX_FAST_FORWARD, &config.fast_forward)
+ 	case section == "minigame" && key == "speed":
+ 		return parse_range(value, core.AUDIO_MIN_SPEED, 1, &config.minigame_speed)
+ 	case section == "text" && key == "instant":
+@@ -602,6 +749,8 @@ apply_window_setting :: proc(key, value: string) -> bool {
+ 		return parse_bool(value, &w.fullscreen)
+ 	case "pause_unfocused":
+ 		return parse_bool(value, &w.pause_unfocused)
++	case "widescreen":
++		return parse_bool(value, &w.widescreen)
+ 	case "scale":
+ 		switch value {
+ 		case "fit":
+@@ -693,3 +842,29 @@ parse_range :: proc(value: string, lo, hi: f64, out: ^f64) -> bool {
+ 	out^ = v
+ 	return true
+ }
++
++// The HD art pack: hd/ui.hd beside bof4.ini, or BOF4_HD's.
++@(private)
++hd_init :: proc() {
++	path, set := core.env_lookup("HD")
++	if !set {
++		path = "hd/ui.hd"
++	}
++	if os.exists(path) && render.hd_load(path) {
++		render.hd.on = config.window_hd_art
++		status_pictures_load()
++	}
++	// The title screen's, and its backdrop for the window's sides.
++	if os.exists("hd/mundi.hd") {
++		render.hd_load("hd/mundi.hd")
++	}
++	if os.exists("hd/luta.hd") {
++		render.hd_load("hd/luta.hd")
++	}
++	if os.exists("hd/titulo.hd") && render.hd_load("hd/titulo.hd") {
++		host.sides_file("hd/titulo.jpg")
++	}
++	render.tex_hd_load("hd/mapas")
++	// The opening movie's, beside it.
++	host.movie_hd_load("hd/filme")
++}
+diff --git a/port/src/qol/debug.odin b/port/src/qol/debug.odin
+new file mode 100644
+index 0000000..ce6bb78
+--- /dev/null
++++ b/port/src/qol/debug.odin
+@@ -0,0 +1,932 @@
++// Debug mode (not a PS1 feature): F10 opens a menu over the field or a battle
++// to go to any map, start any battle, turn features on and off and keep the
++// party safe while testing. It is driven by the keyboard alone (arrows, Page
++// Up and Down for the pages, Enter, Escape or F10 to leave) and hides the pad
++// from the game while it is up.
++//
++// A map reached this way may lack what its story set up. So nothing done here
++// reaches the player's saves: from the first use, autosave stays off until
++// the game closes (debug_used), and "Voltar" goes back to where the party
++// stood before the first jump.
++//
++// A jump asks for the map as a script would (script_request). The arrival
++// cell of an arbitrary map is not known beforehand, so the jump first loads
++// the map on any cell, then reads its collision grid, and when that cell is
++// not one to stand on asks for the map again on the open cell nearest its
++// middle.
++//
++// A battle flags a random encounter on the leader's next step, takes that
++// step for the player, and swaps the battle's file as it is loaded
++// (file_load), as autoplay's `boss` does.
++package qol
++
++import "core:fmt"
++import "core:slice"
++
++import cpu "ps:psx/cpu"
++import host "ps:psx/host"
++import io "ps:psx/io"
++import render "ps:psx/render"
++import sdl "vendor:sdl2"
++
++@(private = "file")
++FILE_LOAD :: 0x8013b6f4 // a0 = file index
++@(private = "file")
++BATTLE_AREA :: 0x8011dee9
++@(private = "file")
++BATTLE_BOSS :: 0x8011deeb
++@(private = "file")
++AREAB_FILE :: 0x14b // AREAB000.EMI; AREAB130 is the last, BOSS001 follows
++@(private = "file")
++AREAS_LAST :: 130
++@(private = "file")
++BOSSES :: 32
++@(private = "file")
++MODE_BATTLE :: 5
++@(private = "file")
++OBJ_POS :: 0xc
++@(private = "file")
++ZENNY_ADD :: 10000
++@(private = "file")
++ZENNY_MAX :: 9999999
++@(private = "file")
++CHAR_HP :: 20
++// The story flags in the saved game region (docs/story-and-maps.md).
++@(private = "file")
++STORY_FROM :: 0x8011b5c0
++@(private = "file")
++STORY_TO :: 0x8011b898
++
++// Story steps a map waits for with the party held: set on a jump there.
++@(private = "file")
++STORY_STEPS := [?]struct {
++	map_id, at: u32,
++	bits:       u32,
++}{{0x1000, 0x8011b7e0, 1}} // Sarai: the talk on arriving
++
++// In FIELD_FLAGS: a scene holds the leader where he stands. A scene cut short
++// by a jump leaves them set, on every map after.
++@(private = "file")
++SCENE_HOLDS :: 0x48
++
++// Towns "Ir para a próxima cidade" passes over: from an early save they start
++// a scene that keeps the party.
++@(private = "file")
++TOWNS_HELD := [?]int{0x02, 0x03, 0x05, 0x09, 0x0b, 0x10, 0x11, 0x18, 0x21, 0x2f}
++
++// Vblanks a jump waits for control on its map, and a battle to start.
++@(private = "file")
++JUMP_WAIT :: 60 * 20
++@(private = "file")
++FIGHT_WAIT :: 60 * 10
++// Vblanks the leader paces each way for a battle.
++@(private = "file")
++PACE :: 20
++
++// The maps by the letter of their file: the id's high byte and how many.
++@(private = "file")
++Area :: struct {
++	name: string,
++	bits: u32,
++	last: int,
++}
++@(private = "file")
++AREAS := [4]Area{{"Cidade", 0x1000, 55}, {"Interior", 0x0200, 60}, {"Caminho", 0x0400, 175}, {"Evento", 0x0800, 80}}
++
++@(private = "file")
++Page :: enum {
++	Batalha,
++	Lugares,
++	Visual,
++	Jogo,
++}
++
++@(private = "file")
++Row :: enum {
++	Kind,
++	Map,
++	Section,
++	Go,
++	Next_Town,
++	Back,
++	Free,
++	Fight_Here,
++	Area,
++	Area_Names,
++	Boss,
++	Boss_Names,
++	Option,
++	Fast,
++	Fast_Times,
++	Status,
++	Safe,
++	Strong,
++	Heal,
++	Zenny,
++	Encounters,
++	Autosave,
++}
++
++// The features the Visual page turns on and off.
++@(private = "file")
++VISUAL := [?][2]string {
++	{"widescreen", "Tela larga 16:9"},
++	{"hd_art", "Menus e textos em HD"},
++	{"hd_maps", "Cenários em HD"},
++	{"hd_sprites", "Personagens em HD"},
++	{"sprite_style", "Estilo dos personagens"},
++	{"sprite_ink", "Traço nos personagens"},
++	{"hd_movie", "Filme de abertura em HD"},
++	{"hd2d", "Visual HD-2D"},
++	{"particles", "Partículas no ar"},
++	{"light_shafts", "Raios de luz e nuvens"},
++	{"ambient_occlusion", "Sombra de contato"},
++	{"time_of_day", "Hora do dia"},
++	{"weather", "Clima"},
++	{"water", "Reflexo na água"},
++	{"hit_effects", "Impacto dos golpes"},
++	{"cast_shadows", "Sombra com silhueta"},
++	{"bloom_effects", "Brilho dos efeitos"},
++	{"depth_of_field", "Desfoque de fundo"},
++	{"color_grade", "Cor por mapa"},
++	{"vignette", "Cantos escuros"},
++	{"smooth_textures", "Texturas suaves"},
++	{"detail", "Resolução"},
++	{"third_person", "Câmera em 3a pessoa"},
++	{"minimap", "Minimapa"},
++	{"scanlines", "Linhas de TV (scanlines)"},
++}
++
++@(private = "file")
++Jump :: struct {
++	map_id, section: u32,
++	x, z:            i32, // cells
++	facing:          u32,
++}
++
++@(private = "file")
++Phase :: enum {
++	None,
++	Asked, // on any cell
++	Placed, // again, on an open one
++}
++
++@(private = "file")
++dbg: struct {
++	open:      bool,
++	toggle:    bool,
++	fight_key: bool,
++	// The battle file enemies_of last read, and its text.
++	names_of:  u32,
++	names:     [64]u8,
++	names_n:   int,
++	keys:      [dynamic]sdl.Scancode,
++	next_key:  proc(k: sdl.KeyboardEvent) -> bool,
++	next_pad:  proc(held: u16) -> u16,
++	page:      Page,
++	row:       int,
++	used:      bool,
++	// The Lugares page's choice.
++	kind, num: int,
++	section:   int,
++	// The jump under way.
++	phase:     Phase,
++	jump:      Jump,
++	wait:      int,
++	home:      Jump,
++	home_set:  bool,
++	// The story flags as they were then, put back with the party.
++	story:     [STORY_TO - STORY_FROM]u8,
++	// The battle asked for (-1 none, 0 the map's own), and which kind.
++	area:      int,
++	boss:      int,
++	fight:     bool,
++	fight_t:   int,
++	swap_area: int, // -1 none
++	fight_here: bool, // the map's own
++	swap_boss: int, // 0 none
++	file_load: cpu.Func_Proc,
++	message:   string,
++	safe:      bool,
++	strong:    bool,
++}
++
++@(private)
++debug_init :: proc() -> bool {
++	dbg.next_key, dbg.next_pad = host.key_hook, host.pad_hook
++	host.key_hook, host.pad_hook = debug_key, debug_pad
++	dbg.swap_area, dbg.boss, dbg.area = -1, 1, 1
++	ok: bool
++	dbg.file_load, ok = cpu.hook(FILE_LOAD, file_load)
++	if !ok {
++		fmt.eprintf("debug: file loader %08x not found\n", FILE_LOAD)
++	}
++	return ok
++}
++
++// Whether debug mode changed the game since it started: autosave then leaves
++// the player's cards alone.
++@(private)
++debug_used :: proc() -> bool {
++	return dbg.used
++}
++
++// Whether a battle was asked for: the next step of the leader starts it.
++@(private)
++debug_fight_due :: proc() -> bool {
++	return dbg.fight
++}
++
++// Whether hits on the party do nothing.
++@(private)
++debug_unhurt :: proc() -> bool {
++	return dbg.safe
++}
++
++@(private = "file")
++file_load :: proc() {
++	file := cpu.state.r[4]
++	if file >= AREAB_FILE && file <= AREAB_FILE + AREAS_LAST {
++		if dbg.swap_boss != 0 {
++			cpu.sb(BATTLE_AREA, u32(dbg.swap_boss))
++			cpu.sb(BATTLE_BOSS, u32(dbg.swap_boss))
++			cpu.state.r[4] = u32(AREAB_FILE + AREAS_LAST + dbg.swap_boss)
++		} else if dbg.swap_area >= 0 {
++			cpu.sb(BATTLE_AREA, u32(dbg.swap_area))
++			cpu.state.r[4] = u32(AREAB_FILE + dbg.swap_area)
++		} else if dbg.fight_here && file == AREAB_FILE {
++			// A map with no enemies of its own leaves group 0, a test one.
++			cpu.sb(BATTLE_AREA, 1)
++			cpu.state.r[4] = AREAB_FILE + 1
++		}
++		dbg.fight_here = false
++		dbg.swap_boss, dbg.swap_area = 0, -1
++	}
++	dbg.file_load()
++}
++
++@(private = "file")
++debug_key :: proc(k: sdl.KeyboardEvent) -> bool {
++	sc := k.keysym.scancode
++	if sc == .F6 {
++		if k.type == .KEYDOWN && k.repeat == 0 {
++			dbg.fight_key = true
++		}
++		return true
++	}
++	if sc == .F10 {
++		if k.type == .KEYDOWN && k.repeat == 0 {
++			dbg.toggle = true
++		}
++		return true
++	}
++	if dbg.open {
++		#partial switch sc {
++		case .UP, .DOWN, .LEFT, .RIGHT, .PAGEUP, .PAGEDOWN, .RETURN, .SPACE, .ESCAPE:
++			append(&dbg.keys, sc)
++			return true
++		}
++	}
++	return dbg.next_key != nil && dbg.next_key(k)
++}
++
++// The same keys from an autoplay script (`debug up`).
++@(private)
++debug_press :: proc(name: string) -> bool {
++	switch name {
++	case "open":
++		dbg.toggle = true
++	case "up":
++		append(&dbg.keys, sdl.Scancode.UP)
++	case "down":
++		append(&dbg.keys, sdl.Scancode.DOWN)
++	case "left":
++		append(&dbg.keys, sdl.Scancode.LEFT)
++	case "right":
++		append(&dbg.keys, sdl.Scancode.RIGHT)
++	case "page":
++		append(&dbg.keys, sdl.Scancode.PAGEDOWN)
++	case "ok":
++		append(&dbg.keys, sdl.Scancode.RETURN)
++	case:
++		return false
++	}
++	return true
++}
++
++@(private = "file")
++debug_pad :: proc(held: u16) -> u16 {
++	held := dbg.open ? 0 : held
++	return dbg.next_pad != nil ? dbg.next_pad(held) : held
++}
++
++// The rows of page p.
++@(private = "file")
++rows_of :: proc(p: Page) -> []Row {
++	@(static) lugares := [?]Row{.Next_Town, .Kind, .Map, .Section, .Go, .Back, .Free}
++	@(static) batalha := [?]Row{.Fight_Here, .Area, .Area_Names, .Boss, .Boss_Names}
++	@(static) visual: [len(VISUAL)]Row
++	@(static) jogo := [?]Row{.Fast, .Fast_Times, .Status, .Safe, .Strong, .Heal, .Zenny, .Encounters, .Autosave}
++	switch p {
++	case .Lugares:
++		return lugares[:]
++	case .Batalha:
++		return batalha[:]
++	case .Visual:
++		for &r in visual {r = .Option}
++		return visual[:]
++	case .Jogo:
++		return jogo[:]
++	}
++	return nil
++}
++
++@(private = "file")
++option_find :: proc(key: string) -> ^Option {
++	for &o in options {
++		if o.key == key {
++			return &o
++		}
++	}
++	return nil
++}
++
++@(private = "file")
++map_chosen :: proc() -> u32 {
++	return AREAS[dbg.kind].bits | u32(dbg.num)
++}
++
++@(private = "file")
++yes :: proc(on: bool) -> string {
++	return on ? "Sim" : "Não"
++}
++
++@(private = "file")
++row_text :: proc(r: Row, i: int) -> (label, value: string) {
++	switch r {
++	case .Kind:
++		return "Tipo de mapa", AREAS[dbg.kind].name
++	case .Map:
++		return "Número", fmt.tprintf("%d de %d", dbg.num, AREAS[dbg.kind].last)
++	case .Section:
++		return "Parte do mapa", fmt.tprintf("%d", dbg.section)
++	case .Go:
++		return fmt.tprintf("Ir para o mapa %04X", map_chosen()), ""
++	case .Next_Town:
++		return "Ir para a próxima cidade", ""
++	case .Back:
++		return "Voltar para onde eu estava", dbg.home_set ? fmt.tprintf("%04X", dbg.home.map_id) : "-"
++	case .Free:
++		return "Soltar o personagem preso", ""
++	case .Fight_Here:
++		return "Lutar agora (F6)", ""
++	case .Area:
++		return "Lutar com o grupo", fmt.tprintf("%d de %d", dbg.area, AREAS_LAST)
++	case .Area_Names:
++		return "", enemies_of(u32(AREAB_FILE + dbg.area))
++	case .Boss:
++		return "Lutar com o chefe", fmt.tprintf("%d de %d", dbg.boss, BOSSES)
++	case .Boss_Names:
++		return "", enemies_of(u32(AREAB_FILE + AREAS_LAST + dbg.boss))
++	case .Option:
++		o := option_find(VISUAL[i][0])
++		text := option_text(o^)
++		if v, is := o.value.(^Time_Of_Day); is {
++			return VISUAL[i][1], TIME_OF_DAY_PT[v^]
++		}
++		if v, is := o.value.(^render.Sprite_Style); is {
++			return VISUAL[i][1], SPRITE_STYLE_PT[v^]
++		}
++		if v, is := o.value.(^Weather); is {
++			return VISUAL[i][1], WEATHER_PT[v^]
++		}
++		if text == "Off" && o.percent {
++			return VISUAL[i][1], "Não"
++		}
++		return VISUAL[i][1], text == "On" ? "Sim" : text == "Off" ? "Não" : text
++	case .Fast:
++		return "Avanço rápido (F8)", yes(fast.on)
++	case .Fast_Times:
++		return "Velocidade do avanço", fmt.tprintf("x%.0f", config.fast_forward)
++	case .Status:
++		return "Mostrar placa e FPS (F7)", yes(fast.status)
++	case .Safe:
++		return "Grupo não leva dano", yes(dbg.safe)
++	case .Strong:
++		return "Grupo muito forte", yes(dbg.strong)
++	case .Heal:
++		return "Curar o grupo", ""
++	case .Zenny:
++		return "Ganhar 10000 zenny", fmt.tprintf("%d", cpu.lw(ZENNY))
++	case .Encounters:
++		return "Batalhas aleatórias", config.encounter_rate == 0 ? "Não" : fmt.tprintf("x%.2f", config.encounter_rate)
++	case .Autosave:
++		return "Autosave nesta sessão", yes(config.autosave && !dbg.used)
++	}
++	return
++}
++
++// Left or Right on a row: change its value.
++@(private = "file")
++row_step :: proc(r: Row, i, dir: int) {
++	wrap :: proc(v, lo, hi: int) -> int {
++		return v < lo ? hi : v > hi ? lo : v
++	}
++	#partial switch r {
++	case .Kind:
++		dbg.kind = wrap(dbg.kind + dir, 0, len(AREAS) - 1)
++		dbg.num = min(dbg.num, AREAS[dbg.kind].last)
++		dbg.section = 0
++	case .Map:
++		dbg.num = wrap(dbg.num + dir, 0, AREAS[dbg.kind].last)
++		dbg.section = 0
++	case .Section:
++		dbg.section = clamp(dbg.section + dir, 0, 15)
++	case .Area:
++		dbg.area = wrap(dbg.area + dir, 0, AREAS_LAST)
++	case .Boss:
++		dbg.boss = wrap(dbg.boss + dir, 1, BOSSES)
++	case .Option:
++		option_step(option_find(VISUAL[i][0])^, dir)
++	case .Fast:
++		fast_toggle()
++	case .Fast_Times:
++		config.fast_forward = f64(wrap(int(config.fast_forward) + dir, 2, MAX_FAST_FORWARD))
++	case .Status:
++		fast.status = !fast.status
++	case .Safe:
++		dbg.safe = !dbg.safe
++		dbg.used = true
++	case .Strong:
++		dbg.strong = !dbg.strong
++		dbg.used = true
++	case .Encounters:
++		config.encounter_rate = config.encounter_rate == 0 ? 1 : 0
++	}
++}
++
++@(private = "file")
++here :: proc() -> Jump {
++	pos := leader_obj() + OBJ_POS
++	return {cpu.lhu(MAP_ID), cpu.lbu(MAP_SECTION), (i32(cpu.lw(pos)) + 0x8000) >> 16, (i32(cpu.lw(pos + 8)) + 0x8000) >> 16, 0}
++}
++
++@(private = "file")
++jump_to :: proc(j: Jump, phase: Phase) {
++	if !has_control() {
++		dbg.message = "Só dá para ir andando pelo campo"
++		return
++	}
++	if !dbg.home_set {
++		dbg.home, dbg.home_set = here(), true
++		copy(dbg.story[:], cpu.mem_slice(STORY_FROM, STORY_TO - STORY_FROM))
++		host.osd_toast("Debug: nao salve por cima do seu jogo nesta sessao")
++	}
++	if j == dbg.home {
++		copy(cpu.mem_slice(STORY_FROM, STORY_TO - STORY_FROM), dbg.story[:])
++	} else {
++		for s in STORY_STEPS {
++			if s.map_id == j.map_id {
++				cpu.sb(s.at, cpu.lbu(s.at) | s.bits)
++			}
++		}
++	}
++	dbg.used = true
++	dbg.jump, dbg.phase, dbg.wait = j, phase, 0
++	dbg.open = false
++	fmt.eprintfln("debug: jump to %04x.%d cell %d,%d", j.map_id, j.section, j.x, j.z)
++	leader_free()
++	script_request(j.map_id, j.section, j.x * 256, j.z * 256, j.facing)
++}
++
++@(private = "file")
++leader_free :: proc() {
++	cpu.sh(FIELD_FLAGS, cpu.lhu(FIELD_FLAGS) &~ SCENE_HOLDS)
++}
++
++// Go to map m, wherever one can stand there.
++@(private)
++debug_jump :: proc(m, section: u32) {
++	jump_to({map_id = m, section = section, x = 1, z = 1}, .Asked)
++}
++
++@(private)
++debug_jumping :: proc() -> bool {
++	return dbg.phase != .None
++}
++
++// Start a battle: the map's own (area -1, boss 0), area's, or boss's.
++@(private)
++debug_battle :: proc(area, boss: int) {
++	if !has_control() {
++		dbg.message = "Só dá para lutar andando pelo campo"
++		return
++	}
++	dbg.used = true
++	dbg.fight, dbg.fight_t = true, 0
++	dbg.swap_area, dbg.swap_boss = area, boss
++	dbg.fight_here = area < 0 && boss == 0
++	dbg.open = false
++}
++
++@(private = "file")
++row_do :: proc(r: Row, i: int) {
++	#partial switch r {
++	case .Go:
++		debug_jump(map_chosen(), u32(dbg.section))
++	case .Next_Town:
++		m := cpu.lhu(MAP_ID)
++		dbg.kind, dbg.section = 0, 0
++		dbg.num = m & 0x1000 != 0 ? int(m & 0xff) + 1 : 0
++		for slice.contains(TOWNS_HELD[:], dbg.num) {
++			dbg.num += 1
++		}
++		if dbg.num > AREAS[0].last {
++			dbg.num = 0
++		}
++		debug_jump(map_chosen(), 0)
++	case .Back:
++		if dbg.home_set {
++			jump_to(dbg.home, .Placed)
++		}
++	case .Free:
++		dbg.used = true
++		leader_free()
++		dbg.open = false
++	case .Fight_Here:
++		debug_battle(-1, 0)
++	case .Area:
++		debug_battle(dbg.area, 0)
++	case .Boss:
++		debug_battle(-1, dbg.boss)
++	case .Heal:
++		party_heal()
++		dbg.used = true
++	case .Zenny:
++		cpu.sw(ZENNY, min(cpu.lw(ZENNY) + ZENNY_ADD, ZENNY_MAX))
++		dbg.used = true
++	case:
++		row_step(r, i, 1)
++	}
++}
++
++@(private = "file")
++party_heal :: proc() {
++	for i in u32(0) ..< PARTY_SLOT_COUNT {
++		if index := cpu.lbu(PARTY_SLOTS + i); index < CHAR_COUNT {
++			rec := char_record(index)
++			cpu.sh(rec + CHAR_HP, cpu.lhu(rec + RECORD_HP_MAX))
++		}
++	}
++}
++
++// Once per vblank.
++@(private)
++debug_vblank :: proc() {
++	if io.preload_child {
++		return
++	}
++	if dbg.fight_key {
++		dbg.fight_key = false
++		if has_control() {
++			debug_battle(-1, 0)
++			host.osd_toast("Debug: comecando uma batalha")
++		} else if cpu.lhu(GAME_MODE) != MODE_BATTLE {
++			host.osd_toast("F6: so quando voce controla o personagem no campo")
++		}
++	}
++	if dbg.toggle {
++		dbg.toggle = false
++		if dbg.open {
++			dbg.open = false
++		} else if has_control() || cpu.lhu(GAME_MODE) == MODE_BATTLE {
++			dbg.open = true
++			dbg.message = ""
++			if !dbg.home_set {
++				m := cpu.lhu(MAP_ID)
++				for a, i in AREAS {
++					if m & a.bits != 0 {
++						dbg.kind, dbg.num = i, min(int(m & 0xff), a.last)
++					}
++				}
++			}
++		} else {
++			host.osd_toast("Debug: abra no campo ou na batalha")
++		}
++	}
++	for sc in dbg.keys {
++		if dbg.open {
++			menu_key(sc)
++		}
++	}
++	clear(&dbg.keys)
++	cheat_party(dbg.safe, dbg.strong)
++	jump_tick()
++	fight_tick()
++}
++
++@(private = "file")
++menu_key :: proc(sc: sdl.Scancode) {
++	rows := rows_of(dbg.page)
++	#partial switch sc {
++	case .UP:
++		dbg.row = row_next(rows, -1)
++	case .DOWN:
++		dbg.row = row_next(rows, 1)
++	case .PAGEUP, .PAGEDOWN:
++		n := len(Page)
++		dbg.page = Page((int(dbg.page) + (sc == .PAGEUP ? n - 1 : 1)) % n)
++		dbg.row = 0
++	case .LEFT:
++		row_step(rows[dbg.row], dbg.row, -1)
++	case .RIGHT:
++		row_step(rows[dbg.row], dbg.row, 1)
++	case .RETURN, .SPACE:
++		dbg.message = ""
++		row_do(rows[dbg.row], dbg.row)
++	case .ESCAPE:
++		dbg.open = false
++	}
++}
++
++// The row after dbg.row that is not just text.
++@(private = "file")
++row_next :: proc(rows: []Row, dir: int) -> int {
++	i := dbg.row
++	for {
++		i = (i + dir + len(rows)) % len(rows)
++		if rows[i] != .Area_Names && rows[i] != .Boss_Names {
++			return i
++		}
++	}
++}
++
++// The enemies of a battle file, by name.
++@(private = "file")
++enemies_of :: proc(file: u32) -> string {
++	RECORDS :: 0x801f5800
++	FIRST, SIZE, COUNT, NAME :: 0xa0, 0x108, 8, 8
++	if dbg.names_of != file {
++		dbg.names_of, dbg.names_n = file, 0
++		data: [FIRST + COUNT * SIZE]u8
++		if !emi_read_at(file, RECORDS, data[:]) {
++			return "?"
++		}
++		seen: [COUNT]string
++		for i in 0 ..< COUNT {
++			name := data[FIRST + i * SIZE:][:NAME]
++			n := 0
++			for n < NAME && name[n] != 0 {
++				n += 1
++			}
++			seen[i] = string(name[:n])
++			sep := dbg.names_n > 0 ? 2 : 0
++			if n == 0 || seen[i] == "Dummy" || slice.contains(seen[:i], seen[i]) || dbg.names_n + sep + n > len(dbg.names) || dbg.names_n > 34 {
++				continue
++			}
++			if sep > 0 {
++				copy(dbg.names[dbg.names_n:], ", ")
++			}
++			copy(dbg.names[dbg.names_n + sep:], name[:n])
++			dbg.names_n += sep + n
++		}
++	}
++	return string(dbg.names[:dbg.names_n])
++}
++
++// Whether the party can stand on cell x, z and walk off it.
++@(private = "file")
++stands :: proc(g: Grid, x, z: i32) -> bool {
++	free :: proc(g: Grid, x, z: i32) -> bool {
++		return x > 0 && z > 0 && x < g.w - 1 && z < g.h - 1 && attr_at(g, x, z) == 0
++	}
++	if !free(g, x, z) {
++		return false
++	}
++	n := 0
++	for d in ([4][2]i32{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
++		n += free(g, x + d.x, z + d.y) ? 1 : 0
++	}
++	return n >= 3
++}
++
++// The cell to stand on by the person nearest the middle of the map's ground (the
++// grid also calls roofs and treetops ground, but nobody lives there), or
++// nearest that middle on a map with nobody.
++@(private = "file")
++standing_cell :: proc() -> (at: [2]i32, ok: bool) {
++	g := grid_of(0) or_return
++	sum: [2]i32
++	n: i32
++	for z in 0 ..< g.h {
++		for x in 0 ..< g.w {
++			if stands(g, x, z) {
++				sum += {x, z}
++				n += 1
++			}
++		}
++	}
++	if n == 0 {
++		return
++	}
++	mid := sum / n
++	far :: proc(a, b: [2]i32) -> i32 {
++		return (a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y)
++	}
++	near, least := mid, i32(0)
++	best := max(i32)
++	// The piece of ground most people are on: not the sea by the quay.
++	pieces_find()
++	most, piece := 0, u16(0)
++	for i in u32(0) ..< NPC_COUNT {
++		if !npc_here(i) {
++			continue
++		}
++		mine := piece_of(npc_tile(i).x, npc_tile(i).y)
++		votes := 0
++		for k in u32(0) ..< NPC_COUNT {
++			votes += mine != 0 && npc_here(k) && piece_of(npc_tile(k).x, npc_tile(k).y) == mine ? 1 : 0
++		}
++		if votes > most {
++			most, piece = votes, mine
++		}
++	}
++	for i in u32(0) ..< NPC_COUNT {
++		if !npc_here(i) {
++			continue
++		}
++		tile := npc_tile(i)
++		if d := far(tile, mid); d < best && attr_open_near(g, tile) {
++			// Two cells off at least, not to talk to them on arriving.
++			best, near, least = d, tile, 5
++		}
++	}
++	best = max(i32)
++	for z in 0 ..< g.h {
++		for x in 0 ..< g.w {
++			d := far({x, z}, near)
++			if d < best && d >= least && stands(g, x, z) && (piece == 0 || piece_of(x, z) == piece) {
++				best, at = d, {x, z}
++			}
++		}
++	}
++	return at, true
++}
++
++// Whether one can stand somewhere within three cells of `at`.
++@(private = "file")
++attr_open_near :: proc(g: Grid, at: [2]i32) -> bool {
++	for z in at.y - 3 ..= at.y + 3 {
++		for x in at.x - 3 ..= at.x + 3 {
++			if stands(g, x, z) {
++				return true
++			}
++		}
++	}
++	return false
++}
++
++@(private = "file")
++jump_tick :: proc() {
++	if dbg.phase == .None {
++		return
++	}
++	dbg.wait += 1
++	if dbg.wait > JUMP_WAIT {
++		host.osd_toast("Debug: esse mapa nao devolveu o controle (cena?)")
++		dbg.phase = .None
++		return
++	}
++	if dbg.wait < 30 || cpu.lhu(MAP_ID) != dbg.jump.map_id {
++		return
++	}
++	if dbg.phase == .Asked {
++		// The grid is there once the field runs, with control or not: a
++		// leader off the grid may never get it.
++		if cpu.lw(SLOT_ENGINE) != FLD_MAIN_ID || cpu.lhu(GAME_MODE) != 2 || dbg.wait < 90 {
++			return
++		}
++		at, ok := standing_cell()
++		if !ok {
++			host.osd_toast("Debug: nao achei chao livre nesse mapa")
++			dbg.phase = .None
++			return
++		}
++		dbg.jump.x, dbg.jump.z = at.x, at.y
++		dbg.phase, dbg.wait = .Placed, 0
++		fmt.eprintfln("debug: placed on %04x.%d cell %d,%d", dbg.jump.map_id, dbg.jump.section, at.x, at.y)
++		script_request(dbg.jump.map_id, dbg.jump.section, at.x * 256, at.y * 256, 0)
++		return
++	}
++	if has_control() {
++		dbg.phase = .None
++		fmt.eprintfln("debug: arrived on %04x.%d", cpu.lhu(MAP_ID), cpu.lbu(MAP_SECTION))
++	}
++}
++
++@(private = "file")
++fight_tick :: proc() {
++	if !dbg.fight {
++		return
++	}
++	dbg.fight_t += 1
++	host.auto_stick = {}
++	if cpu.lhu(GAME_MODE) == MODE_BATTLE {
++		dbg.fight = false
++		return
++	}
++	if dbg.fight_t > FIGHT_WAIT {
++		host.osd_toast("Debug: a batalha nao comecou neste lugar")
++		dbg.fight = false
++		dbg.swap_area, dbg.swap_boss = -1, 0
++		return
++	}
++	if has_control() {
++		if cpu.lbu(GAME_REQUEST) == 0 {
++			// Standing still too: the leader may have nowhere to step.
++			cpu.sh(FIELD_EVENTS, cpu.lhu(FIELD_EVENTS) | 0x200)
++		}
++		steer(f64((dbg.fight_t / PACE) % 4 * 90))
++	}
++}
++
++// Text in the letters of the game's font: the Brazilian translation keeps
++// its accents where the English one has marks.
++@(private = "file")
++pt :: proc(text: string) -> string {
++	out := make([dynamic]u8, 0, len(text), context.temp_allocator)
++	for r in text {
++		switch r {
++		case 'ã':
++			append(&out, 0x5b)
++		case 'â':
++			append(&out, 0x5c)
++		case 'á':
++			append(&out, 0x5d)
++		case 'à':
++			append(&out, 0x5e)
++		case 'ê':
++			append(&out, 0x5f)
++		case 'é':
++			append(&out, 0x60)
++		case 'ç':
++			append(&out, 0x7b)
++		case 'ó':
++			append(&out, 0x7c)
++		case 'í':
++			append(&out, 0x7d)
++		case 'ú':
++			append(&out, 0x7e)
++		case 'ô':
++			append(&out, 0x3c)
++		case 'õ':
++			append(&out, 0x3e)
++		case:
++			append(&out, u8(r))
++		}
++	}
++	return string(out[:])
++}
++
++@(private)
++debug_draws :: proc() -> bool {
++	return dbg.open
++}
++
++@(private)
++debug_draw :: proc() {
++	x, y, w := PANEL.x, PANEL.y, PANEL.z
++	menu_window(x, y, w, PANEL.w)
++	x += 12
++	y += 10
++	right := PANEL.x + w - 12
++	names := [Page]string{.Batalha = "Batalha", .Lugares = "Lugares", .Visual = "Visual", .Jogo = "Jogo"}
++	at := x
++	for name, p in names {
++		at = menu_text(at, y, pt(name), p == dbg.page ? MENU_RED : MENU_GREY) + 12
++	}
++	y += MENU_LINE_H + 4
++	foot := PANEL.y + PANEL.w - 2 * MENU_LINE_H - 10
++	// As many rows as there is room for over the hints, the chosen one
++	// among them.
++	rows := rows_of(dbg.page)
++	room := (foot - MENU_LINE_H - 4 - y) / MENU_LINE_H
++	first := clamp(dbg.row - room / 2, 0, max(len(rows) - room, 0))
++	if len(rows) > room {
++		menu_text_right(right, PANEL.y + 10, fmt.tprintf("%d/%d", dbg.row + 1, len(rows)), MENU_GREY)
++	}
++	for r, i in rows {
++		if i < first || i >= first + room {
++			continue
++		}
++		label, value := row_text(r, i)
++		on := i == dbg.row
++		menu_text(x, y, pt(label), on ? MENU_RED : MENU_WHITE)
++		menu_text_right(right, y, pt(value), on ? MENU_RED : r == .Area_Names || r == .Boss_Names ? MENU_GREY : MENU_WHITE)
++		y += MENU_LINE_H
++	}
++	h := here()
++	menu_text(x, foot, dbg.message != "" ? pt(dbg.message) : fmt.tprintf("Mapa %04X.%d  casa %d,%d", h.map_id, h.section, h.x, h.z), MENU_WHITE)
++	menu_text(x, foot - MENU_LINE_H, pt(dbg.page == .Batalha ? "Esq/Dir troca o número, Enter começa" : "Esq/Dir troca o valor, Enter usa"), MENU_GREY)
++	menu_text(x, foot + MENU_LINE_H, pt("PgUp/PgDn troca de página   F10 sai"), MENU_GREY)
++}
+diff --git a/port/src/qol/encounter.odin b/port/src/qol/encounter.odin
+index eabc7e5..623a453 100644
+--- a/port/src/qol/encounter.odin
++++ b/port/src/qol/encounter.odin
+@@ -30,13 +30,13 @@ AREA_ENCOUNTERS :: 0x801d6ef0
+ 
+ // Field state bytes read by the check.
+ FIELD_FLAGS :: 0x801172aa // u16, bit 0x2000: encounters disabled, 0x200: exit 0xa4 closed
+-@(private = "file")
++@(private)
+ FIELD_EVENTS :: 0x801172ac // u16, bit 0x200: random battle pending
+ @(private)
+ STEPS_LEFT :: 0x801172a7 // u8
+ @(private = "file")
+ LEADER_ID :: 0x801172af // u8
+-@(private = "file")
++@(private)
+ GAME_REQUEST :: 0x80114870 // u8, nonzero while a mode change is pending
+ @(private = "file")
+ MAP_INDEX :: 0x8011b724 // u8
+@@ -84,6 +84,10 @@ encounter_check :: proc() {
+ // One leader step on a field map; true starts a random battle.
+ @(private = "file")
+ encounter_step :: proc(obj: u32) -> bool {
++	if debug_fight_due() && cpu.lbu(GAME_REQUEST) == 0 && cpu.lbu(obj + 1) == cpu.lbu(LEADER_ID) {
++		cpu.sh(FIELD_EVENTS, cpu.lhu(FIELD_EVENTS) | 0x200)
++		return true
++	}
+ 	if cpu.lhu(FIELD_FLAGS) & 0x2000 != 0 || cpu.lbu(GAME_REQUEST) != 0 {
+ 		return false
+ 	}
+diff --git a/port/src/qol/grade.odin b/port/src/qol/grade.odin
+index 037e947..1930bc6 100644
+--- a/port/src/qol/grade.odin
++++ b/port/src/qol/grade.odin
+@@ -2,7 +2,8 @@
+ // each map's look, as a saturation, a warmth (red up and blue down by as
+ // much) and a contrast about the middle grey, made into the 3x3 mix and
+ // offset the conversion applies (psx/post.odin). Set with every view the
+-// field camera builds, so it lapses with the camera.
++// field camera builds, so it lapses with the camera. The map's light
++// (light.odin) tints it.
+ package qol
+ 
+ import "core:math"
+@@ -35,14 +36,15 @@ LUMA :: [3]f32{0.299, 0.587, 0.114}
+ // Set render.grade for the map loaded, or turn it off.
+ @(private)
+ grade_update :: proc() {
+-	if !config.window_color_grade {
++	light, own := light_now()
++	if !config.window_color_grade && !own {
+ 		render.grade.on = false
+ 		return
+ 	}
+-	look := LOOK_DEFAULT
++	look := config.window_color_grade ? LOOK_DEFAULT : Look{1, 0, 1}
+ 	id := u16(cpu.lhu(MAP_ID))
+ 	for l in LOOKS {
+-		if l.map_id == id {
++		if l.map_id == id && config.window_color_grade {
+ 			look = l.look
+ 		}
+ 	}
+@@ -50,15 +52,15 @@ grade_update :: proc() {
+ 		on    = true,
+ 		stamp = cpu.vblanks(),
+ 	}
+-	gain := [3]f32{1 + look.warmth, 1, 1 - look.warmth} * look.contrast
+-	s := look.saturation
++	gain := [3]f32{1 + look.warmth, 1, 1 - look.warmth} * look.contrast * light.tint
++	s := look.saturation * light.saturation
+ 	luma := LUMA
+ 	for r in 0 ..< 3 {
+ 		for c in 0 ..< 3 {
+ 			v := (1 - s) * luma[c] + (r == c ? s : f32(0))
+ 			g.m[r][c] = i32(math.round(v * gain[r] * 256))
+ 		}
+-		g.add[r] = i32(math.round(128 * (1 - look.contrast) * 256))
++		g.add[r] = i32(math.round(128 * (1 - look.contrast) * light.tint[r] * 256))
+ 	}
+ 	render.grade = g
+ }
+diff --git a/port/src/qol/impact.odin b/port/src/qol/impact.odin
+new file mode 100644
+index 0000000..63e4f93
+--- /dev/null
++++ b/port/src/qol/impact.odin
+@@ -0,0 +1,122 @@
++// What a blow looks like where it lands (not a game feature): sparks fly, the
++// spot flashes and the picture jolts, the more the blow is worth; lights rise
++// from who is healed. All of it is laid on the scene's finish
++// (ambience.odin), so the game's own strike is drawn as it always was. Like
++// the air's particles, it follows from the time alone.
++package qol
++
++import "core:math"
++import "core:math/linalg"
++
++import render "ps:psx/render"
++
++@(private = "file")
++Blow :: struct {
++	at:      [2]f32, // on the screen
++	seconds: f32, // when, on the view's clock
++	force:   f32, // 0 .. 1
++	heal:    bool,
++	party:   bool, // who takes it
++	set:     bool,
++}
++
++@(private = "file")
++blows: struct {
++	all:  [12]Blow,
++	next: int,
++}
++
++@(private = "file")
++SPARKS_S :: 0.42
++@(private = "file")
++HEAL_S :: 1.1
++@(private = "file")
++FLASH_S :: 0.20
++@(private = "file")
++JOLT_S :: 0.26
++
++// A number `value` sprang out of a target at `at` (below 0 heals).
++@(private)
++impact_add :: proc(at: [2]f32, value: i32, party: bool) {
++	if value == 0 {
++		return
++	}
++	worth := f32(abs(value))
++	blows.all[blows.next] = {
++		at      = at,
++		seconds = view_seconds(),
++		force   = clamp(math.log10(worth + 1) / 3.6, 0.15, 1),
++		heal    = value < 0,
++		party   = party,
++		set     = true,
++	}
++	blows.next = (blows.next + 1) % len(blows.all)
++}
++
++// Lay the blows standing at `seconds` on the look, their sparks into parts
++// from n on; how many there are then.
++@(private)
++impact_look :: proc(l: ^render.Finish_Look, parts: []render.Finish_Part, n: int, seconds: f32) -> int {
++	n := n
++	for &b, which in blows.all {
++		t := seconds - b.seconds
++		if !b.set || t < -0.1 || t > HEAL_S {
++			b.set = b.set && t >= -0.1 && t <= HEAL_S
++			continue
++		}
++		t = max(t, 0)
++		if b.heal {
++			for i in 0 ..< 26 {
++				p, q := seed(u32(i), u32(which) + 900), seed(u32(i), u32(which) + 950)
++				k := t / HEAL_S - p.z * 0.35
++				if k <= 0 || k >= 1 || n == len(parts) {
++					continue
++				}
++				parts[n] = {
++					at     = b.at + {(p.x - 0.5) * 34 + 3 * math.sin(t * 5 + q.x * 6), 18 - k * (34 + 22 * p.y)},
++					radius = 1.0 + 1.6 * q.y,
++					light  = [3]f32{0.35, 1.25, 0.55} * math.sin(k * math.PI) * 1.3,
++				}
++				n += 1
++			}
++			continue
++		}
++		if k := 1 - t / FLASH_S; k > 0 {
++			l.flash, l.flash_reach = b.at, 34 + 46 * b.force
++			l.flash_light += (b.party ? [3]f32{1.5, 0.62, 0.42} : [3]f32{1.35, 1.12, 0.78}) * k * k * (0.7 + 1.5 * b.force)
++		}
++		if k := 1 - t / JOLT_S; k > 0 && (b.party || b.force > 0.5) {
++			reach := (b.party ? f32(2.6) : 1.9) * b.force * k * k
++			l.shake += {math.sin(t * 95) * reach, math.cos(t * 78) * reach * 0.7}
++		}
++		if t > SPARKS_S {
++			continue
++		}
++		for i in 0 ..< int(10 + 22 * b.force) {
++			p, q := seed(u32(i), u32(which) + u32(b.seconds * 30) + 300), seed(u32(i), u32(which) + u32(b.seconds * 30) + 340)
++			life := SPARKS_S * (0.45 + 0.55 * p.z)
++			if t > life || n == len(parts) {
++				continue
++			}
++			angle := p.x * 2 * math.PI
++			go := [2]f32{math.cos(angle), math.sin(angle) * 0.8 - 0.35} * (70 + 170 * p.y) * (0.6 + 0.6 * b.force)
++			// Slowed by the air, drawn down.
++			drag := (1 - math.exp(-6 * t)) / 6
++			at := b.at + go * drag + {0, 95 * t * t}
++			way := go * math.exp(-6 * t) + {0, 190 * t}
++			speed := linalg.length(way)
++			k := 1 - t / life
++			hot := linalg.lerp([3]f32{1.3, 0.42, 0.10}, [3]f32{1.5, 1.35, 1.0}, [3]f32{k, k, k})
++			parts[n] = {
++				at     = at,
++				radius = 0.55 + 0.5 * q.y,
++				light  = hot * math.sqrt(k) * 1.5,
++				shape  = .Streak,
++				way    = speed > 1 ? way / speed : {1, 0},
++				long   = 2 + speed * 0.055,
++			}
++			n += 1
++		}
++	}
++	return n
++}
+diff --git a/port/src/qol/inbetween.odin b/port/src/qol/inbetween.odin
+index 1f83989..00aeb5d 100644
+--- a/port/src/qol/inbetween.odin
++++ b/port/src/qol/inbetween.odin
+@@ -247,6 +247,9 @@ inbetween_world_switch :: proc() {
+ // True while a pass draws an in-between picture (not a door's room).
+ @(private)
+ inbetween_replaying: bool
++// How far that picture stands from the frame before it to its own.
++@(private)
++inbetween_at: f32 = 1
+ 
+ @(private)
+ inbetween_init :: proc() -> bool {
+@@ -506,9 +509,14 @@ queue_inbetween :: proc() {
+ // picture is left out, and the repeat shows the one before.
+ @(private = "file")
+ inbetween_present :: proc() {
++	photo_present()
+ 	if inbetween.next == 0 || io.events_frozen || inbetween.drawing || !host.display_repeats() {
+ 		return
+ 	}
++	if host.host_late() {
++		inbetween.next = 0
++		return
++	}
+ 	step := cpu.vblanks() - inbetween.sent_at
+ 	if step < inbetween.next {
+ 		return
+@@ -557,6 +565,8 @@ inbetween_draw :: proc(f: f64, index: int, hi_only: bool) -> (ok, missed: bool)
+ 	defer if hi {
+ 		missed = render.hi_only_end()
+ 	}
++	inbetween_at = f32(f)
++	defer inbetween_at = 1
+ 	inbetween_replaying = true
+ 	defer inbetween_replaying = false
+ 	psx.draw_start_load(note.draw_start)
+@@ -747,3 +757,81 @@ object_blend :: proc(obj: u32, from, to: [3]i32, back: f64, cut: i64) -> bool {
+ 	}
+ 	return true
+ }
++
++// The camera of the frame photo mode (photo.odin) can draw again, and
++// whether there is one: the field frame last sent, its drawing whole and its
++// note not yet reused.
++@(private)
++photo_frame :: proc() -> (start: struct {
++		yaw, pitch, zoom: f64,
++	}, ok: bool) {
++	q := inbetween.queued
++	note := &inbetween.notes[q]
++	behind := (inbetween.noting + NOTES - q) % NOTES
++	if inbetween.drawing || behind > 1 || !note.late.ready || note.draw != inbetween.field_draw {
++		return
++	}
++	if cpu.vblanks() - inbetween.sent_at > 2 * MAX_PERIOD || !host.display_repeats() {
++		return
++	}
++	// pose.camera is in VIEW_FIELDS order: pitch, yaw, roll, position,
++	// distance, target.
++	p := &note.pose
++	return {f64(p.camera[1]) + p.tp.yaw, f64(p.camera[0]), p.tp.t > 0 ? p.tp.zoom : 1}, true
++}
++
++// Draw photo_frame's frame from camera c as extra picture 0. False when the
++// GPU is busy.
++@(private)
++photo_draw :: proc(c: Photo_Camera) -> bool {
++	ok, missed := photo_pass(c, true)
++	if missed {
++		ok, _ = photo_pass(c, false)
++	}
++	return ok
++}
++
++@(private = "file")
++photo_pass :: proc(c: Photo_Camera, hi_only: bool) -> (ok, missed: bool) {
++	main := inbetween.otag_regs
++	note := &inbetween.notes[inbetween.queued]
++	if !psx.checkpoint_save(inbetween.checkpoint) {
++		return false, false
++	}
++	defer psx.checkpoint_restore(inbetween.checkpoint)
++	hi := hi_only && render.hi_only_begin()
++	defer if hi {
++		missed = render.hi_only_end()
++	}
++	inbetween_replaying = true
++	defer inbetween_replaying = false
++	psx.draw_start_load(note.draw_start)
++	inbetween_back = 0
++	inbetween_vblank = f64(note.pose.vblank)
++	add := [VIEW_FIELD_COUNT]f64{c.pitch, c.yaw + note.pose.tp.yaw, 0, 0, 0, 0, c.move.x, c.move.y, c.move.z}
++	fields := VIEW_FIELDS
++	for fl, i in fields {
++		v := f64(note.pose.camera[i]) + add[i]
++		whole := math.round(v)
++		field_write(fl, u32(i64(whole)))
++		inbetween_frac[i] = v - whole
++	}
++	inbetween_tp = {t = 1, arm = 1, zoom = c.zoom, yaw = 0}
++	cpu.state = note.regs
++	matrix_blend_begin(1, inbetween.queued, inbetween.queued, true)
++	note.draw()
++	cpu.state.r[29] = note.regs.r[29]
++	game_call(SCENE_DRAW, note.scene_ret)
++	matrix_end()
++	if c.menus {
++		late_replay(&note.late)
++	}
++	cpu.state = main
++	game_call(FRAME_END, FRAME_END_RET)
++	doors_between_draw()
++	cpu.state = main
++	inbetween.draw_otag_env()
++	env := main.r[5]
++	host.capture_extra_frame(i32(i16(cpu.lh(env))), i32(i16(cpu.lh(env + 2))), 0)
++	return true, false
++}
+diff --git a/port/src/qol/light.odin b/port/src/qol/light.odin
+new file mode 100644
+index 0000000..c6437a9
+--- /dev/null
++++ b/port/src/qol/light.odin
+@@ -0,0 +1,156 @@
++// The light of each field map (not a PS1 feature): which way shadows fall
++// (shadows.odin), how long, dark and soft they are, and the colour the light
++// gives the picture (grade.odin). Maps not listed take the config's shadows
++// and no colour. Photo mode (photo.odin) changes the light of the map it is
++// in, live, and saves it to LIGHT_FILE beside bof4.ini, one map a line.
++package qol
++
++import "core:fmt"
++import "core:os"
++import "core:strconv"
++import "core:strings"
++
++import cpu "ps:psx/cpu"
++
++@(private)
++Light :: struct {
++	angle, length, dark, soft: f32,
++	// What each channel is multiplied by, and the colours' strength.
++	tint:                      [3]f32,
++	saturation:                f32,
++}
++
++@(private = "file")
++LIGHT_FILE :: "luz.tsv"
++@(private = "file")
++LIGHT_HEADER :: "# mapa\tdirecao\tcomprimento\tforca\tsuavidade\tvermelho\tverde\tazul\tsaturacao\n"
++@(private = "file")
++ROOM_MAPS :: 0x0200 // in MAP_ID: an interior (WORLD/AREAS)
++// Rooms are lit from above: shorter shadows than under the sun.
++@(private = "file")
++ROOM_LENGTH :: 0.5
++
++@(private)
++Light_Preset :: struct {
++	name:  string,
++	light: Light,
++}
++
++@(private)
++LIGHT_PRESETS := [5]Light_Preset {
++	{"Manha", {250, 1.0, 0.35, 1, {1.05, 1.0, 0.92}, 1.02}},
++	{"Meio-dia", {20, 0.35, 0.5, 0.5, {1, 1, 1}, 1.05}},
++	{"Por do sol", {80, 1.6, 0.45, 1.3, {1.14, 0.94, 0.78}, 1.08}},
++	{"Noite", {300, 0.8, 0.35, 1.8, {0.62, 0.72, 1.0}, 0.85}},
++	{"Nublado", {20, 0.3, 0.22, 3, {0.94, 0.97, 1.0}, 0.85}},
++}
++
++@(private = "file")
++lights: struct {
++	maps: map[u16]Light,
++}
++
++// The least and most of angle (wraps), length, dark and soft.
++@(private)
++light_clamp :: proc(l: Light) -> Light {
++	l := l
++	for l.angle < 0 {l.angle += 360}
++	for l.angle >= 360 {l.angle -= 360}
++	l.length = clamp(l.length, 0.1, 2)
++	l.dark = clamp(l.dark, 0.05, 0.9)
++	l.soft = clamp(l.soft, 0, 4)
++	for &t in l.tint {t = clamp(t, 0.2, 1.5)}
++	l.saturation = clamp(l.saturation, 0, 2)
++	return l
++}
++
++// The light of the map loaded; `own` when it has one of its own.
++@(private)
++light_now :: proc() -> (l: Light, own: bool) {
++	id := u16(cpu.lhu(MAP_ID))
++	if l, own = lights.maps[id]; own {
++		return
++	}
++	l = {
++		angle      = f32(config.window_shadow_angle),
++		length     = f32(config.window_shadow_length),
++		dark       = f32(config.window_shadow_dark),
++		soft       = f32(config.window_shadow_soft),
++		tint       = 1,
++		saturation = 1,
++	}
++	if id & ROOM_MAPS != 0 {
++		l.length *= ROOM_LENGTH
++	}
++	return light_clamp(l), false
++}
++
++// Give the map loaded the light l, or back the usual one.
++@(private)
++light_set :: proc(l: Light) {
++	lights.maps[u16(cpu.lhu(MAP_ID))] = light_clamp(l)
++}
++@(private)
++light_clear :: proc() {
++	delete_key(&lights.maps, u16(cpu.lhu(MAP_ID)))
++}
++
++@(private)
++light_init :: proc() -> bool {
++	data, err := os.read_entire_file(LIGHT_FILE, context.temp_allocator)
++	if err != nil {
++		return true // none saved yet
++	}
++	text := string(data)
++	for line in strings.split_lines_iterator(&text) {
++		if id, l, ok := light_parse(line); ok {
++			lights.maps[id] = l
++		} else if s := strings.trim_space(line); s != "" && s[0] != '#' {
++			fmt.eprintfln("%s: ignoring bad line: %s", LIGHT_FILE, line)
++		}
++	}
++	return true
++}
++
++@(private)
++light_parse :: proc(line: string) -> (id: u16, l: Light, ok: bool) {
++	f := strings.fields(line, context.temp_allocator)
++	if len(f) != 9 {
++		return
++	}
++	m := strconv.parse_uint(f[0], 16) or_return
++	if m > 0xffff {
++		return
++	}
++	v: [8]f32
++	for &x, i in v {
++		x = strconv.parse_f32(f[i + 1]) or_return
++		// Not a number, or absurd.
++		if !(abs(x) <= 1000) {
++			return
++		}
++	}
++	return u16(m), light_clamp({v[0], v[1], v[2], v[3], {v[4], v[5], v[6]}, v[7]}), true
++}
++
++@(private)
++light_line :: proc(id: u16, l: Light) -> string {
++	return fmt.tprintf(
++		"%04x\t%.1f\t%.2f\t%.2f\t%.2f\t%.3f\t%.3f\t%.3f\t%.2f\n",
++		id, l.angle, l.length, l.dark, l.soft, l.tint.r, l.tint.g, l.tint.b, l.saturation,
++	)
++}
++
++@(private)
++light_save :: proc() -> bool {
++	b := strings.builder_make(context.temp_allocator)
++	strings.write_string(&b, LIGHT_HEADER)
++	for id, l in lights.maps {
++		strings.write_string(&b, light_line(id, l))
++	}
++	if err := os.write_entire_file(LIGHT_FILE, b.buf[:]); err != nil {
++		fmt.eprintln(LIGHT_FILE, err)
++		return false
++	}
++	return true
++}
+diff --git a/port/src/qol/map_geometry.odin b/port/src/qol/map_geometry.odin
+index 75cc288..7ba0537 100644
+--- a/port/src/qol/map_geometry.odin
++++ b/port/src/qol/map_geometry.odin
+@@ -33,6 +33,7 @@ import cpu "ps:psx/cpu"
+ import gte "ps:psx/gte"
+ import host "ps:psx/host"
+ import io "ps:psx/io"
++import render "ps:psx/render"
+ import scene "../scene"
+ 
+ @(private = "file")
+@@ -813,14 +814,15 @@ tile_uv :: proc(d: ^Quad_Draw, t: ^Map_Tile) {
+ @(private = "file")
+ quad_may_show :: proc(sxy: [4]u32, sz: [4]i32) -> bool {
+ 	behind, left, right, above, below := 0, 0, 0, 0, 0
++	wide := render.wide_margin()
+ 	for s, i in sxy {
+ 		if sz[i] == 0 {
+ 			behind += 1
+ 			continue
+ 		}
+ 		x, y := i32(i16(u16(s))), i32(i16(u16(s >> 16)))
+-		left += int(x < -16)
+-		right += int(x >= 336)
++		left += int(x < -16 - wide)
++		right += int(x >= 336 + wide)
+ 		above += int(y < -16)
+ 		below += int(y >= 256)
+ 	}
+@@ -838,10 +840,11 @@ quad_may_show :: proc(sxy: [4]u32, sz: [4]i32) -> bool {
+ world_may_show :: proc(at: [4][3]f32) -> bool {
+ 	h, of := scene.world_lens()
+ 	near, left, right, above, below := 0, 0, 0, 0, 0
++	wide := f32(render.wide_margin())
+ 	for c in at {
+ 		near += int(c.z < scene.WORLD_NEAR)
+-		left += int(h * c.x + (of.x + 16) * c.z < 0)
+-		right += int(h * c.x + (of.x - 336) * c.z >= 0)
++		left += int(h * c.x + (of.x + 16 + wide) * c.z < 0)
++		right += int(h * c.x + (of.x - 336 - wide) * c.z >= 0)
+ 		above += int(h * c.y + (of.y + 16) * c.z < 0)
+ 		below += int(h * c.y + (of.y - 256) * c.z >= 0)
+ 	}
+@@ -896,10 +899,11 @@ quad_draw :: proc(d: ^Quad_Draw, q: Quad_Code) -> Quad_End {
+ 
+ 	if !d.unculled {
+ 		on := false
++		wide := u16(render.wide_margin())
+ 		for s, i in sxy {
+ 			at := q.bounds + 0x38 * u32(i)
+ 			spend(at, at + 0x18)
+-			if u16(s) + 16 >= 352 {
++			if u16(s) + 16 + wide >= 352 + 2 * wide {
+ 				continue
+ 			}
+ 			spend(at + 0x1c, at + 0x34)
+@@ -1087,7 +1091,7 @@ quad_draw :: proc(d: ^Quad_Draw, q: Quad_Code) -> Quad_End {
+ 		spend(0x8014448c + l, 0x801444e8 + l)
+ 	}
+ 	if world {
+-		scene.world_quad_add(p, at)
++		scene.world_quad_add(p, at, water = water_quad(d.v, d.uv, d.rgb, d.clut, d.tpage))
+ 	}
+ 	ot_insert(d.ot + OT_FIRST + u32(depth) * 4, p)
+ 	d.count += 1
+diff --git a/port/src/qol/master_faces.odin b/port/src/qol/master_faces.odin
+index 7c9812a..539400c 100644
+--- a/port/src/qol/master_faces.odin
++++ b/port/src/qol/master_faces.odin
+@@ -284,6 +284,26 @@ emi_entry :: proc(header: []u8, type: u32, addr: u32) -> (sector: u32, size: int
+ 	return
+ }
+ 
++// Read the start of the entry of a game file with this load address, whatever
++// its type.
++@(private)
++emi_read_at :: proc(file, addr: u32, buf: []u8) -> bool {
++	header: [spu.DISC_DATA]u8
++	if !spu.disc_read(cpu.lw(FILE_TABLE + file * 4), header[:]) {
++		return false
++	}
++	word :: proc(b: []u8) -> u32 {
++		return u32(b[0]) | u32(b[1]) << 8 | u32(b[2]) << 16 | u32(b[3]) << 24
++	}
++	for i in 0 ..< min(int(word(header[:])), EMI_MAX_ENTRIES) {
++		e := header[EMI_ENTRY_AT + i * EMI_ENTRY_SIZE:]
++		if word(e[4:]) == addr {
++			return emi_read(file, word(e[12:]) & 0xffff, addr, 0, buf)
++		}
++	}
++	return false
++}
++
+ // Read len(buf) bytes from offset into the entry of a game file's area
+ // header with this type and load address.
+ @(private)
+diff --git a/port/src/qol/menu_draw.odin b/port/src/qol/menu_draw.odin
+index c8dba18..47f9eff 100644
+--- a/port/src/qol/menu_draw.odin
++++ b/port/src/qol/menu_draw.odin
+@@ -110,6 +110,9 @@ frame_end :: proc() {
+ 	if combos_draws() {
+ 		combos_draw()
+ 	}
++	if debug_draws() {
++		debug_draw()
++	}
+ 	menu_draw.frame_end()
+ }
+ 
+diff --git a/port/src/qol/minimap.odin b/port/src/qol/minimap.odin
+index a96d8cd..38a91eb 100644
+--- a/port/src/qol/minimap.odin
++++ b/port/src/qol/minimap.odin
+@@ -149,7 +149,7 @@ minimap_visible :: proc() -> bool {
+ 	if on_world_map() {
+ 		return false
+ 	}
+-	return !tracker_draws() && !host.osd_panel_shown && !map_editor.on
++	return !tracker_draws() && !host.osd_panel_shown && !map_editor.on && !debug_draws()
+ }
+ 
+ // The leader's layer of the collision grid; ok false when the map block
+diff --git a/port/src/qol/options.odin b/port/src/qol/options.odin
+index d5e4fea..5b49175 100644
+--- a/port/src/qol/options.odin
++++ b/port/src/qol/options.odin
+@@ -36,6 +36,8 @@ Options_Page :: enum u8 {
+ 	Pace,
+ 	System,
+ 	Look,
++	Hd2d,
++	Air,
+ 	// The Setting screen's Screen command.
+ 	Display,
+ 	// Rows of the game's own Options screen (options_screen.odin).
+@@ -44,7 +46,7 @@ Options_Page :: enum u8 {
+ 
+ // Extras lists the pages up to this one.
+ @(private)
+-EXTRAS_LAST :: Options_Page.Look
++EXTRAS_LAST :: Options_Page.Air
+ @(private)
+ EXTRAS_COUNT :: int(EXTRAS_LAST) + 1
+ 
+@@ -57,10 +59,19 @@ OPTIONS_PAGE_NAMES := [Options_Page]string {
+ 	.Pace    = "Pace",
+ 	.System  = "System",
+ 	.Look    = "Look",
++	.Hd2d = "HD-2D",
++	.Air = "Air",
+ 	.Display = "Display",
+ 	.Options = "Options",
+ }
+ 
++@(private)
++SPRITE_STYLE_KEYS := [render.Sprite_Style]string{.Pixel = "pixel", .Fine = "fine", .Smooth = "smooth"}
++@(private)
++SPRITE_STYLE_TEXT := [render.Sprite_Style]string{.Pixel = "Pixel", .Fine = "Fine", .Smooth = "Smooth"}
++@(private)
++SPRITE_STYLE_PT := [render.Sprite_Style]string{.Pixel = "Pixel perfeito", .Fine = "Pixel definido", .Smooth = "Liso"}
++
+ @(private)
+ Option_Value :: union {
+ 	^bool,
+@@ -70,6 +81,9 @@ Option_Value :: union {
+ 	^host.Filter,
+ 	^host.Detail,
+ 	^Enemy_AI,
++	^Time_Of_Day,
++	^render.Sprite_Style,
++	^Weather,
+ 	^Ko_Hp_Loss,
+ }
+ 
+@@ -96,7 +110,7 @@ OPTIONS_PAGE_MAX :: 10
+ 
+ // Options in all; checked against the table as it is built.
+ @(private)
+-OPTION_COUNT :: 69
++OPTION_COUNT :: 89
+ 
+ @(private)
+ options: [OPTION_COUNT]Option
+@@ -137,6 +151,7 @@ options_init :: proc() {
+ 		{page = .Enemies, section = "battle", key = "ai_moods", label = "Moods", help = "Enemy personalities react to how the fight goes", value = &config.battle_ai_moods},
+ 		{page = .Pace, section = "disc", key = "instant_loading", label = "Fast loads", help = "Skip loads behind a still screen", value = &config.disc_instant_loading, apply = apply_disc},
+ 		{page = .Pace, section = "disc", key = "skip_black", label = "Skip black", help = "Full speed while the screen is black", value = &config.disc_skip_black, apply = apply_disc},
++		{page = .Pace, section = "game", key = "fast_forward", label = "Fast fwd", help = "Times faster F8 or the right stick's press runs", value = &config.fast_forward, lo = 2, hi = MAX_FAST_FORWARD, step = 1, format = "x%.0f"},
+ 		{page = .Pace, section = "minigame", key = "speed", label = "Minigames", help = "Fishing, Sandflier hunt and Kecak", value = &config.minigame_speed, lo = core.AUDIO_MIN_SPEED, hi = 1, step = 0.25, format = "x%.2f"},
+ 		{page = .Pace, section = "battle", key = "skip_seen", label = "Skip seen", help = "Hurry through skill cinematics seen once", value = &config.battle_skip_seen},
+ 		{page = .System, section = "save", key = "anywhere", label = "Save anywhere", help = "The camp menu's Save works everywhere", value = &config.save_anywhere},
+@@ -144,11 +159,30 @@ options_init :: proc() {
+ 		{page = .System, section = "save", key = "autosave_slot", label = "Auto slot", help = "Save number autosave uses on card 2", value = &config.autosave_slot, lo = 1, hi = MAX_SAVE_SLOT, step = 1, format = "%.0f"},
+ 		{page = .System, section = "masters", key = "tracker", label = "Masters", help = "Masters command in the camp menu", value = &config.masters_tracker, apply = apply_masters},
+ 		{page = .System, section = "masters", key = "alerts", label = "Master alerts", help = "Notice when a master can teach", value = &config.masters_alerts},
++		{page = .System, section = "text", key = "descriptions", label = "Gear text", help = "Gear descriptions show hidden effects", value = &config.text_descriptions},
++		{page = .Look, section = "window", key = "widescreen", label = "Widescreen", help = "16:9, showing more at the sides", value = &config.window.widescreen, apply = apply_window},
+ 		{page = .Look, section = "window", key = "depth_of_field", label = "Focus", help = "Soften what stands far from the leader", value = &config.window_depth_of_field, apply = apply_effects},
+ 		{page = .Look, section = "window", key = "color_grade", label = "Grade", help = "Colour each town as its light", value = &config.window_color_grade, apply = apply_effects},
+ 		{page = .Look, section = "window", key = "vignette", label = "Vignette", help = "Darken the corners of the field", value = &config.window_vignette, apply = apply_effects},
+-		{page = .Look, section = "text", key = "subtitles", label = "Subtitles", help = "English lines in the opening movie", value = &config.text_subtitles},
+-		{page = .Look, section = "text", key = "descriptions", label = "Gear text", help = "Gear descriptions show hidden effects", value = &config.text_descriptions},
++		{page = .Look, section = "window", key = "hd_art", label = "HD art", help = "Menus and text redrawn in high resolution", value = &config.window_hd_art, apply = apply_effects},
++		{page = .Look, section = "window", key = "cast_shadows", label = "Shadows", help = "People cast their own shape on the ground", value = &config.window_cast_shadows},
++		{page = .Look, section = "window", key = "shadow_dark", label = "Shadow dark", help = "How dark the cast shadows are", value = &config.window_shadow_dark, lo = 0.05, hi = 0.9, step = 0.05, format = "%.0f%%", percent = true},
++		{page = .Look, section = "window", key = "shadow_soft", label = "Shadow soft", help = "How soft their edge is", value = &config.window_shadow_soft, lo = 0, hi = 4, step = 0.5, format = "x%.1f"},
++		{page = .Look, section = "window", key = "scanlines", label = "Scanlines", help = "A television's lines over the picture", value = &config.window_scanlines, lo = 0, hi = 1, step = 0.1, format = "%.0f%%", percent = true, apply = apply_effects},
++		{page = .Look, section = "text", key = "subtitles", label = "Subtitles", help = "English lines in the opening movie", value = &config.text_subtitles, apply = apply_effects},
++		{page = .Hd2d, section = "window", key = "hd2d", label = "HD-2D", help = "Light, air and a lens over the scene", value = &config.window_hd2d, apply = apply_effects},
++		{page = .Hd2d, section = "window", key = "hd_maps", label = "HD maps", help = "The world's textures in high resolution", value = &config.window_hd_maps, apply = apply_effects},
++		{page = .Hd2d, section = "window", key = "hd_sprites", label = "HD sprites", help = "People and monsters redrawn finer", value = &config.window_hd_sprites, apply = apply_effects},
++		{page = .Hd2d, section = "window", key = "sprite_style", label = "Sprite style", help = "The game's pixels, finer ones, or smooth", value = &config.window_sprite_style, apply = apply_effects},
++		{page = .Hd2d, section = "window", key = "sprite_ink", label = "Sprite lines", help = "HD sprites with their lines drawn in", value = &config.window_sprite_ink, apply = apply_effects},
++		{page = .Hd2d, section = "window", key = "hd_movie", label = "HD movie", help = "The opening movie in high resolution", value = &config.window_hd_movie, apply = apply_effects},
++		{page = .Air, section = "window", key = "particles", label = "Particles", help = "Leaves, sand, embers: each place its own", value = &config.window_particles, apply = apply_effects},
++		{page = .Air, section = "window", key = "light_shafts", label = "Sun rays", help = "Light between clouds, seen in the air", value = &config.window_light_shafts, apply = apply_effects},
++		{page = .Air, section = "window", key = "ambient_occlusion", label = "Contact shade", help = "Shade where things meet", value = &config.window_ambient_occlusion, apply = apply_effects},
++		{page = .Air, section = "window", key = "time_of_day", label = "Hour", help = "Outdoor light: the map's, or an hour's", value = &config.window_time_of_day},
++		{page = .Air, section = "window", key = "weather", label = "Weather", help = "Outdoors: each place's, or your choice", value = &config.window_weather},
++		{page = .Air, section = "window", key = "water", label = "Water", help = "Water mirrors what stands over it", value = &config.window_water},
++		{page = .Air, section = "window", key = "hit_effects", label = "Hit effects", help = "Sparks, a flash and a shake at a blow", value = &config.window_hit_effects},
+ 		{page = .Display, section = "window", key = "fullscreen", label = "Fullscreen", help = "Fill the screen (F11 also toggles)", value = &config.window.fullscreen, apply = apply_window},
+ 		{page = .Display, section = "window", key = "scale", label = "Scale", help = "Fit, or whole multiples of 640x480", value = &config.window.scale, apply = apply_window},
+ 		{page = .Display, section = "window", key = "detail", label = "Detail", help = "Draw the scene at 1, 2 or 4x resolution", value = &config.window.detail, apply = apply_window},
+@@ -224,6 +258,12 @@ option_text :: proc(o: Option) -> string {
+ 		return DETAIL_TEXT[v^]
+ 	case ^Enemy_AI:
+ 		return ENEMY_AI_TEXT[v^]
++	case ^Time_Of_Day:
++		return TIME_OF_DAY_TEXT[v^]
++	case ^render.Sprite_Style:
++		return SPRITE_STYLE_TEXT[v^]
++	case ^Weather:
++		return WEATHER_TEXT[v^]
+ 	case ^Ko_Hp_Loss:
+ 		return KO_HP_LOSS_TEXT[v^]
+ 	case ^f64:
+@@ -251,6 +291,12 @@ option_ini_text :: proc(o: Option) -> string {
+ 		return DETAIL_TEXT[v^][1:]
+ 	case ^Enemy_AI:
+ 		return ENEMY_AI_KEYS[v^]
++	case ^Time_Of_Day:
++		return TIME_OF_DAY_KEYS[v^]
++	case ^render.Sprite_Style:
++		return SPRITE_STYLE_KEYS[v^]
++	case ^Weather:
++		return WEATHER_KEYS[v^]
+ 	case ^Ko_Hp_Loss:
+ 		return KO_HP_LOSS_KEYS[v^]
+ 	case ^f64:
+@@ -287,6 +333,24 @@ option_step :: proc(o: Option, dir: int) -> bool {
+ 			return false
+ 		}
+ 		v^ = Enemy_AI(next)
++	case ^Time_Of_Day:
++		next := int(v^) + dir
++		if next < 0 || next > int(max(Time_Of_Day)) {
++			return false
++		}
++		v^ = Time_Of_Day(next)
++	case ^render.Sprite_Style:
++		next := int(v^) + dir
++		if next < 0 || next > int(max(render.Sprite_Style)) {
++			return false
++		}
++		v^ = render.Sprite_Style(next)
++	case ^Weather:
++		next := int(v^) + dir
++		if next < 0 || next > int(max(Weather)) {
++			return false
++		}
++		v^ = Weather(next)
+ 	case ^Ko_Hp_Loss:
+ 		next := int(v^) + dir
+ 		if next < 0 || next > int(max(Ko_Hp_Loss)) {
+@@ -316,7 +380,7 @@ option_step :: proc(o: Option, dir: int) -> bool {
+ @(private)
+ option_toggles :: proc(o: Option) -> bool {
+ 	#partial switch _ in o.value {
+-	case ^f64, ^int, ^host.Detail, ^Enemy_AI, ^Ko_Hp_Loss:
++	case ^f64, ^int, ^host.Detail, ^Enemy_AI, ^Time_Of_Day, ^render.Sprite_Style, ^Weather, ^Ko_Hp_Loss:
+ 		return false
+ 	}
+ 	return true
+@@ -346,7 +410,16 @@ apply_effects :: proc() {
+ 	render.smooth_textures = config.window_smooth_textures
+ 	render.bloom_effects = config.window_bloom_effects
+ 	render.depth_of_field = config.window_depth_of_field
++	render.sprite_hd = config.window_hd_sprites
++	render.sprite_ink = config.window_sprite_ink
++	render.sprite_style = config.window_sprite_style
++	render.scanlines = config.window_scanlines
++	host.movie_hd = config.window_hd_movie
++	render.tex_hd = config.window_hd_maps
++	host.movie_lines = config.text_subtitles
+ 	render.vignette = config.window_vignette
++	render.finish_on = config.window_hd2d
++	render.hd.on = config.window_hd_art && len(render.hd.entries) > 0
+ }
+ 
+ @(private = "file")
+diff --git a/port/src/qol/photo.odin b/port/src/qol/photo.odin
+new file mode 100644
+index 0000000..f5ee5e2
+--- /dev/null
++++ b/port/src/qol/photo.odin
+@@ -0,0 +1,370 @@
++// Photo mode (not a PS1 feature): F9 on the field stops the game and lets the
++// camera go. The game is held inside the present hook, where nothing of it
++// runs; every picture is a frozen-time pass (inbetween.odin) that draws the
++// last game frame again from another camera and puts the machine back, so
++// leaving photo mode goes on from the very frame it was entered on.
++//
++// Keys, while in it: mouse or arrows turn, W A S D move, Q E down and up,
++// + - zoom, H the game's menus and text, 1..4 focus, glow,
++// colour and vignette, R the camera as it was, Enter or Space takes the
++// picture (photos/bof4_NNNN.png), F9 or Escape leaves. On a controller:
++// right stick, left stick, triggers down and up, L1 R1 zoom, Y the menus,
++// A the picture, B leaves.
++//
++// It also sets the light of the map it is in (light.odin): 5..9 morning, noon,
++// sunset, night, cloudy; Z X turn the shadows, C V their length, B N how
++// dark, F G how soft; L saves it for the map, K gives back the usual one.
++// Light changed and not saved lasts until the game closes.
++//
++// It draws through smooth motion's notes, so smooth_motion and the
++// third-person camera must be on. People are flat sprites drawn for the
++// camera the game had: going round them they keep facing the lens.
++package qol
++
++import "core:fmt"
++import "core:math"
++
++import host "ps:psx/host"
++import io "ps:psx/io"
++import render "ps:psx/render"
++import sdl "vendor:sdl2"
++
++import "ps:core"
++
++@(private = "file")
++DIR :: "photos"
++@(private = "file")
++TURN :: 0x1000 // a full circle
++@(private = "file")
++TURN_PER_S :: 0x300
++@(private = "file")
++TURN_PER_PIXEL :: 2.0
++@(private = "file")
++PER_CELL :: 256 // CAM_TARGET units
++@(private = "file")
++MOVE_PER_S :: 5 * PER_CELL
++// How far from where it was the camera may look: the game has only drawn the
++// map's tiles round there.
++@(private = "file")
++MOVE_MOST :: 12 * PER_CELL
++@(private = "file")
++RISE_MOST :: 6 * PER_CELL
++// Level is 0x800; larger looks further down.
++@(private = "file")
++PITCH_MIN :: 0x7a0
++@(private = "file")
++PITCH_MAX :: 0xbe0
++@(private = "file")
++ZOOM_LEAST :: 0.05
++@(private = "file")
++ZOOM_MOST :: 2.0
++// Presents a photo waits for a frame it can hold.
++@(private = "file")
++PHOTO_TRIES :: 60
++@(private = "file")
++STICK_DEAD :: 0.15
++
++// The camera, against the game's own at the frame held.
++@(private)
++Photo_Camera :: struct {
++	yaw, pitch: f64, // added
++	move:       [3]f64, // added to the point looked at, x, y (up), z
++	zoom:       f64, // the third-person camera's
++	menus:      bool, // draw the game's menus and text
++}
++
++@(private = "file")
++Action :: enum {
++	Leave,
++	Shoot,
++	Reset,
++	Menus,
++	Focus,
++	Glow,
++	Grade,
++	Vignette,
++	Preset_1,
++	Preset_2,
++	Preset_3,
++	Preset_4,
++	Preset_5,
++	Usual_Light,
++	Save_Light,
++}
++
++@(private = "file")
++photo: struct {
++	asked, on: bool,
++	next_key:  proc(k: sdl.KeyboardEvent) -> bool,
++	actions:   bit_set[Action],
++	buttons:   [sdl.GameControllerButton.MAX]bool,
++	// A photo an autoplay script asks for: taken at once, without the loop.
++	script:    bool,
++	tries:     int,
++	script_cam: Photo_Camera,
++	script_light: int,
++}
++
++@(private)
++photo_init :: proc() -> bool {
++	photo.next_key = host.key_hook
++	host.key_hook = photo_key
++	return true
++}
++
++@(private = "file")
++photo_key :: proc(k: sdl.KeyboardEvent) -> bool {
++	sc := k.keysym.scancode
++	if !photo.on {
++		if sc == .F9 {
++			if k.type == .KEYDOWN && k.repeat == 0 {
++				photo.asked = true
++			}
++			return true
++		}
++		return photo.next_key != nil && photo.next_key(k)
++	}
++	if k.repeat != 0 {
++		return true
++	}
++	#partial switch sc {
++	case .F11:
++		return false // fullscreen stays the window's
++	case .F9, .ESCAPE:
++		photo.actions += {.Leave}
++	case .RETURN, .SPACE:
++		if k.keysym.mod & sdl.KMOD_ALT != {} {
++			return false
++		}
++		photo.actions += {.Shoot}
++	case .R:
++		photo.actions += {.Reset}
++	case .H:
++		photo.actions += {.Menus}
++	case .NUM1:
++		photo.actions += {.Focus}
++	case .NUM2:
++		photo.actions += {.Glow}
++	case .NUM3:
++		photo.actions += {.Grade}
++	case .NUM4:
++		photo.actions += {.Vignette}
++	case .NUM5 ..= .NUM9:
++		photo.actions += {Action(int(Action.Preset_1) + int(sc) - int(sdl.Scancode.NUM5))}
++	case .K:
++		photo.actions += {.Usual_Light}
++	case .L:
++		photo.actions += {.Save_Light}
++	}
++	return true
++}
++
++// The camera moved by `dt` seconds of what is held: `turn` and `walk` -1..1
++// right and up (forward), `rise` up, `zoom` in; `facing` the yaw the
++// picture had last.
++@(private)
++photo_move :: proc(c: ^Photo_Camera, facing, pitch: f64, turn, walk: [2]f64, rise, zoom, dt: f64) {
++	c.yaw = math.mod(c.yaw + turn.x * TURN_PER_S * dt, TURN)
++	c.pitch = clamp(pitch + c.pitch - turn.y * TURN_PER_S * dt, PITCH_MIN, PITCH_MAX) - pitch
++	c.zoom = clamp(c.zoom * math.pow(3, -zoom * dt), ZOOM_LEAST, ZOOM_MOST)
++	// Direction a points at (sin a, -cos a) in x, z. Closer in, slower.
++	s, k := math.sincos(facing * 2 * math.PI / TURN)
++	step := MOVE_PER_S * dt * clamp(c.zoom, 0.2, 1)
++	c.move.x = clamp(c.move.x + (k * walk.x + s * walk.y) * step, -MOVE_MOST, MOVE_MOST)
++	c.move.z = clamp(c.move.z + (s * walk.x - k * walk.y) * step, -MOVE_MOST, MOVE_MOST)
++	c.move.y = clamp(c.move.y + rise * step, -RISE_MOST, RISE_MOST)
++}
++
++// A photo from an autoplay script: turned and pitched by game units from the
++// game's camera, at a zoom, in light preset 1..5 (0 as it is).
++@(private)
++photo_ask :: proc(yaw, pitch, zoom: f64, light: int) {
++	photo.script = true
++	photo.script_cam = {yaw = yaw, pitch = pitch, zoom = zoom}
++	photo.script_light = light
++	photo.asked = true
++}
++
++@(private)
++photo_asked :: proc() -> bool {
++	return photo.asked
++}
++
++// Called at every present (inbetween.odin): holds the game here while photo
++// mode is on.
++@(private)
++photo_present :: proc() {
++	if !photo.asked || io.events_frozen {
++		return
++	}
++	photo.asked = false
++	if !config.window_smooth_motion || !config.camera_third_person {
++		host.osd_toast("Modo foto: ligue Smooth motion e 3rd cam em Setting > Extras")
++		return
++	}
++	start, ready := photo_frame()
++	if !ready {
++		// Only some presents can be held (a frame shown again, none being
++		// drawn): try the next ones before giving up.
++		photo.tries += 1
++		if photo.script || photo.tries < PHOTO_TRIES {
++			photo.asked = true
++			return
++		}
++		photo.tries = 0
++		host.osd_toast("Modo foto: so no campo, com a imagem ja parada")
++		return
++	}
++	photo.tries = 0
++	if photo.script {
++		if l := photo.script_light; l > 0 && l <= len(LIGHT_PRESETS) {
++			light_set(LIGHT_PRESETS[l - 1].light)
++		}
++		if !photo_draw(photo.script_cam) {
++			photo.asked = true
++			return
++		}
++		photo.script = false
++		path := host.photo_path(DIR)
++		saved := host.photo_show(path)
++		fmt.eprintfln("photo: %s %v", path, saved)
++		return
++	}
++	cam := Photo_Camera{zoom = start.zoom}
++	if !photo_draw(cam) {
++		// The GPU is mid-transfer: at the next present.
++		photo.asked = true
++		return
++	}
++	focus, glow, vignette, graded := render.depth_of_field, render.bloom_effects, render.vignette, config.window_color_grade
++	defer {
++		render.depth_of_field, render.bloom_effects, render.vignette = focus, glow, vignette
++		config.window_color_grade = graded
++	}
++	photo.on, photo.actions = true, {}
++	defer photo.on = false
++	// Buttons held on the way in are no presses.
++	buttons_read()
++	photo.actions = {}
++	host.photo_begin()
++	defer host.photo_end()
++	mouse: [2]i32
++	sdl.GetRelativeMouseState(&mouse.x, &mouse.y)
++	sdl.SetRelativeMouseMode(true)
++	defer sdl.SetRelativeMouseMode(false)
++	host.osd_toast("Mouse gira, WASD move, Q/E altura, +/- zoom, Enter foto, F9 sai")
++	host.osd_toast("Luz: 5 manha 6 meio-dia 7 por do sol 8 noite 9 nublado, L salva")
++	host.osd_toast("Sombra: Z/X direcao, C/V tamanho, B/N forca, F/G borda, K padrao")
++	for {
++		dt, running := host.photo_poll()
++		buttons_read()
++		if !running || .Leave in photo.actions {
++			return
++		}
++		a := photo.actions
++		photo.actions = {}
++		if .Reset in a {cam = {zoom = start.zoom, menus = cam.menus}}
++		if .Menus in a {cam.menus = !cam.menus}
++		if .Focus in a {render.depth_of_field = !render.depth_of_field}
++		if .Glow in a {render.bloom_effects = !render.bloom_effects}
++		if .Grade in a {config.window_color_grade = !config.window_color_grade}
++		if .Vignette in a {render.vignette = !render.vignette}
++
++		light_edit(a, dt)
++		turn, walk, rise, zoom := held()
++		photo_move(&cam, start.yaw + cam.yaw, start.pitch, turn, walk, rise, zoom, dt)
++		sdl.GetRelativeMouseState(&mouse.x, &mouse.y)
++		if mouse != {} {
++			by := TURN_PER_PIXEL / f64(TURN_PER_S)
++			photo_move(&cam, start.yaw + cam.yaw, start.pitch, {f64(mouse.x) * by, -f64(mouse.y) * by}, {}, 0, 0, 1)
++		}
++		if !photo_draw(cam) {
++			return
++		}
++		path := .Shoot in a ? host.photo_path(DIR) : ""
++		saved := host.photo_show(path)
++		if .Shoot in a {
++			host.osd_toast(saved ? fmt.tprintf("Foto salva: %s", path) : "Nao consegui salvar a foto")
++		}
++	}
++}
++
++// What the keys and controllers hold.
++@(private = "file")
++held :: proc() -> (turn, walk: [2]f64, rise, zoom: f64) {
++	n: i32
++	keys := sdl.GetKeyboardState(&n)
++	axis :: proc(keys: [^]u8, less, more: sdl.Scancode) -> f64 {
++		return f64(keys[more]) - f64(keys[less])
++	}
++	turn = {axis(keys, .LEFT, .RIGHT), axis(keys, .DOWN, .UP)}
++	walk = {axis(keys, .A, .D), axis(keys, .S, .W)}
++	rise = axis(keys, .Q, .E)
++	zoom = clamp(axis(keys, .MINUS, .EQUALS) + axis(keys, .KP_MINUS, .KP_PLUS), -1, 1)
++	for pad in core.input.pads {
++		if pad == nil {
++			continue
++		}
++		stick :: proc(pad: ^sdl.GameController, a: sdl.GameControllerAxis) -> f64 {
++			v := f64(sdl.GameControllerGetAxis(pad, a)) / 32767
++			return abs(v) < STICK_DEAD ? 0 : v
++		}
++		turn += {stick(pad, .RIGHTX), -stick(pad, .RIGHTY)}
++		walk += {stick(pad, .LEFTX), -stick(pad, .LEFTY)}
++		rise += stick(pad, .TRIGGERRIGHT) - stick(pad, .TRIGGERLEFT)
++		zoom += f64(sdl.GameControllerGetButton(pad, .RIGHTSHOULDER)) - f64(sdl.GameControllerGetButton(pad, .LEFTSHOULDER))
++	}
++	return
++}
++
++// Controller buttons gone down since the last call, as actions.
++@(private = "file")
++buttons_read :: proc() {
++	does := [?]struct {
++		b: sdl.GameControllerButton,
++		a: Action,
++	}{{.A, .Shoot}, {.B, .Leave}, {.Y, .Menus}}
++	for d in does {
++		down := false
++		for pad in core.input.pads {
++			down ||= pad != nil && sdl.GameControllerGetButton(pad, d.b) != 0
++		}
++		if down && !photo.buttons[d.b] {
++			photo.actions += {d.a}
++		}
++		photo.buttons[d.b] = down
++	}
++}
++
++// The light keys: presets and save (a), and what is held, over dt seconds.
++@(private = "file")
++light_edit :: proc(a: bit_set[Action], dt: f64) {
++	for &p, i in LIGHT_PRESETS {
++		if Action(int(Action.Preset_1) + i) in a {
++			light_set(p.light)
++			host.osd_toast(fmt.tprintf("Luz: %s", p.name))
++		}
++	}
++	if .Usual_Light in a {
++		light_clear()
++		host.osd_toast("Luz: padrao (L salva)")
++	}
++	if .Save_Light in a {
++		host.osd_toast(light_save() ? "Luz deste mapa salva" : "Nao consegui salvar a luz")
++	}
++	n: i32
++	keys := sdl.GetKeyboardState(&n)
++	by :: proc(keys: [^]u8, less, more: sdl.Scancode, dt: f64) -> f32 {
++		return f32((f64(keys[more]) - f64(keys[less])) * dt)
++	}
++	d := [4]f32{by(keys, .Z, .X, dt), by(keys, .C, .V, dt), by(keys, .B, .N, dt), by(keys, .F, .G, dt)}
++	if d == {} {
++		return
++	}
++	l, _ := light_now()
++	l.angle += d[0] * 90
++	l.length += d[1] * 0.8
++	l.dark += d[2] * 0.4
++	l.soft += d[3] * 2
++	light_set(l)
++}
+diff --git a/port/src/qol/popup.odin b/port/src/qol/popup.odin
+index e550526..6ce69ec 100644
+--- a/port/src/qol/popup.odin
++++ b/port/src/qol/popup.odin
+@@ -17,6 +17,10 @@
+ // animated exactly as the game does, so battle timing and the random number
+ // sequence are unchanged; only their drawing is skipped. Messages still appear.
+ //
++// With HD art the figures burst out larger than life and settle, a little
++// larger the more they are worth, and red when the party takes the blow
++// (popup_burst).
++//
+ // With quick idle (quick_battle.odin), a number whose settle is all the round
+ // still waits on runs the rest of its state handlers at once after this
+ // frame's draw, so it is freed and the round moves on.
+@@ -27,6 +31,7 @@ import "core:fmt"
+ import cpu "ps:psx/cpu"
+ 
+ import "ps:core"
++import render "ps:psx/render"
+ 
+ @(private = "file")
+ POPUP_TICK :: 0x801af9d8 // a0 = popup
+@@ -54,9 +59,33 @@ POPUP_NUMBER_MARKED :: 0x80
+ @(private = "file")
+ MAX_POPUP_STEPS :: 64
+ 
++@(private = "file")
++POPUPS_AT :: 0x801caab0
++@(private = "file")
++POPUPS_MOST :: 24
++@(private = "file")
++POPUP_SIZE :: 0x10
++@(private = "file")
++PARTY_TARGETS :: 6 // targets below are the party's
++// Where the next packet of text goes.
++@(private = "file")
++TEXT_PACKETS :: 0x80116cc0
++
++// Where each fighter stands on the screen (s16 x, y at +8, +10; the target's
++// from the ninth on), as the popups' handlers read it.
++@(private = "file")
++ACTOR_SPOTS :: 0x8011db9c
++@(private = "file")
++ACTOR_SPOT_SIZE :: 24
++
++// How much larger a figure is drawn, by the frames since it sprang out.
++@(private = "file")
++BURST := [?]f32{0.75, 1.75, 1.62, 1.42, 1.26, 1.14, 1.05, 1.0}
++
+ @(private = "file")
+ popup: struct {
+ 	tick: cpu.Func_Proc,
++	age:  [POPUPS_MOST]int,
+ }
+ 
+ @(private)
+@@ -78,7 +107,19 @@ popup_tick :: proc() {
+ 	kind := cpu.lbu(p + POPUP_KIND)
+ 	number := kind == POPUP_NUMBER || kind == POPUP_NUMBER_MARKED
+ 	if config.battle_damage_numbers || !number {
++		slot := int(p - POPUPS_AT) / POPUP_SIZE
++		fresh := cpu.lbu(p + POPUP_PHASE) == 0 && cpu.lbu(p + POPUP_STEP) == 0
++		target, value := cpu.lbu(p + POPUP_TARGET), i32(cpu.lw(p + POPUP_VALUE))
++		lo := cpu.lw(TEXT_PACKETS)
+ 		popup.tick()
++		if slot >= 0 && slot < POPUPS_MOST {
++			popup.age[slot] = fresh ? 0 : popup.age[slot] + 1
++			popup_burst(lo, cpu.lw(TEXT_PACKETS), popup.age[slot], number, target < PARTY_TARGETS, value)
++			if fresh && number && value != 0 && config.window_hit_effects {
++				spot := ACTOR_SPOTS + u32(target + 8) * ACTOR_SPOT_SIZE
++				impact_add({f32(i16(cpu.lhu(spot + 8))) + 9, f32(i16(cpu.lhu(spot + 10))) + 6}, value, target < PARTY_TARGETS)
++			}
++		}
+ 	} else {
+ 		phase, step := cpu.lbu(p + POPUP_PHASE), cpu.lbu(p + POPUP_STEP)
+ 		if .Game in core.trace.active && phase == 0 && step == 0 {
+@@ -92,6 +133,39 @@ popup_tick :: proc() {
+ 	}
+ }
+ 
++// Tell the renderer how large to draw the packets lo ..< hi of a popup.
++@(private = "file")
++popup_burst :: proc(lo, hi: u32, age: int, number, party: bool, value: i32) {
++	if hi <= lo || hi - lo > 0x1000 {
++		return
++	}
++	a, b := [2]f32{max(f32), max(f32)}, [2]f32{min(f32), min(f32)}
++	for at := lo; at < hi; at += 4 * (cpu.lbu(at + 3) + 1) {
++		if cpu.lbu(at + 7) &~ 3 != 0x64 {
++			continue
++		}
++		corner := [2]f32{f32(i16(cpu.lhu(at + 8))), f32(i16(cpu.lhu(at + 10)))}
++		size := [2]f32{f32(cpu.lhu(at + 16)), f32(cpu.lhu(at + 18))}
++		a = {min(a.x, corner.x), min(a.y, corner.y)}
++		b = {max(b.x, corner.x + size.x), max(b.y, corner.y + size.y)}
++	}
++	if b.x <= a.x {
++		return
++	}
++	scale := BURST[clamp(age, 0, len(BURST) - 1)]
++	tint := [3]f32{1, 1, 1}
++	if number {
++		worth := abs(value)
++		scale *= worth >= 1000 ? 1.36 : worth >= 100 ? 1.24 : 1.12
++		if party && value > 0 {
++			tint = {1, 0.56, 0.50}
++		}
++	} else {
++		scale = 1 + (scale - 1) * 0.5
++	}
++	render.hd_pop_add(lo, hi, a, b, scale, tint)
++}
++
+ // Run one animation step of popup p without drawing it.
+ @(private = "file")
+ popup_step :: proc(p: u32) {
+diff --git a/port/src/qol/save.odin b/port/src/qol/save.odin
+index 6e2434f..dbab89e 100644
+--- a/port/src/qol/save.odin
++++ b/port/src/qol/save.odin
+@@ -151,7 +151,7 @@ field_tick :: proc() {
+ 	}
+ 	// With autosave off, the map counts as saved, so turning it on saves
+ 	// from the next map on.
+-	if !config.autosave {
++	if !config.autosave || debug_used() {
+ 		save.saved_map = map_id
+ 	}
+ 	if map_id == save.saved_map || now - save.control_at < AUTOSAVE_SETTLE {
+diff --git a/port/src/qol/shadows.odin b/port/src/qol/shadows.odin
+new file mode 100644
+index 0000000..08088f7
+--- /dev/null
++++ b/port/src/qol/shadows.odin
+@@ -0,0 +1,187 @@
++// Cast shadows on the third-person field (not a PS1 feature). The game puts
++// the same round blob under everyone. Here each person casts their own shape:
++// right after a sprite the game draws its shadow record (SHADOW_SET), and
++// third_person.odin's sprite hook calls cast_shadow there instead. It has the
++// game draw the person's sprite once more, so the shadow holds the same
++// frame of animation, turns the packets black and files each one's corners as
++// a world quad (scene.world_quad_add) laid flat on the ground: height above
++// the feet becomes length along the way the light falls.
++//
++// The quad is faded (clear) through the renderer's ghost layer, which keeps
++// one ghost a pixel, so a sprite's overlapping parts darken the ground once,
++// and is depth tested, so walls and people stand before it. The ground is
++// taken as level at the feet: on stairs and slopes the far end can sink into
++// or stand off the steps.
++package qol
++
++import "core:math"
++
++import cpu "ps:psx/cpu"
++import gte "ps:psx/gte"
++import render "ps:psx/render"
++
++import "../scene"
++
++// Sprite record fields (third_person.odin has their full list).
++@(private = "file")
++AT :: 4 // s16 x, y, the anchor's screen pixel: the feet
++@(private = "file")
++SCALED :: 15
++@(private = "file")
++SCALE :: 16
++// A sprite part: tag, colour, then x y and u v for each corner.
++@(private = "file")
++QUAD_WORDS :: 9
++@(private = "file")
++OP_QUAD :: 0x2c
++@(private = "file")
++OP_BITS :: 0xfc // without semi-transparent and raw
++// How far a shadow's edge spreads at softness 1: view units at the feet, and
++// more per unit of height above them.
++@(private = "file")
++SPREAD_FEET :: 0.8
++@(private = "file")
++SPREAD_RISE :: 0.04
++// Most sprite parts that cast in a frame: they come out of the same prim pool
++// (0x9000 bytes, 40 a part) as everything else on screen.
++@(private = "file")
++MAX_PARTS :: 240
++
++@(private = "file")
++budget: struct {
++	stamp: u64,
++	parts: int,
++}
++
++// The ground under a shadow in view space: the feet, and what a unit of the
++// sprite's width and height move along it.
++@(private)
++Shadow_Ground :: struct {
++	feet, side, along: [3]f32,
++}
++
++// Where a sprite's corner `d` (view units right of and below the feet)
++// falls on the ground.
++@(private)
++shadow_corner :: proc(g: Shadow_Ground, d: [2]f32) -> [3]f32 {
++	return g.feet + g.side * d.x - g.along * d.y
++}
++
++// The ground axes for a light falling toward `angle` degrees over the map,
++// `length` along the ground per unit of height, from the view's rotation m
++// (rows, world to view). The width lies square to the fall, on the side that
++// keeps the sprite's right on the picture's right.
++@(private)
++shadow_ground :: proc(m: [3][3]f32, feet: [3]f32, angle, length: f32) -> Shadow_Ground {
++	s, c := math.sincos(math.to_radians(angle))
++	on_ground :: proc(m: [3][3]f32, x, z: f32) -> [3]f32 {
++		return {m[0][0] * x + m[0][2] * z, m[1][0] * x + m[1][2] * z, m[2][0] * x + m[2][2] * z}
++	}
++	side := on_ground(m, c, s)
++	if side.x < 0 {
++		side = -side
++	}
++	return {feet, side, on_ground(m, s, -c) * length}
++}
++
++// Draw `sprite`'s shadow, `draw` being the game's sprite draw, `scale` what
++// the sprite was drawn at, `full` where its feet stand in the view as the GTE
++// gives it, `faded` the share of the person faded out. False when the
++// game's own blob should be drawn instead.
++@(private)
++cast_shadow :: proc(draw: cpu.Func_Proc, sprite: u32, scale: [2]u32, full: [3]i64, faded: f32) -> bool {
++	h, _ := scene.world_lens()
++	if !config.window_cast_shadows || !render.see_through_live() || !scene.world_on() || full[2] <= 0 || h <= 0 {
++		return false
++	}
++	now := cpu.vblanks()
++	if budget.stamp != now {
++		budget = {stamp = now}
++	}
++	if budget.parts >= MAX_PARTS {
++		return false
++	}
++	// The view, as the exact one when on (scene.world_view).
++	m: [3][3]f32
++	feet: [3]f64
++	for r in 0 ..< 3 {
++		for k in 0 ..< 3 {
++			m[r][k] = f32(i16(cpu.lhu(CAM_MATRIX + u32(6 * r + 2 * k)))) / 0x1000
++		}
++		feet[r] = f64(full[r]) / 0x1000
++	}
++	if gte.exact_on() {
++		e := &gte.exact_view
++		at, was := feet, m
++		for r in 0 ..< 3 {
++			feet[r] = e.m[r][0] * at[0] + e.m[r][1] * at[1] + e.m[r][2] * at[2] + e.t[r]
++			for k in 0 ..< 3 {
++				m[r][k] = f32(e.m[r][0]) * was[0][k] + f32(e.m[r][1]) * was[1][k] + f32(e.m[r][2]) * was[2][k]
++			}
++		}
++	}
++	light, _ := light_now()
++	ground := shadow_ground(m, {f32(feet[0]), f32(feet[1]), f32(feet[2])}, light.angle, light.length)
++	// A screen pixel in view units at the feet's depth.
++	unit := f32(feet[2]) / h
++	anchor := [2]i32{i32(i16(cpu.lhu(sprite + AT))), i32(i16(cpu.lhu(sprite + AT + 2)))}
++
++	scaled := cpu.lbu(sprite + SCALED)
++	sx, sy := cpu.lw(sprite + SCALE), cpu.lw(sprite + SCALE + 4)
++	cpu.sb(sprite + SCALED, 1)
++	cpu.sw(sprite + SCALE, scale.x)
++	cpu.sw(sprite + SCALE + 4, scale.y)
++	cpu.state.r[4] = sprite
++	lo := cpu.lw(SPRITE_PACKETS)
++	draw()
++	hi := cpu.lw(SPRITE_PACKETS)
++	cpu.sb(sprite + SCALED, scaled)
++	cpu.sw(sprite + SCALE, sx)
++	cpu.sw(sprite + SCALE + 4, sy)
++
++	clear := 1 - light.dark * (1 - faded)
++	soft := scene.World_Soft{a = ground.side, b = ground.along / light.length}
++	for a := lo; a < hi; {
++		n := cpu.lw(a) >> 24
++		if n == QUAD_WORDS && cpu.lbu(a + 7) & OP_BITS == OP_QUAD {
++			cpu.sw(a + 4, OP_QUAD << 24)
++			// Laid at an angle, the quad's far edges reach the texels past its
++			// own, a neighbour's pixels on the sheet: a thin stray line. So
++			// its texels stop one short, stretched over the whole quad: parts
++			// that touch still touch.
++			uv: [4][2]i32
++			lo_uv, hi_uv := [2]i32{255, 255}, [2]i32{0, 0}
++			for &t, k in uv {
++				w := cpu.lw(a + 12 + 8 * u32(k))
++				t = {i32(w & 0xff), i32(w >> 8 & 0xff)}
++				lo_uv = {min(lo_uv.x, t.x), min(lo_uv.y, t.y)}
++				hi_uv = {max(hi_uv.x, t.x), max(hi_uv.y, t.y)}
++			}
++			xy: [4][2]f32
++			for &c, k in xy {
++				w := cpu.lw(a + 8 + 8 * u32(k))
++				d := [2]i32{i32(i16(w)), i32(i16(w >> 16))} - anchor
++				c = {f32(d.x), f32(d.y)}
++			}
++			for t, k in uv {
++				for axis in 0 ..< 2 {
++					if hi_uv[axis] > lo_uv[axis] && t[axis] == hi_uv[axis] {
++						uv[k][axis] -= 1
++					}
++				}
++				w := cpu.lw(a + 12 + 8 * u32(k))
++				cpu.sw(a + 12 + 8 * u32(k), w & 0xffff0000 | u32(uv[k].y) << 8 | u32(uv[k].x))
++			}
++			p: [4][3]f32
++			for &corner, k in p {
++				at := xy[k] * unit
++				corner = shadow_corner(ground, at)
++				soft.spread[k] = light.soft * (SPREAD_FEET + SPREAD_RISE * max(-at.y, 0))
++			}
++			scene.world_quad_add(a, p, clear, soft)
++			budget.parts += 1
++		}
++		a += 4 * (n + 1)
++	}
++	return true
++}
+diff --git a/port/src/qol/speed.odin b/port/src/qol/speed.odin
+index c06a31e..7f83bb3 100644
+--- a/port/src/qol/speed.odin
++++ b/port/src/qol/speed.odin
+@@ -14,8 +14,12 @@
+ // which one is loaded.
+ package qol
+ 
++import "core:fmt"
++
+ import cpu "ps:psx/cpu"
+ import host "ps:psx/host"
++import render "ps:psx/render"
++import sdl "vendor:sdl2"
+ 
+ @(private)
+ GAME_MODE_FIELD :: 2
+@@ -44,6 +48,81 @@ MINIGAMES :: [?]Minigame {
+ 	{0x801aa000, 37},  // Kecak
+ }
+ 
++// Fast forward (not a PS1 feature): F8 or a press of the right stick runs the
++// whole game config.fast_forward times faster until pressed again. F7 shows
++// what draws and how fast (host.status_line).
++@(private)
++fast: struct {
++	on:       bool,
++	status:   bool,
++	next_key: proc(k: sdl.KeyboardEvent) -> bool,
++	// Vblanks since the status line was last written.
++	age:      int,
++}
++
++@(private)
++MAX_FAST_FORWARD :: 4
++
++@(private)
++fast_init :: proc() -> bool {
++	fast.next_key = host.key_hook
++	host.key_hook = fast_key
++	host.button_hook = fast_button
++	if !render.hardware_drawing() && config.window_hardware {
++		host.osd_toast("Aviso: sem Vulkan 1.3, o processador esta desenhando")
++	}
++	return true
++}
++
++@(private = "file")
++fast_key :: proc(k: sdl.KeyboardEvent) -> bool {
++	#partial switch k.keysym.scancode {
++	case .F8:
++		if k.repeat == 0 {
++			fast_toggle()
++		}
++		return true
++	case .F7:
++		if k.repeat == 0 {
++			fast.status = !fast.status
++			fast.age = STATUS_VBLANKS
++		}
++		return true
++	}
++	return fast.next_key != nil && fast.next_key(k)
++}
++
++@(private = "file")
++fast_button :: proc(b: sdl.GameControllerButton) {
++	if b == .RIGHTSTICK {
++		fast_toggle()
++	}
++}
++
++@(private)
++fast_toggle :: proc() {
++	fast.on = !fast.on
++	fast.age = STATUS_VBLANKS
++}
++
++@(private = "file")
++STATUS_VBLANKS :: 30
++
++@(private = "file")
++fast_vblank :: proc() {
++	host.turbo = fast.on ? int(config.fast_forward) : 1
++	fast.age += 1
++	if fast.age < STATUS_VBLANKS {
++		return
++	}
++	fast.age = 0
++	text := fast.on ? fmt.tprintf(">> x%d (F8)", host.turbo) : ""
++	if fast.status {
++		text = fmt.tprintf("%s%s%s", text, fast.on ? "  " : "", host.status_line())
++	}
++	host.osd_set_status(text)
++}
++
+ // Set the speed for the current game mode; called every vblank.
+ @(private)
+ speed_follow_mode :: proc() {
+@@ -53,7 +132,8 @@ speed_follow_mode :: proc() {
+ 	} else if minigame_resident() {
+ 		speed = config.minigame_speed
+ 	}
+-	host.set_speed(speed)
++	fast_vblank()
++	host.set_speed(speed * f64(host.turbo))
+ }
+ 
+ @(private = "file")
+diff --git a/port/src/qol/status_screen.odin b/port/src/qol/status_screen.odin
+new file mode 100644
+index 0000000..a7b667c
+--- /dev/null
++++ b/port/src/qol/status_screen.odin
+@@ -0,0 +1,239 @@
++// The camp menu's Status screen laid out for the wide view (not a game
++// feature): the character's data at the left, the battle records at the
++// right, and between them the character's own picture, from head to foot.
++//
++// The pictures are files of the player's, one a character, in the folder
++// `personagens` beside bof4.ini, by the character's name (ryu.png, nina.png,
++// cray.png, scias.png, ursula.png, ershin.png, foulu.png; .jpg does too).
++// The folder's `retratos` holds portraits the same way, put in the place of
++// the menus' own. With no picture at all, or without the wide view, the
++// screen stays as the game has it.
++//
++// The screen's windows are drawn by one function a kind from their record:
++// s16 x and y at +8, the party slot shown at +0xc. The second kind has the
++// Exp window too, which goes left with the character's data: its prims are
++// moved once drawn. They slide in from
++// the sides; the picture rises between them by as much.
++package qol
++
++import "core:fmt"
++import "core:os"
++
++import cpu "ps:psx/cpu"
++import render "ps:psx/render"
++
++// The draws of window kinds 11 and 12 (no arguments, the window in
++// WIN_CURRENT).
++@(private = "file")
++STATUS_DRAW :: 0x801b0218
++@(private = "file")
++RECORDS_DRAW :: 0x801b0cac
++// Kind 3, the party's windows: they wait past the sides of the PS1's screen,
++// where the wide view would show them.
++@(private = "file")
++PARTY_DRAW :: 0x801ac7d8
++@(private = "file")
++WIN_X :: 8
++@(private = "file")
++WIN_SLOT :: 0xc
++// Where the status window comes from and rests.
++@(private = "file")
++SLIDE_FROM :: -72
++@(private = "file")
++SLIDE_TO :: 16
++
++@(private = "file")
++STATUS_WIN :: 0x8011dd4c // u8 1 in use, +2 u8 its kind
++@(private = "file")
++WIN_KIND :: 2
++@(private = "file")
++STATUS_KIND :: 11
++// What the second window draws left of this from its x is the Exp window.
++@(private = "file")
++EXP_RIGHT :: 46
++
++// How far apart the windows are moved.
++@(private = "file")
++LEFT_BY :: 44
++@(private = "file")
++RIGHT_BY :: 42
++// The picture's middle and top.
++@(private = "file")
++PICTURE_AT :: [2]int{190, 41}
++// Vblanks after the screen's last picture its layout still holds.
++@(private = "file")
++PARTY_AWAY_VBLANKS :: 8
++// Frames a picture takes to come up when another character is chosen, and
++// from how far below.
++@(private = "file")
++RISE_FRAMES :: 9
++@(private = "file")
++RISE :: 210
++
++@(private = "file")
++LAYER_ADD :: 0x8013ae34 // a0 = layer 0..5, a1 = bytes: commit the prim at SPRITE_PACKETS
++@(private = "file")
++MENU_LAYER :: 1
++
++@(private = "file")
++NAMES := [CHAR_COUNT]string{"ryu", "nina", "cray", "scias", "ursula", "ershin", "foulu"}
++@(private = "file")
++FOLDER :: "personagens"
++
++@(private = "file")
++status: struct {
++	draw, records: cpu.Func_Proc,
++	party:         cpu.Func_Proc,
++	any:           bool,
++	shown:         u32,
++	since:         u32, // GAME_FRAME the character shown was chosen at
++	last:          u32, // and the last one it was drawn at
++	drawn:         bool, // for the picture being made
++}
++
++@(private)
++status_screen_init :: proc() -> bool {
++	ok: bool
++	if status.draw, ok = cpu.hook_overlay(STATUS_DRAW, SLOT_MENU, CAMP_ID, status_draw); !ok {
++		fmt.eprintf("qol: camp menu function %08x not found\n", STATUS_DRAW)
++		return false
++	}
++	if status.records, ok = cpu.hook_overlay(RECORDS_DRAW, SLOT_MENU, CAMP_ID, records_draw); !ok {
++		fmt.eprintf("qol: camp menu function %08x not found\n", RECORDS_DRAW)
++		return false
++	}
++	if status.party, ok = cpu.hook_overlay(PARTY_DRAW, SLOT_MENU, CAMP_ID, party_draw); !ok {
++		fmt.eprintf("qol: camp menu function %08x not found\n", PARTY_DRAW)
++		return false
++	}
++	return true
++}
++
++// Read the player's pictures. Call once the HD pack is loaded.
++@(private)
++status_pictures_load :: proc() {
++	find :: proc(folder, name: string) -> (path: string, ok: bool) {
++		for ext in ([?]string{"png", "jpg", "jpeg"}) {
++			path = fmt.tprintf("%s/%s.%s", folder, name, ext)
++			if os.exists(path) {
++				return path, true
++			}
++		}
++		return "", false
++	}
++	for name, i in NAMES {
++		if path, ok := find(FOLDER, name); ok {
++			status.any |= render.hd_picture_load(i, path)
++		}
++		// The party's portraits: 40 x 48 in a row of the menu sheet.
++		if path, ok := find(FOLDER + "/retratos", name); ok && i < 6 {
++			render.hd_replace(832, 0, i16(8 + 40 * i), 192, 40, 48, path)
++		}
++	}
++}
++
++@(private = "file")
++laid_out :: proc() -> bool {
++	return status.any && render.hd.on && render.wide_margin() > 0
++}
++
++@(private = "file")
++status_draw :: proc() {
++	if !laid_out() {
++		status.draw()
++		return
++	}
++	if !status.drawn {
++		picture_draw()
++	}
++	status.drawn = false
++	win := cpu.lw(WIN_CURRENT)
++	x := i32(i16(cpu.lhu(win + WIN_X)))
++	cpu.sh(win + WIN_X, u32(x - LEFT_BY) & 0xffff)
++	status.draw()
++	cpu.sh(win + WIN_X, u32(x) & 0xffff)
++}
++
++@(private = "file")
++records_draw :: proc() {
++	if !laid_out() {
++		status.records()
++		return
++	}
++	// Behind every window: before the first to be drawn.
++	picture_draw()
++	status.drawn = true
++	win := cpu.lw(WIN_CURRENT)
++	x := i32(i16(cpu.lhu(win + WIN_X)))
++	cpu.sh(win + WIN_X, u32(x + RIGHT_BY) & 0xffff)
++	lo := cpu.lw(SPRITE_PACKETS)
++	status.records()
++	prims_move(lo, cpu.lw(SPRITE_PACKETS), x + RIGHT_BY + EXP_RIGHT, {-LEFT_BY - RIGHT_BY, 0})
++	cpu.sh(win + WIN_X, u32(x) & 0xffff)
++}
++
++@(private = "file")
++party_draw :: proc() {
++	lo := cpu.lw(SPRITE_PACKETS)
++	status.party()
++	coming := cpu.lbu(STATUS_WIN) == 1 && cpu.lbu(STATUS_WIN + WIN_KIND) == STATUS_KIND
++	if laid_out() && (coming || render.wide_use != 0 && cpu.vblanks() - render.wide_use <= PARTY_AWAY_VBLANKS) {
++		// Out of the picture.
++		prims_move(lo, cpu.lw(SPRITE_PACKETS), max(i32), {0, 480})
++	}
++}
++
++// Move the prims of the packets in [lo, hi) that start left of `edge`.
++@(private = "file")
++prims_move :: proc(lo, hi: u32, edge: i32, by: [2]i32) {
++	for a := lo; a < hi; {
++		n := cpu.lbu(a + 3)
++		for w := u32(0); w < n; {
++			at := a + 4 + w * 4
++			lay := command_layout(cpu.lw(at) >> 24)
++			size := max(u32(lay.size), 1)
++			if w + size > n {
++				break
++			}
++			left := max(i32)
++			for v in 0 ..< lay.verts {
++				left = min(left, i32(i16(cpu.lhu(at + u32(lay.vert[v]) * 4))))
++			}
++			if lay.verts > 0 && left < edge {
++				for v in 0 ..< lay.verts {
++					p := at + u32(lay.vert[v]) * 4
++					cpu.sh(p, u32(i32(i16(cpu.lhu(p))) + by.x) & 0xffff)
++					cpu.sh(p + 2, u32(i32(i16(cpu.lhu(p + 2))) + by.y) & 0xffff)
++				}
++			}
++			w += size
++		}
++		a += 4 * (n + 1)
++	}
++}
++
++@(private = "file")
++picture_draw :: proc() {
++	render.wide_use = cpu.vblanks()
++	slot := cpu.lbu(STATUS_WIN + WIN_SLOT)
++	if slot >= PARTY_SLOT_COUNT {
++		return
++	}
++	who := cpu.lbu(PARTY_SLOTS + slot)
++	x := i32(i16(cpu.lhu(STATUS_WIN + WIN_X)))
++	slid := clamp(f32(x - SLIDE_FROM) / (SLIDE_TO - SLIDE_FROM), 0, 1)
++	now := cpu.lw(GAME_FRAME)
++	if who != status.shown || now - status.last > 30 {
++		status.shown, status.since = who, now
++	}
++	status.last = now
++	if who >= CHAR_COUNT || !render.hd_picture_loaded(int(who)) {
++		return
++	}
++	left := 1 - min(slid, min(f32(now - status.since) / RISE_FRAMES, 1))
++	at := PICTURE_AT
++	prim := cpu.lw(SPRITE_PACKETS)
++	cpu.sw(prim, 0x01000000)
++	cpu.sw(prim + 4, render.hd_picture_word(int(who), at.x, at.y + int(RISE * left * left)))
++	game_routine(LAYER_ADD, {MENU_LAYER, 8, 0, 0, 0})
++}
+diff --git a/port/src/qol/subtitles.odin b/port/src/qol/subtitles.odin
+index e12103e..80c0a20 100644
+--- a/port/src/qol/subtitles.odin
++++ b/port/src/qol/subtitles.odin
+@@ -54,7 +54,8 @@ subtitles: struct {
+ subtitles_vblank :: proc() {
+ 	text := ""
+ 	lba, frame := spu.movie_position()
+-	if config.text_subtitles && mdec.movie_playing() && lba >= OPENING_LBA && lba < OPENING_LBA + OPENING_SECTORS {
++	// A redrawn movie draws its own (host/movie_hd.odin).
++	if config.text_subtitles && !host.movie_hd_shows() && mdec.movie_playing() && lba >= OPENING_LBA && lba < OPENING_LBA + OPENING_SECTORS {
+ 		// Frame numbers start at 1.
+ 		t := f32(max(frame, 1) - 1) / MOVIE_FPS
+ 		for l in OPENING_LINES {
+diff --git a/port/src/qol/third_person.odin b/port/src/qol/third_person.odin
+index 8e3217a..211ea6a 100644
+--- a/port/src/qol/third_person.odin
++++ b/port/src/qol/third_person.odin
+@@ -313,6 +313,10 @@ tp: struct {
+ 	// takes it, not the game's own (0x140000 / depth of the close camera,
+ 	// many times the size).
+ 	copy_scale:    [2]u32,
++	// The object's sprite, and where it stands in view space whether or not
++	// the party's (GTE MAC units), for the shadow it casts (shadows.odin).
++	copy_sprite:   u32,
++	copy_full:     [3]i64,
+ 	// What the camera's yaw holds past the whole CAMERA_YAW, and the CAMERA_YAW it
+ 	// goes with: under any other yaw (the game's own turns, a door room's
+ 	// view) it holds nothing past.
+@@ -469,6 +473,7 @@ rotate_trigger :: proc() {
+ 
+ @(private = "file")
+ third_person_view :: proc() {
++	defer ambience_view(tp.t >= SEE_FROM ? tp.leader_depth : 0)
+ 	// An in-between picture (smooth motion) redraws the frame from RAM as it
+ 	// was when the frame began drawing, and then puts RAM back as the frame
+ 	// left it: the blend and the kept values only follow real frames, and
+@@ -501,6 +506,17 @@ third_person_view :: proc() {
+ 	tp.t, tp.arm, tp.zoom = now.t, now.arm, now.zoom
+ }
+ 
++// The game's tile window, for its own camera: its half width (the high half)
++// a third more in widescreen, or the ground ends short of the sides.
++@(private = "file")
++wide_radii :: proc(radii: u32) -> u32 {
++	if render.wide_margin() == 0 {
++		return radii
++	}
++	across := radii >> 16
++	return radii & 0xffff | max(across, min(across * 4 / 3 + 2, TP_TILE_RADIUS)) << 16
++}
++
+ // Build the view; `yaw_frac` and `frac` are what the camera's yaw and fields hold
+ // past their whole values in RAM (third_person_state, inbetween_frac). `step`:
+ // the game frame's first build, which moves the arm on.
+@@ -512,7 +528,7 @@ build_view :: proc(yaw_frac: f64, frac: [VIEW_FIELD_COUNT]f64, step: bool) {
+ 	if tp.t == 0 {
+ 		kept_write(&tp.h, CAM_H, h)
+ 		kept_write(&tp.near, CAM_NEAR, near)
+-		kept_write(&tp.radii, CAM_TILE_RADII, radii)
++		kept_write(&tp.radii, CAM_TILE_RADII, wide_radii(radii))
+ 		cpu.host_camera = false
+ 		tp.view()
+ 		render.see_through.on = false
+@@ -879,6 +895,12 @@ sprite_draw :: proc() {
+ 		scaled := cpu.lbu(sprite + SPRITE_SCALED)
+ 		sx, sy := cpu.lw(sprite + SPRITE_SCALE_X), cpu.lw(sprite + SPRITE_SCALE_Y)
+ 		shadow := tp.t > 0 && tp.copy_scale.x != 0 && sprite >= SHADOWS && sprite < SHADOWS_END
++		if shadow && tp.copy_sprite != 0 && cast_shadow(tp.sprite, tp.copy_sprite, tp.copy_scale, tp.copy_full, max(tp.copy_clear, 0)) {
++			// Cast on the ground in place of the game's blob.
++			tp.copy_depth, tp.copy_at, tp.copy_sub, tp.copy_clear, tp.copy_scale = 0, {}, {}, -1, {}
++			tp.copy_sprite = 0
++			return
++		}
+ 		if shadow {
+ 			cpu.sb(sprite + SPRITE_SCALED, 1)
+ 			cpu.sw(sprite + SPRITE_SCALE_X, tp.copy_scale.x)
+@@ -887,6 +909,9 @@ sprite_draw :: proc() {
+ 		tp.sprite()
+ 		cpu.sb(sprite + SPRITE_FLAGS, flags)
+ 		cpu.sw(sprite + SPRITE_COLOR, color)
++		if sprite < SHADOWS || sprite >= SHADOWS_END {
++			render.sprite_group_add(lo, cpu.lw(SPRITE_PACKETS), cpu.lhu(GAME_MODE) == MODE_BATTLE)
++		}
+ 		if shadow {
+ 			cpu.sb(sprite + SPRITE_SCALED, scaled)
+ 			cpu.sw(sprite + SPRITE_SCALE_X, sx)
+@@ -933,10 +958,12 @@ sprite_draw :: proc() {
+ 	tp.copy_sub = gte.anchor_sub({f64(full[0]), f64(full[1]), f64(full[2])}, anchor)
+ 	tp.copy_at = {f32(full[0]), f32(full[1]), f32(full[2])} / 4096
+ 	tp.copy_flags, tp.copy_color = flags, color
++	tp.copy_sprite, tp.copy_full = sprite, full
+ 	if !party || clear >= 0 || door_out() > 0 || door_cover() > 0 {
+ 		tp.copy_depth, tp.copy_party = f32(depth), party
+ 	}
+ 	scene.see_flat_add(lo, cpu.lw(SPRITE_PACKETS), tp.copy_depth, tp.copy_at, tp.copy_sub, tp.copy_party, max(clear, 0))
++	render.sprite_group_add(lo, cpu.lw(SPRITE_PACKETS), cpu.lhu(GAME_MODE) == MODE_BATTLE)
+ 	cpu.sb(sprite + SPRITE_SCALED, scaled)
+ 	cpu.sw(sprite + SPRITE_SCALE_X, sx)
+ 	cpu.sw(sprite + SPRITE_SCALE_Y, sy)
+diff --git a/port/src/qol/tween.odin b/port/src/qol/tween.odin
+index e745a9a..eec48a4 100644
+--- a/port/src/qol/tween.odin
++++ b/port/src/qol/tween.odin
+@@ -31,7 +31,7 @@ MAX_PRIMS :: 8192
+ // Longest ordering table walk, in packets.
+ @(private = "file")
+ MAX_PACKETS :: 16384
+-@(private = "file")
++@(private)
+ MAX_VERTS :: 4
+ @(private = "file")
+ OT_END :: 0xffffff
+@@ -57,7 +57,7 @@ MAX_SPRITE_PARTS :: 32
+ ADDR_DIGIT :: 13
+ 
+ // Word offsets of a GP0 command's parts.
+-@(private = "file")
++@(private)
+ Layout :: struct {
+ 	size:   u8,
+ 	verts:  u8,
+@@ -182,6 +182,7 @@ tween_draw :: proc(send: cpu.Func_Proc, cp: ^psx.Checkpoint) {
+ 	}
+ 	paired, moving := tween_pair(cur, prev)
+ 	sprites := tween_sprites(cur, prev)
++	tween_text(cur, prev)
+ 	if .Game in core.trace.active {
+ 		core.tracef(.Game, "tween: %d of %d prims paired, %d moving, %d sprites changing cel, period %d", paired, cur.count, moving, sprites, period)
+ 	}
+@@ -310,6 +311,68 @@ tween_sprites :: proc(cur, prev: ^Prim_List) -> (moving: int) {
+ 	return
+ }
+ 
++// Text moves as a line or not at all. The same letters turn up all over a
++// screen, so when a text changes (the help line as the cursor steps down, a
++// scrolling list) its letters pair with those of another word and would slide
++// apart and across each other; and the HD letters, set one after the other at
++// their own widths, lose their places with it. So a line of small textured
++// rectangles is blended only when every one has a partner and all of them
++// moved the same way.
++@(private = "file")
++tween_text :: proc(cur, prev: ^Prim_List) {
++	start := 0
++	for start < cur.count {
++		a := int(cur.order[start])
++		if !glyph_like(cur.addr[a]) {
++			start += 1
++			continue
++		}
++		whole := true
++		move: [2]i32
++		end := start
++		for ; end < cur.count; end += 1 {
++			p := int(cur.order[end])
++			if !glyph_like(cur.addr[p]) || cur.xy[p][0].y != cur.xy[a][0].y {
++				break
++			}
++			if tween.rigid[p] || tween.recel[p] || tween.partner[p] < 0 {
++				whole = false
++				continue
++			}
++			d := cur.xy[p][0] - prev.xy[tween.partner[p]][0]
++			if end == start {
++				move = d
++			}
++			whole &&= d == move
++		}
++		if !whole {
++			for r in start ..< end {
++				tween.partner[cur.order[r]] = -1
++				tween.rigid[cur.order[r]] = false
++			}
++		}
++		start = end
++	}
++}
++
++// Whether the command at addr draws a textured rectangle no larger than a
++// letter's cell.
++@(private = "file")
++glyph_like :: proc(addr: u32) -> bool {
++	op := cpu.lw(addr) >> 24
++	if op >> 5 != 3 || op & 4 == 0 {
++		return false
++	}
++	switch op >> 3 & 3 {
++	case 0:
++		size := cpu.lw(addr + 12)
++		return size & 0xffff <= 16 && size >> 16 <= 16
++	case 2, 3:
++		return true
++	}
++	return false
++}
++
+ // Decide how the sprite at ranks [start, end) of cur's allocation order is
+ // drawn: unchanged when no part changed cel; otherwise moved in one piece
+ // (true), or as the new frame has it when its old cel is not found.
+@@ -665,7 +728,7 @@ command_record :: proc(l: ^Prim_List, addr: u32, room: u32) -> u32 {
+ 
+ // Layout of the GP0 command op. Commands without vertices have verts 0;
+ // polylines size 0.
+-@(private = "file")
++@(private)
+ command_layout :: proc(op: u32) -> (lay: Layout) {
+ 	lay.size, lay.colors = 1, 1
+ 	switch op >> 5 {
+diff --git a/port/src/qol/water_quads.odin b/port/src/qol/water_quads.odin
+new file mode 100644
+index 0000000..bcac44e
+--- /dev/null
++++ b/port/src/qol/water_quads.odin
+@@ -0,0 +1,189 @@
++// Which of the map's polygons are still water, whose glints the game lays on
++// top (render water.odin has the ones that move): flat ones of water's
++// colours, where the party cannot walk to, no higher than the party's ground or so,
++// in a place that has water at all. Where those are only glints over a bed,
++// the flat ground nobody walks on under their level is water too.
++package qol
++
++import "core:math"
++
++import cpu "ps:psx/cpu"
++import render "ps:psx/render"
++
++@(private = "file")
++Key :: struct {
++	a, b, uv, look: u32,
++}
++
++@(private = "file")
++seen: struct {
++	quads:  map[Key]bool,
++	map_id: u32,
++	party:  f32,
++	stamp:  u64,
++	// The water's level, once some is found.
++	level:  f32,
++	has:    bool,
++	// The piece of open ground each cell is of (0 none): the sea is as open
++	// as the quay, but there is no walking from one to the other.
++	piece:  [GRID_MOST * GRID_MOST]u16,
++	pieces: u16,
++	here:   u16, // the party's
++	stack:  [dynamic][2]i32,
++	g:      Grid,
++	gridded: bool,
++}
++
++@(private)
++GRID_MOST :: 256
++
++// Tell the pieces of open ground of the map's grid apart.
++@(private)
++pieces_find :: proc() {
++	seen.piece = {}
++	seen.pieces = 0
++	g, ok := grid_of(0)
++	seen.g, seen.gridded = g, ok && g.w <= GRID_MOST && g.h <= GRID_MOST
++	if !seen.gridded {
++		return
++	}
++	for z in 0 ..< g.h {
++		for x in 0 ..< g.w {
++			if seen.piece[z * GRID_MOST + x] != 0 || attr_at(g, x, z) != 0 {
++				continue
++			}
++			seen.pieces += 1
++			seen.piece[z * GRID_MOST + x] = seen.pieces
++			append(&seen.stack, [2]i32{x, z})
++			for len(seen.stack) > 0 {
++				at := pop(&seen.stack)
++				for d in ([4][2]i32{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
++					to := at + d
++					if to.x < 0 || to.y < 0 || to.x >= g.w || to.y >= g.h || seen.piece[to.y * GRID_MOST + to.x] != 0 || attr_at(g, to.x, to.y) != 0 {
++						continue
++					}
++					seen.piece[to.y * GRID_MOST + to.x] = seen.pieces
++					append(&seen.stack, to)
++				}
++			}
++		}
++	}
++}
++
++// The piece of open ground of cell x, z as last told apart, 0 none.
++@(private)
++piece_of :: proc(x, z: i32) -> u16 {
++	if !seen.gridded || x < 0 || z < 0 || x >= seen.g.w || z >= seen.g.h {
++		return 0
++	}
++	return seen.piece[z * GRID_MOST + x]
++}
++
++// The piece of open ground at world x, z, 0 none.
++@(private = "file")
++piece_at :: proc(x, z: f32) -> u16 {
++	return piece_of(i32(math.floor((x + 64) / 128)), i32(math.floor((z + 64) / 128)))
++}
++
++// How deep under it a bed lies at most.
++@(private = "file")
++DEEP :: 200
++
++// The level of the map's water, for the finish to mirror the scene at; false
++// where none was found.
++@(private)
++water_level :: proc() -> (f32, bool) {
++	return seen.level, seen.has && u32(cpu.lhu(MAP_ID)) == seen.map_id & 0xffff
++}
++
++// The most a water's corners differ in height, and how far over the party's
++// feet it can lie (world units, 128 a cell).
++@(private = "file")
++FLAT :: 24
++@(private = "file")
++OVER_PARTY :: 8
++
++@(private)
++water_quad :: proc(v: [4][3]i16, uv: [4]u16, rgb: [4][3]u8, clut, tpage: u16) -> bool {
++	if !config.window_water || !render.finish_on {
++		return false
++	}
++	lo, hi := min(v[0][1], v[1][1], v[2][1], v[3][1]), max(v[0][1], v[1][1], v[2][1], v[3][1])
++	id := u32(cpu.lhu(MAP_ID)) | u32(cpu.lbu(MAP_SECTION)) << 16
++	if id != seen.map_id {
++		seen.map_id = id
++		seen.has = false
++		clear(&seen.quads)
++		pieces_find()
++	}
++	if now := cpu.vblanks(); now != seen.stamp {
++		seen.stamp = now
++		obj := leader_obj() + 0xc
++		// In cells, 16.16.
++		seen.party = f32(i32(cpu.lw(obj + 4))) / 65536 * 128
++		here := piece_of((i32(cpu.lw(obj)) + 0x8000) >> 16, (i32(cpu.lw(obj + 8)) + 0x8000) >> 16)
++		if here != 0 && here != seen.here {
++			seen.here = here
++			clear(&seen.quads)
++		}
++	}
++	if f32(lo) > seen.party + OVER_PARTY {
++		return false
++	}
++	// A lake's bed slopes away under its level.
++	if int(hi) - int(lo) > FLAT && (!seen.has || f32(hi) > seen.level + 8) {
++		return false
++	}
++	pack :: proc(v: [3]i16) -> u32 {return u32(u16(v[0])) | u32(u16(v[2])) << 16}
++	key := Key{pack(v[0]), pack(v[3]), u32(uv[0]) | u32(uv[3]) << 16, u32(clut) | u32(tpage) << 16}
++	if is, known := seen.quads[key]; known {
++		return is
++	}
++	is := water_judge(v, uv, rgb, clut, tpage)
++	seen.quads[key] = is
++	return is
++}
++
++@(private = "file")
++water_judge :: proc(v: [4][3]i16, uv: [4]u16, rgb: [4][3]u8, clut, tpage: u16) -> bool {
++	#partial switch env_now(false, 0, 1) {
++	case .None, .Room, .Tomb, .Spirit, .Snow, .Fire:
++		return false
++	}
++	u0, u1, v0, v1: i32 = 255, 0, 255, 0
++	x, z: f32
++	tint: [3]f32
++	for i in 0 ..< 4 {
++		tint += {f32(rgb[i][0]), f32(rgb[i][1]), f32(rgb[i][2])} / 512
++		u, w := i32(uv[i] & 255), i32(uv[i] >> 8)
++		u0, u1, v0, v1 = min(u0, u), max(u1, u), min(v0, w), max(v1, w)
++		x += f32(v[i][0]) / 4
++		z += f32(v[i][2]) / 4
++	}
++	level := f32(max(v[0][1], v[1][1], v[2][1], v[3][1]))
++	env := env_now(false, 0, 1)
++	// A harbour's sea lies open under the quay, and a swamp is waded.
++	wet := env == .Swamp && level <= seen.party + 8 || env == .Water && level < seen.party - 40
++	c, share := render.texels_mean(u32(tpage), u32(clut), u0, u1, v0, v1)
++	c *= tint
++	// The deep blue of a lake or the sea is nothing else by the water.
++	deep := env == .Water && share > 0.9 && c.b > c.r * 1.6 && c.b > c.g
++	if piece := seen.gridded ? piece_at(x, z) : 0; piece != 0 && !wet && !deep && (piece == seen.here || seen.here == 0 || level > seen.party - 16) {
++		return false
++	}
++	// Bluer than it is red, and not a leaf's green.
++	if share > 0.02 && c.b > c.r * 1.08 && c.b - c.r > 0.9 && c.g > c.r * 0.95 && c.b > c.g * (env == .Swamp ? 0.42 : 0.78) {
++		// A pane or a roof tile is bluish too: only what glints under the
++		// ground's level tells of a bed.
++		tells := share <= 0.7 && level <= seen.party - 8 || env == .Water || env == .Swamp
++		tells &&= max(v[0][1], v[1][1], v[2][1], v[3][1]) - min(v[0][1], v[1][1], v[2][1], v[3][1]) <= FLAT
++		if tells && (!seen.has || seen.level != level && level > seen.level) {
++			// The beds judged before it was known are to be judged again.
++			seen.level, seen.has = level, true
++			clear(&seen.quads)
++		}
++		// Glints alone lie on what is water.
++		return share > 0.7
++	}
++	return seen.has && level < seen.level && level >= seen.level - DEEP
++}
+diff --git a/port/src/qol/world_legend.odin b/port/src/qol/world_legend.odin
+index 103568d..c631375 100644
+--- a/port/src/qol/world_legend.odin
++++ b/port/src/qol/world_legend.odin
+@@ -103,6 +103,7 @@ legend: struct {
+ // Redraw the legend slots for the device in use.
+ @(private)
+ world_legend_vblank :: proc() {
++	render.world_map = on_world_map()
+ 	for s, i in SLOTS {
+ 		now := slot_read(s)
+ 		if now != legend.seen[i] {
+diff --git a/port/src/scene/hooks.odin b/port/src/scene/hooks.odin
+index 515538f..51479d8 100644
+--- a/port/src/scene/hooks.odin
++++ b/port/src/scene/hooks.odin
+@@ -13,6 +13,7 @@ hooks_init :: proc "contextless" () {
+ 		walk_end      = walk_end,
+ 		packet        = packet,
+ 		prim_shape    = prim_shape,
++		prim_soft     = prim_soft,
+ 		prim_drop     = prim_drop,
+ 		prim_classify = prim_classify,
+ 		doors_lay     = doors_lay,
+@@ -56,12 +57,17 @@ prim_shape :: proc(vs: ^[4]render.Vertex, verts: ^int, shape: ^render.Prim_Shape
+ 	}
+ 	switch {
+ 	case in_world:
++		if w.clear > 0 && w.soft.spread != {} {
++			shape.soft = SOFT_DRAWS
++			soft_now.w, soft_now.vs = w^, vs^
++		}
+ 		shape.n, vs^, verts^ = world_cut(w, vs^, &shape.fan)
+ 		if shape.n == 0 {
+ 			shape.kind = .Drop
+ 			return
+ 		}
+-		shape.kind, shape.decal = .World, w.decal
++		shape.kind, shape.decal, shape.clear = .World, w.decal, w.clear
++		shape.water = w.water
+ 	case screen:
+ 		shape.kind = .Screen
+ 	case filed:
+@@ -80,7 +86,12 @@ prim_classify :: proc(vs: []render.Vertex, corners: [][3]f32, m: ^render.Prim_Mo
+ 	see := &render.see
+ 	// The party in front of a door's cover never fades (Flat.front), but
+ 	// by its own Flat.clear.
+-	if see.active && !front {
++	if see.active && !flat && clear > 0 {
++		// A cast shadow: laid through the ghost layer, which keeps one ghost
++		// a pixel, so the parts of a person's shadow do not darken twice
++		// where they overlap.
++		m.cover = {sprite = true, clear = clear}
++	} else if see.active && !front {
+ 		m.cover = see_cover(corners)
+ 		if flat {
+ 			m.cover = see_sprite_cover(vs[0].z)
+diff --git a/port/src/scene/world.odin b/port/src/scene/world.odin
+index ce6a316..59cc890 100644
+--- a/port/src/scene/world.odin
++++ b/port/src/scene/world.odin
+@@ -39,6 +39,59 @@ World_Quad :: struct {
+ 	h:        f32,
+ 	of:       [2]f32,
+ 	decal:    bool,
++	// The share of it faded out: a cast shadow (qol/shadows.odin), 0 for
++	// solid scenery. A shadow lies on the ground, so it is always a decal.
++	clear:    f32,
++	soft:     World_Soft,
++	// Water, for the finish to mirror the scene in.
++	water:    bool,
++}
++
++// A shadow's soft edge: how far it spreads at each corner (view units), along
++// the ground's two directions.
++World_Soft :: struct {
++	spread: [4]f32,
++	a, b:   [3]f32,
++}
++
++// A soft shadow is drawn as copies of itself moved about by its spread, in
++// SOFT_RINGS steps from the widest and faintest ring to the shape itself. Each
++// ring lies a hair nearer than the last, and the ghost layer keeps the
++// nearest ghost of a pixel, so a pixel ends with the darkness of the
++// innermost ring over it however many copies cross it.
++@(private)
++SOFT_RINGS :: 4
++@(private)
++SOFT_COPIES :: 6 // in each ring but the last, which is the shape
++SOFT_DRAWS :: (SOFT_RINGS - 1) * SOFT_COPIES + 1
++@(private)
++SOFT_NEARER :: f32(0.001) // of the depth, a ring
++
++// The soft shadow being drawn (prim_soft): its quad and packet corners.
++@(private)
++soft_now: struct {
++	w:  World_Quad,
++	vs: [4]render.Vertex,
++}
++
++// Copy k of the soft shadow into shape; false when it lies behind the lens.
++@(private)
++prim_soft :: proc(k: int, shape: ^render.Prim_Shape) -> bool {
++	w := soft_now.w
++	ring := k / SOFT_COPIES
++	out := f32(SOFT_RINGS - 1 - ring) / (SOFT_RINGS - 1)
++	turn := (f32(k % SOFT_COPIES) + 0.5 * f32(ring & 1)) * (2 * math.PI / SOFT_COPIES)
++	s, c := math.sincos(turn)
++	for &p, i in w.p {
++		p += (w.soft.a * c + w.soft.b * s) * (w.soft.spread[i] * out)
++	}
++	n, _, _ := world_cut(&w, soft_now.vs, &shape.fan)
++	shape.n = n
++	for &v in shape.fan[:n] {
++		v.z *= 1 - SOFT_NEARER * f32(ring)
++	}
++	shape.clear = 1 - (1 - w.clear) * f32(ring + 1) / SOFT_RINGS
++	return n >= 3
+ }
+ 
+ // Quads filed since the last ordering-table walk: open addressing, a slot
+@@ -100,7 +153,7 @@ world_slot :: #force_inline proc(key: u32) -> u32 {
+ 
+ // File the quad packet at addr with view-space corners p (packet order),
+ // projected with the GTE's lens as it stands.
+-world_quad_add :: proc(addr: u32, p: [4][3]f32) #no_bounds_check {
++world_quad_add :: proc(addr: u32, p: [4][3]f32, clear: f32 = 0, soft: World_Soft = {}, water := false) #no_bounds_check {
+ 	w := &world_quads
+ 	key := addr & 0x1ffffc | 1 << 31
+ 	h, of := world_lens()
+@@ -109,7 +162,7 @@ world_quad_add :: proc(addr: u32, p: [4][3]f32) #no_bounds_check {
+ 		e := &w.slots[s]
+ 		if e.gen != w.now || e.key == 0 || e.key == key {
+ 			world_keep(s)
+-			e^ = {key, w.now, p, h, of, false}
++			e^ = {key, w.now, p, h, of, clear > 0, clear, soft, water}
+ 			return
+ 		}
+ 		s = (s + 1) & (WORLD_SLOTS - 1)
+@@ -174,7 +227,9 @@ world_decals_mark :: proc() #no_bounds_check {
+ 	w.marked = true
+ 	n := 0
+ 	for &e, s in w.slots {
+-		if e.gen != w.now || e.key == 0 {
++		// A shadow neither lies on another quad's face as paint nor has one
++		// lie on it.
++		if e.gen != w.now || e.key == 0 || e.clear > 0 {
+ 			continue
+ 		}
+ 		b := &decal_boxes[n]
+diff --git a/tools/setup.odin b/tools/setup.odin
+index dce9524..56b4d78 100644
+--- a/tools/setup.odin
++++ b/tools/setup.odin
+@@ -7,6 +7,7 @@
+ package tools
+ 
+ import "core:os"
++import "core:strings"
+ import "ps:recomp/mips"
+ import "ps:recomp/r3000"
+ 
+@@ -15,17 +16,22 @@ SETUP_USAGE :: `Usage: bof4tools setup
+   two .bin tracks (US release, SLUS-01324).`
+ 
+ SETUP_BIN :: "Breath of Fire IV (Track 1).bin"
+-SETUP_TRACKS :: [?]string{"Breath of Fire IV.cue", SETUP_BIN, "Breath of Fire IV (Track 2).bin"}
++SETUP_CUE :: "Breath of Fire IV.cue"
++SETUP_TRACK_2 :: "Breath of Fire IV (Track 2).bin"
+ SETUP_EXE :: "disc/SLUS_013.24"
+ SETUP_EXE_SHA1 :: "4a658dca8775b569ae876ceecf5742b46eecff58"
+ 
+ setup_main :: proc(args: []string) {
+ 	usage(args, SETUP_USAGE, 0)
+-	for f in SETUP_TRACKS {
++	for f in ([?]string{SETUP_CUE, SETUP_BIN}) {
+ 		if !os.is_file(f) {
+-			fail(`missing "%s": put your disc image (cue + both bin tracks) here`, f)
++			fail(`missing "%s": put your disc image (cue + bin tracks) here`, f)
+ 		}
+ 	}
++	// An image kept as one file has a cue that names only that one.
++	if strings.contains(string(read_file(SETUP_CUE)), SETUP_TRACK_2) && !os.is_file(SETUP_TRACK_2) {
++		fail(`missing "%s", which the cue names`, SETUP_TRACK_2)
++	}
+ 	if !os.is_file(SETUP_EXE) {
+ 		print("%d files written to disc", disc_extract(SETUP_BIN, "disc"))
+ 		flush()

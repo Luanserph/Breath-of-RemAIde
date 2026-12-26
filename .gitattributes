@@ -1,0 +1,5 @@
+*.bat text eol=crlf
+*.patch -text
+*.gif binary
+*.png binary
+*.jpg binary

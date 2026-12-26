@@ -1986,10 +1986,10 @@ index e2cd88a..7617300 100644
 +}
 diff --git a/port/src/qol/debug.odin b/port/src/qol/debug.odin
 new file mode 100644
-index 0000000..035974b
+index 0000000..c7b8076
 --- /dev/null
 +++ b/port/src/qol/debug.odin
-@@ -0,0 +1,1100 @@
+@@ -0,0 +1,1115 @@
 +// Debug mode (not a PS1 feature): F10 opens a menu over the field or a battle
 +// to go to any map, start any battle, turn features on and off and keep the
 +// party safe while testing. It is driven by the keyboard alone (arrows, Page
@@ -2708,10 +2708,23 @@ index 0000000..035974b
 +			dbg.message = say("Fou-Lu só anda sozinho", "Fou-Lu only walks alone")
 +			return
 +		}
++		// The field's art comes in threes, always Ryu's with two more
++		// (PLAYER/PL012.EMI and on): of three or more he is one, and walks
++		// among the first three whatever his place in battle.
++		if n > 2 {
++			at, there := slice.linear_search(list[0][:n], 0)
++			if !there {
++				dbg.message = say("De três em diante, o Ryu vai junto", "Three or more need Ryu among them")
++				return
++			}
++			if at > 2 {
++				list[0][at], list[0][2] = list[0][2], 0
++			}
++		}
 +		group_write(list)
 +	case .Member_Back:
 +		if dbg.group_set {
-+			dbg.group = dbg.group_was[0]
++			dbg.group = dbg.group_was[1][0] < CHAR_COUNT ? dbg.group_was[1] : dbg.group_was[0]
 +			group_write(dbg.group_was)
 +		}
 +	case .Heal:
@@ -2757,7 +2770,9 @@ index 0000000..035974b
 +		} else if has_control() || cpu.lhu(GAME_MODE) == MODE_BATTLE {
 +			dbg.open = true
 +			dbg.message = ""
-+			dbg.group = group_read()[0]
++			// As they stand in battle.
++			now := group_read()
++			dbg.group = now[1][0] < CHAR_COUNT ? now[1] : now[0]
 +			if !dbg.home_set {
 +				m := cpu.lhu(MAP_ID)
 +				for a, i in AREAS {

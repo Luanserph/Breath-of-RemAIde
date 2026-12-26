@@ -10,7 +10,9 @@ O registro contou uma história que olho nenhum contaria. Na média o jogo tinha
 
 A outra metade era o monitor. A SDL que vem com o Odin é antiga e não sabe acompanhar o ritmo da tela, então nem num monitor de 120 Hz o jogo sincronizava. A versão nova sabe.
 
-Tudo isso sem mudar um pixel: comparei as imagens das cenas de antes e de depois e são idênticas.
+O mesmo registro entregou um defeito do F10: um grupo de três sem o Ryu enchia a tela de lixo. O disco guarda os personagens dos mapas em trios, e o Ryu está em todos eles. De três em diante ele agora vai junto, na frente ou atrás.
+
+A parte da fluidez não mudou um pixel: comparei as imagens das cenas de antes e de depois e são idênticas.
 
 ## 0.18
 

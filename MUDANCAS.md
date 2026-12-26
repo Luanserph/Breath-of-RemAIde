@@ -2,6 +2,14 @@
 
 O que o Breath of Embers foi acrescentando ao [bof4-recomp](https://github.com/plaught-armor/bof4-recomp), da versão mais nova para a mais antiga. O detalhe técnico fica em `docs/port-changes.md`, dentro do código depois de aplicado o `patches/jogo.patch`.
 
+## 0.20
+
+Entrar em batalha parava a tela por quase meio segundo, e a culpa era nossa: a cada luta o programa redesenhava todos os personagens de uma vez, e só a conta do volume (a luz que arredonda o desenho) comia 375 ms. A conta foi refeita e agora cada quadro redesenha só um pouco.
+
+Os menus tinham uma imagem inventada entre um passo do cursor e o seguinte. Num mapa isso é movimento; num menu parece defeito. Saiu.
+
+A caixa do combo era a última peça da batalha no pixel antigo. Moldura, número, "Hits!" e "Dano" foram redesenhados no mesmo lugar e do mesmo tamanho.
+
 ## 0.19
 
 A versão da fluidez, feita em cima do primeiro registro de uma partida de verdade, numa RTX 5070 com monitor de 120 Hz.

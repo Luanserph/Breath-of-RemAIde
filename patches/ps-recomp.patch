@@ -9335,10 +9335,10 @@ index 0000000..a8b319d
 +}
 diff --git a/psx/render/sprite_hd.odin b/psx/render/sprite_hd.odin
 new file mode 100644
-index 0000000..03042c9
+index 0000000..f75b517
 --- /dev/null
 +++ b/psx/render/sprite_hd.odin
-@@ -0,0 +1,1218 @@
+@@ -0,0 +1,1267 @@
 +// Sprites redrawn at four times their size for the hi-res target (not a PS1
 +// feature): people, monsters and the like, made of a few pieces of a sheet
 +// each, in one of three styles (sprite_style). Pixel is the drawing itself,
@@ -9374,6 +9374,7 @@ index 0000000..03042c9
 +// Only the Vulkan target has it: the software one keeps the pixels.
 +package psx_render
 +
++import "base:intrinsics"
 +import "core:math"
 +import "core:mem"
 +import "core:slice"
@@ -9631,8 +9632,6 @@ index 0000000..03042c9
 +// Work out the cel of the pieces of group g drawn from the packet `first` on.
 +@(private = "file")
 +cel_make :: proc(g: Group, first: u32) #no_bounds_check {
-+	t0 := time.tick_now()
-+	defer spent_add(.Bonecos, t0)
 +	c := &hd_cels
 +	c.ok, c.part_n, c.shaded = false, 0, false
 +	shade: u32
@@ -9806,6 +9805,18 @@ index 0000000..03042c9
 +	if head, ok := c.at[hash]; ok && int(head) / HALF * HALF == c.half {
 +		c.head, c.ok = head, true
 +		return
++	}
++	// Many at once, as a battle begins, would hold the picture up: those past
++	// a vblank's share are the game's own until their turn.
++	if now := cpu.vblanks(); cel_day != now {
++		cel_day, cel_spent = now, 0
++	} else if cel_spent > CEL_SHARE {
++		return
++	}
++	t0 := time.tick_now()
++	defer {
++		spent_add(.Bonecos, t0)
++		cel_spent += time.tick_since(t0)
 +	}
 +	if c.keep == nil {
 +		c.keep = vk_sprites(KEEP)
@@ -10007,12 +10018,20 @@ index 0000000..03042c9
 +	}
 +}
 +
++// The time redrawing sprites may take of a vblank, and has.
++@(private = "file")
++CEL_SHARE :: 5 * time.Millisecond
++@(private = "file")
++cel_day: u64
++@(private = "file")
++cel_spent: time.Duration
++
 +// Volume: the drawing is taken for a relief, round at its outline and at the
 +// dark lines that part an arm from a body, and lit from above and one side. It
 +// goes in whole steps, a pixel (CELL of ours) at a time, so it stays a drawing.
 +@(private = "file")
 +cel_relief :: proc(out: []u32, W, H, CELL: i32) #no_bounds_check {
-+	@(static) far, high, soft: []f32
++	@(static) far, high, soft, many: []f32
 +	w, h := W / CELL, H / CELL
 +	n := int(w * h)
 +	if w < 10 || h < 14 {
@@ -10022,7 +10041,8 @@ index 0000000..03042c9
 +		delete(far)
 +		delete(high)
 +		delete(soft)
-+		far, high, soft = make([]f32, n), make([]f32, n), make([]f32, n)
++		delete(many)
++		far, high, soft, many = make([]f32, n), make([]f32, n), make([]f32, n), make([]f32, n)
 +	}
 +	light :: #force_inline proc(c: u32) -> f32 {
 +		return f32((c >> 16 & 255) * 77 + (c >> 8 & 255) * 150 + (c & 255) * 29) / 256
@@ -10088,22 +10108,51 @@ index 0000000..03042c9
 +		}
 +	}
 +	passes := n > 60000 ? 3 : CELL == UP ? 2 : CELL == 1 ? 14 : 6
++	// Each with its neighbours that are drawn: how many never changes, and the
++	// rest are 0 high. The edge's cells apart, for they lack some.
++	share :: #force_inline proc(x, y, w, h: i32) -> f32 #no_bounds_check {
++		i := y * w + x
++		if far[i] == 0 {
++			return 0
++		}
++		k: f32 = 2
++		k += x > 0 && far[i - 1] != 0 ? 1 : 0
++		k += x < w - 1 && far[i + 1] != 0 ? 1 : 0
++		k += y > 0 && far[i - w] != 0 ? 1 : 0
++		k += y < h - 1 && far[i + w] != 0 ? 1 : 0
++		return 1 / k
++	}
++	for y in 0 ..< h {
++		for x in 0 ..< w {
++			many[y * w + x] = share(x, y, w, h)
++		}
++	}
++	one :: #force_inline proc(x, y, w, h: i32) -> f32 #no_bounds_check {
++		i := y * w + x
++		sum := high[i] * 2
++		sum += x > 0 ? high[i - 1] : 0
++		sum += x < w - 1 ? high[i + 1] : 0
++		sum += y > 0 ? high[i - w] : 0
++		sum += y < h - 1 ? high[i + w] : 0
++		return sum * many[i]
++	}
++	V :: #simd[8]f32
++	load :: #force_inline proc(a: []f32, i: i32) -> V #no_bounds_check {
++		return intrinsics.unaligned_load((^V)(&a[i]))
++	}
 +	for _ in 0 ..< passes {
 +		for y in 0 ..< h {
-+			for x in 0 ..< w {
-+				i := y * w + x
-+				if far[i] == 0 {
-+					soft[i] = 0
-+					continue
++			x := i32(0)
++			if y > 0 && y < h - 1 {
++				soft[y * w] = one(0, y, w, h)
++				for x = 1; x + 8 < w; x += 8 {
++					i := y * w + x
++					sum := load(high, i) * 2 + load(high, i - 1) + load(high, i + 1) + load(high, i - w) + load(high, i + w)
++					intrinsics.unaligned_store((^V)(&soft[i]), sum * load(many, i))
 +				}
-+				sum, k: f32 = high[i] * 2, 2
-+				for q in ([4][2]i32{{-1, 0}, {1, 0}, {0, -1}, {0, 1}}) {
-+					ax, ay := x + q.x, y + q.y
-+					if ax >= 0 && ay >= 0 && ax < w && ay < h && far[ay * w + ax] != 0 {
-+						sum, k = sum + high[ay * w + ax], k + 1
-+					}
-+				}
-+				soft[i] = sum / k
++			}
++			for ; x < w; x += 1 {
++				soft[y * w + x] = one(x, y, w, h)
 +			}
 +		}
 +		high, soft = soft, high

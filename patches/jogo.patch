@@ -1,5 +1,5 @@
 diff --git a/docs/port-changes.md b/docs/port-changes.md
-index 8ca7917..c9a7fa9 100644
+index 8ca7917..19d608e 100644
 --- a/docs/port-changes.md
 +++ b/docs/port-changes.md
 @@ -24,14 +24,28 @@ up, fix or open up what it already does.
@@ -124,7 +124,7 @@ index 8ca7917..c9a7fa9 100644
  ## Field
  
  - **Third-person camera** *(not a game feature)*: the game's own height
-@@ -162,8 +261,38 @@ up, fix or open up what it already does.
+@@ -162,8 +261,40 @@ up, fix or open up what it already does.
  - Skip black: full speed while the screen is all black.
  - Movies and streamed audio keep their normal pace.
  
@@ -158,6 +158,8 @@ index 8ca7917..c9a7fa9 100644
 +- The card's draws and conversions are sent without waiting for them; they are
 +  waited for when the host next touches the picture (`vk_settle`, `vk_host`).
 +  `BOF4_IN_STEP=1` waits for each, to check one way against the other.
++- Redrawing sprites takes at most 5 ms of a vblank (`sprite_hd.odin`), and the
++  camp's menus and the shops get no in-between pictures (`tween.odin`).
 +- `registro.txt` (`host/record_log.odin`): each run's pace, slow pictures, where
 +  their time went, and what the game was doing if it stopped or fell.
  - `BOF4_DEBUG_DIR` input recording and F12 snapshots (picture, RAM, VRAM);
@@ -3317,7 +3319,7 @@ index 0000000..63e4f93
 +	return n
 +}
 diff --git a/port/src/qol/inbetween.odin b/port/src/qol/inbetween.odin
-index 1f83989..00aeb5d 100644
+index 1f83989..1b817de 100644
 --- a/port/src/qol/inbetween.odin
 +++ b/port/src/qol/inbetween.odin
 @@ -247,6 +247,9 @@ inbetween_world_switch :: proc() {
@@ -3330,6 +3332,15 @@ index 1f83989..00aeb5d 100644
  
  @(private)
  inbetween_init :: proc() -> bool {
+@@ -454,7 +457,7 @@ draw_otag_env :: proc() {
+ 	if inbetween.armed && cpu.state.r[31] == MAIN_DRAW_RET {
+ 		inbetween.armed = false
+ 		queue_inbetween()
+-	} else if cpu.state.r[31] == MAIN_DRAW_RET && !io.events_frozen {
++	} else if cpu.state.r[31] == MAIN_DRAW_RET && !io.events_frozen && !menu_mode() {
+ 		tween_draw(inbetween.draw_otag_env, inbetween.checkpoint)
+ 	}
+ 	inbetween.draw_otag_env()
 @@ -506,9 +509,14 @@ queue_inbetween :: proc() {
  // picture is left out, and the repeat shows the one before.
  @(private = "file")
@@ -5324,7 +5335,7 @@ index 68b2760..fb8953c 100644
  
  @(private = "file")
 diff --git a/port/src/qol/tween.odin b/port/src/qol/tween.odin
-index e745a9a..eec48a4 100644
+index e745a9a..a795a93 100644
 --- a/port/src/qol/tween.odin
 +++ b/port/src/qol/tween.odin
 @@ -31,7 +31,7 @@ MAX_PRIMS :: 8192
@@ -5431,6 +5442,24 @@ index e745a9a..eec48a4 100644
  command_layout :: proc(op: u32) -> (lay: Layout) {
  	lay.size, lay.colors = 1, 1
  	switch op >> 5 {
+@@ -731,3 +794,17 @@ polygon_layout :: proc(op: u32, lay: ^Layout) {
+ 	}
+ 	lay.size = pos
+ }
++
++// The camp's menus and the shops: what moves in them steps from place to place
++// (a cursor, a page), and halfway pictures of it look like a mistake. They are
++// shown as the game draws them.
++@(private = "file")
++MODE_CAMP :: 3
++@(private = "file")
++MODE_SHOP :: 7
++
++@(private)
++menu_mode :: proc() -> bool {
++	m := cpu.lhu(GAME_MODE)
++	return m == MODE_CAMP || m == MODE_SHOP
++}
 diff --git a/port/src/qol/water_quads.odin b/port/src/qol/water_quads.odin
 new file mode 100644
 index 0000000..25791d9

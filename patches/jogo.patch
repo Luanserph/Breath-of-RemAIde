@@ -1,5 +1,5 @@
 diff --git a/docs/port-changes.md b/docs/port-changes.md
-index 8ca7917..1fe3e6b 100644
+index 8ca7917..3d6e8c6 100644
 --- a/docs/port-changes.md
 +++ b/docs/port-changes.md
 @@ -24,14 +24,28 @@ up, fix or open up what it already does.
@@ -124,7 +124,7 @@ index 8ca7917..1fe3e6b 100644
  ## Field
  
  - **Third-person camera** *(not a game feature)*: the game's own height
-@@ -162,8 +261,29 @@ up, fix or open up what it already does.
+@@ -162,8 +261,33 @@ up, fix or open up what it already does.
  - Skip black: full speed while the screen is all black.
  - Movies and streamed audio keep their normal pace.
  
@@ -151,6 +151,10 @@ index 8ca7917..1fe3e6b 100644
 +  has changed the game. Autoplay scripts drive it too: `jump M S`, `battle AREA
 +  BOSS`, `photo YAW PITCH ZOOM LIGHT`, `debug KEY`, `later MS KEY`.
 +
++- The debug menu's Party page puts any of the six in the party (Fou-Lu alone)
++  and loads the map again with them.
++- `registro.txt` (`host/record_log.odin`): each run's pace, slow pictures, where
++  their time went, and what the game was doing if it stopped or fell.
  - `BOF4_DEBUG_DIR` input recording and F12 snapshots (picture, RAM, VRAM);
    `BOF4_CAPTURE` real-time video capture.
  - `BOF4_WARP` to load any save on another map; `BOF4_NPC_SPRITE` to list and
@@ -1366,8 +1370,36 @@ index b3e15fc..2662d72 100644
  			continue
  		}
  		for s in u32(0) ..< 3 {
+diff --git a/port/src/qol/camp_menu.odin b/port/src/qol/camp_menu.odin
+index 99ed751..ddcac78 100644
+--- a/port/src/qol/camp_menu.odin
++++ b/port/src/qol/camp_menu.odin
+@@ -402,9 +402,9 @@ command_draw :: proc() {
+ 		x, y := row_at(row)
+ 		switch {
+ 		case command == .Masters:
+-			menu_text(x, y, MASTERS_LABEL)
++			menu_text(x, y, say_game("Mestres", MASTERS_LABEL))
+ 		case command == .Journal:
+-			menu_text(x, y, JOURNAL_LABEL)
++			menu_text(x, y, say_game("Diário", JOURNAL_LABEL))
+ 		case command == .Save && !save:
+ 			label := game_routine(MESSAGE_TEXT, {LABEL_SAVE_OFF, 0, 0, 0, 0})
+ 			game_routine(TEXT_DRAW, {u32(x), u32(y), MENU_GREY, 0xff, label})
+@@ -422,9 +422,9 @@ command_draw :: proc() {
+ 	info := INFO_AT
+ 	#partial switch rows[cursor] {
+ 	case .Masters:
+-		menu_text(info.x, info.y, MASTERS_INFO)
++		menu_text(info.x, info.y, say_game("O avanço com os mestres e os prêmios", MASTERS_INFO))
+ 	case .Journal:
+-		menu_text(info.x, info.y, JOURNAL_INFO)
++		menu_text(info.x, info.y, say_game("A história até aqui, e o que vem depois", JOURNAL_INFO))
+ 	}
+ 	x, y := row_at(cursor)
+ 	game_routine(CURSOR_DRAW, {u32(x - 20), u32(y - 2), CURSOR_W, CURSOR_H, 0})
 diff --git a/port/src/qol/cinematics.odin b/port/src/qol/cinematics.odin
-index 74cccbe..f72dde6 100644
+index 74cccbe..20c5ee7 100644
 --- a/port/src/qol/cinematics.odin
 +++ b/port/src/qol/cinematics.odin
 @@ -10,10 +10,12 @@
@@ -1383,6 +1415,15 @@ index 74cccbe..f72dde6 100644
  import spu "ps:psx/spu"
  
  import "ps:core"
+@@ -36,7 +38,7 @@ CINEMATICS_ALL :: (1 << (LAST_CINEMATIC - FIRST_CINEMATIC + 1)) - 1
+ @(private = "file")
+ SKIP_LIMIT :: 3600
+ 
+-@(private = "file")
++@(private)
+ cinematics: struct {
+ 	// The cinematic playing (its bit in the config's `seen`), or 0.
+ 	playing:  int,
 @@ -44,6 +46,95 @@ cinematics: struct {
  	skipped:  int,
  	// The battle loaded MAGRET since the last vblank.
@@ -1524,7 +1565,7 @@ index 74cccbe..f72dde6 100644
  		cinematics.returned = false
  		return
 diff --git a/port/src/qol/config.odin b/port/src/qol/config.odin
-index e2cd88a..fe5cc2b 100644
+index e2cd88a..aafe56e 100644
 --- a/port/src/qol/config.odin
 +++ b/port/src/qol/config.odin
 @@ -12,6 +12,8 @@
@@ -1536,7 +1577,7 @@ index e2cd88a..fe5cc2b 100644
  //   pause_unfocused = true ; pause while another window has focus
  //   smooth_motion = false  ; draw an in-between picture for each repeated
  //                          ; frame (30 fps logic shown at 60): field maps
-@@ -29,10 +31,46 @@
+@@ -29,10 +31,47 @@
  //   depth_of_field = false ; third-person field: what stands far from the
  //                          ; leader goes soft, at detail 2 and 4
  //   color_grade = false    ; third-person field: each map's colour grade
@@ -1571,8 +1612,9 @@ index e2cd88a..fe5cc2b 100644
 +//                          ; high resolution (hd/ui.hd), at detail 2 and 4
 +//   cast_shadows = true    ; third-person field: people cast their own shape
 +//                          ; on the ground instead of the game's round blob
-+//   shadow_angle = 40      ; degrees, the way shadows fall on the map (0 = the
-+//                          ; map's north, turning east)
++//   shadow_angle = 40      ; the way shadows fall: 40 is to the right of the
++//                          ; view each map opens with, more turns it by as
++//                          ; many degrees
 +//   shadow_length = 0.6    ; shadow length per unit of height, 0.1 to 2
 +//   shadow_dark = 0.4      ; how dark, 0.05 to 0.9
 +//   shadow_soft = 1        ; how soft their edge, 0 (sharp) to 4. Maps with a
@@ -1584,7 +1626,7 @@ index e2cd88a..fe5cc2b 100644
  //
  //   [disc]
  //   instant_loading = true ; run at full host speed while the disc loads
-@@ -56,6 +94,9 @@
+@@ -56,6 +95,9 @@
  //                          ; teaches the magic combos, a level at a time
  //
  //   [text]
@@ -1594,7 +1636,7 @@ index e2cd88a..fe5cc2b 100644
  //   instant = false        ; show each page of a message at once
  //   hold_to_advance = true ; holding confirm reveals and turns pages
  //   subtitles = true       ; English lines under the opening movie's
-@@ -214,6 +255,27 @@ Config :: struct {
+@@ -214,6 +256,27 @@ Config :: struct {
  	window_depth_of_field: bool,
  	window_color_grade:    bool,
  	window_vignette:       bool,
@@ -1622,7 +1664,7 @@ index e2cd88a..fe5cc2b 100644
  	audio_latency_ms:      int,
  	disc_instant_loading:  bool,
  	disc_skip_black:       bool,
-@@ -224,9 +286,11 @@ Config :: struct {
+@@ -224,9 +287,11 @@ Config :: struct {
  	field_restored_items:  bool,
  	field_teacher:         bool,
  	text_instant:          bool,
@@ -1634,7 +1676,7 @@ index e2cd88a..fe5cc2b 100644
  	battle_speed:          f64,
  	battle_quick_turns:    bool,
  	battle_quick_idle:     bool,
-@@ -276,9 +340,27 @@ Config :: struct {
+@@ -276,9 +341,27 @@ Config :: struct {
  }
  
  config := Config {
@@ -1664,7 +1706,7 @@ index e2cd88a..fe5cc2b 100644
  	disc_instant_loading   = true,
  	disc_skip_black        = true,
  	encounter_rate         = 1,
-@@ -289,6 +371,7 @@ config := Config {
+@@ -289,6 +372,7 @@ config := Config {
  	text_subtitles         = true,
  	text_descriptions      = true,
  	battle_speed           = 1,
@@ -1672,7 +1714,7 @@ index e2cd88a..fe5cc2b 100644
  	battle_quick_turns     = true,
  	battle_quick_idle      = true,
  	battle_quick_victory   = true,
-@@ -361,6 +444,9 @@ boot :: proc() -> bool {
+@@ -361,6 +445,9 @@ boot :: proc() -> bool {
  	}
  	config_boot = config
  	render.hardware_renderer = config.window_hardware
@@ -1682,7 +1724,13 @@ index e2cd88a..fe5cc2b 100644
  	return true
  }
  
-@@ -373,12 +459,21 @@ init :: proc() -> bool {
+@@ -368,17 +455,27 @@ boot :: proc() -> bool {
+ init :: proc() -> bool {
+ 	masters_init()
+ 	host.vblank_hook = vblank
++	run_record_init()
+ 	host.instant_loading = config.disc_instant_loading
+ 	render.smooth_effects = config.window_smooth_effects
  	render.smooth_textures = config.window_smooth_textures
  	render.bloom_effects = config.window_bloom_effects
  	render.depth_of_field = config.window_depth_of_field
@@ -1705,7 +1753,7 @@ index e2cd88a..fe5cc2b 100644
  }
  
  // Follow the game's state once per emulated vblank.
-@@ -399,6 +494,7 @@ vblank :: proc() {
+@@ -399,6 +496,7 @@ vblank :: proc() {
  	combo_menu_vblank()
  	balance_vblank()
  	autoplay_vblank()
@@ -1713,7 +1761,7 @@ index e2cd88a..fe5cc2b 100644
  	interiors_vblank()
  	pressed := panel_vblank()
  	journal_select(pressed)
-@@ -453,8 +549,68 @@ apply_setting :: proc(section, key, value: string) -> bool {
+@@ -453,8 +551,68 @@ apply_setting :: proc(section, key, value: string) -> bool {
  		return parse_bool(value, &config.window_depth_of_field)
  	case section == "window" && key == "color_grade":
  		return parse_bool(value, &config.window_color_grade)
@@ -1782,7 +1830,7 @@ index e2cd88a..fe5cc2b 100644
  	case section == "window":
  		return apply_window_setting(key, value)
  	case section == "audio" && key == "latency_ms":
-@@ -541,6 +697,8 @@ apply_setting :: proc(section, key, value: string) -> bool {
+@@ -541,6 +699,8 @@ apply_setting :: proc(section, key, value: string) -> bool {
  		return parse_bool(value, &config.battle_balance)
  	case section == "battle" && key == "combo_uses":
  		return parse_combo_uses(value, &config.battle_combo_uses)
@@ -1791,7 +1839,7 @@ index e2cd88a..fe5cc2b 100644
  	case section == "minigame" && key == "speed":
  		return parse_range(value, core.AUDIO_MIN_SPEED, 1, &config.minigame_speed)
  	case section == "text" && key == "instant":
-@@ -549,6 +707,14 @@ apply_setting :: proc(section, key, value: string) -> bool {
+@@ -549,6 +709,14 @@ apply_setting :: proc(section, key, value: string) -> bool {
  		return parse_bool(value, &config.text_hold_to_advance)
  	case section == "text" && key == "subtitles":
  		return parse_bool(value, &config.text_subtitles)
@@ -1806,7 +1854,7 @@ index e2cd88a..fe5cc2b 100644
  	case section == "text" && key == "descriptions":
  		return parse_bool(value, &config.text_descriptions)
  	case section == "camera" && key == "rotate_speed":
-@@ -602,6 +768,8 @@ apply_window_setting :: proc(key, value: string) -> bool {
+@@ -602,6 +770,8 @@ apply_window_setting :: proc(key, value: string) -> bool {
  		return parse_bool(value, &w.fullscreen)
  	case "pause_unfocused":
  		return parse_bool(value, &w.pause_unfocused)
@@ -1815,7 +1863,7 @@ index e2cd88a..fe5cc2b 100644
  	case "scale":
  		switch value {
  		case "fit":
-@@ -693,3 +861,30 @@ parse_range :: proc(value: string, lo, hi: f64, out: ^f64) -> bool {
+@@ -693,3 +863,30 @@ parse_range :: proc(value: string, lo, hi: f64, out: ^f64) -> bool {
  	out^ = v
  	return true
  }
@@ -1848,10 +1896,10 @@ index e2cd88a..fe5cc2b 100644
 +}
 diff --git a/port/src/qol/debug.odin b/port/src/qol/debug.odin
 new file mode 100644
-index 0000000..2b30565
+index 0000000..f6269ab
 --- /dev/null
 +++ b/port/src/qol/debug.odin
-@@ -0,0 +1,988 @@
+@@ -0,0 +1,1094 @@
 +// Debug mode (not a PS1 feature): F10 opens a menu over the field or a battle
 +// to go to any map, start any battle, turn features on and off and keep the
 +// party safe while testing. It is driven by the keyboard alone (arrows, Page
@@ -1950,6 +1998,7 @@ index 0000000..2b30565
 +@(private = "file")
 +Page :: enum {
 +	Batalha,
++	Grupo,
 +	Lugares,
 +	Visual,
 +	Jogo,
@@ -1970,6 +2019,9 @@ index 0000000..2b30565
 +	Boss,
 +	Boss_Names,
 +	Cast,
++	Member,
++	Member_Go,
++	Member_Back,
 +	Option,
 +	Fast,
 +	Fast_Times,
@@ -2069,6 +2121,11 @@ index 0000000..2b30565
 +	// What the party's next attack turns into (an index of CASTS, 0 none),
 +	// and the battle's phase as last seen.
 +	spell:     int,
++	// The party as chosen (record indices, EMPTY_SLOT none), and as it was
++	// before the first change.
++	group:     [PARTY_SLOT_COUNT]u32,
++	group_was: [2][PARTY_SLOT_COUNT]u32,
++	group_set: bool,
 +	phase_was: u32,
 +}
 +
@@ -2108,6 +2165,46 @@ index 0000000..2b30565
 +}
 +@(private = "file")
 +CHOOSING_PHASE :: 0x8011ded4
++
++// The game's second list of the party, in the order of the camp's screens.
++@(private = "file")
++PARTY_ORDER :: 0x8011b6b4
++@(private = "file")
++CHAR_FOU_LU :: 6
++@(private = "file")
++MEMBER_NAMES := [CHAR_COUNT]string{"Ryu", "Nina", "Cray", "Scias", "Ursula", "Ershin", "Fou-Lu"}
++
++@(private = "file")
++group_read :: proc() -> (list: [2][PARTY_SLOT_COUNT]u32) {
++	for i in u32(0) ..< PARTY_SLOT_COUNT {
++		list[0][i] = cpu.lbu(PARTY_SLOTS + i)
++		list[1][i] = cpu.lbu(PARTY_ORDER + i)
++	}
++	return
++}
++
++// Put the party together anew and load the map again, for who walks it.
++@(private = "file")
++group_write :: proc(list: [2][PARTY_SLOT_COUNT]u32) {
++	if !has_control() {
++		dbg.message = say("Só dá para trocar andando pelo campo", "Only while walking on the field")
++		return
++	}
++	if !dbg.group_set {
++		dbg.group_was, dbg.group_set = group_read(), true
++	}
++	for i in u32(0) ..< PARTY_SLOT_COUNT {
++		cpu.sb(PARTY_SLOTS + i, list[0][i])
++		cpu.sb(PARTY_ORDER + i, list[1][i])
++		if who := list[0][i]; who < CHAR_COUNT {
++			// Nobody joins fallen.
++			rec := char_record(who)
++			cpu.sh(rec + CHAR_HP, cpu.lhu(rec + RECORD_HP_MAX))
++		}
++	}
++	dbg.used = true
++	jump_to(here(), .Placed)
++}
 +
 +@(private)
 +debug_init :: proc() -> bool {
@@ -2225,7 +2322,10 @@ index 0000000..2b30565
 +	@(static) batalha := [?]Row{.Fight_Here, .Area, .Area_Names, .Boss, .Boss_Names, .Cast}
 +	@(static) visual: [len(VISUAL)]Row
 +	@(static) jogo := [?]Row{.Fast, .Fast_Times, .Status, .Safe, .Strong, .Heal, .Zenny, .Encounters, .Autosave, .Language}
++	@(static) grupo := [?]Row{.Member, .Member, .Member, .Member, .Member, .Member, .Member_Go, .Member_Back}
 +	switch p {
++	case .Grupo:
++		return grupo[:]
 +	case .Lugares:
 +		return lugares[:]
 +	case .Batalha:
@@ -2286,6 +2386,13 @@ index 0000000..2b30565
 +		return say("Lutar com o chefe", "Fight boss"), fmt.tprintf(say("%d de %d", "%d of %d"), dbg.boss, BOSSES)
 +	case .Boss_Names:
 +		return "", enemies_of(u32(AREAB_FILE + AREAS_LAST + dbg.boss))
++	case .Member:
++		who := dbg.group[i]
++		return fmt.tprintf(i < 3 ? say("Frente %d", "Front %d") : say("Atrás %d", "Back %d"), i % 3 + 1), who < CHAR_COUNT ? fmt.tprintf(say("%s  nível %d", "%s  level %d"), MEMBER_NAMES[who], cpu.lhu(char_record(who) + 10)) : "-"
++	case .Member_Go:
++		return say("Usar este grupo", "Use this party"), ""
++	case .Member_Back:
++		return say("Voltar ao grupo de antes", "Back to the party before"), ""
 +	case .Cast:
 +		buf: [64]u8
 +		skill := CASTS[dbg.spell]
@@ -2350,6 +2457,20 @@ index 0000000..2b30565
 +		dbg.area = wrap(dbg.area + dir, 0, AREAS_LAST)
 +	case .Boss:
 +		dbg.boss = wrap(dbg.boss + dir, 1, BOSSES)
++	case .Member:
++		// The next one who is not in it yet.
++		for _ in 0 ..= CHAR_COUNT {
++			who := wrap(dbg.group[i] < CHAR_COUNT ? int(dbg.group[i]) : CHAR_COUNT, 0, CHAR_COUNT)
++			who = wrap(who + dir, 0, CHAR_COUNT)
++			dbg.group[i] = who == CHAR_COUNT ? EMPTY_SLOT : u32(who)
++			free := true
++			for other, k in dbg.group {
++				free &&= k == i || other != dbg.group[i] || other == EMPTY_SLOT
++			}
++			if free {
++				break
++			}
++		}
 +	case .Cast:
 +		dbg.spell = wrap(dbg.spell + dir, 0, len(CASTS) - 1)
 +	case .Option:
@@ -2468,6 +2589,35 @@ index 0000000..2b30565
 +		debug_battle(dbg.area, 0)
 +	case .Boss:
 +		debug_battle(-1, dbg.boss)
++	case .Member_Go:
++		// No gaps between them.
++		list: [2][PARTY_SLOT_COUNT]u32
++		n := 0
++		for &l in list {
++			l = EMPTY_SLOT
++		}
++		for who in dbg.group {
++			if who < CHAR_COUNT {
++				list[0][n], list[1][n] = who, who
++				n += 1
++			}
++		}
++		if n == 0 {
++			dbg.message = say("Escolha alguém primeiro", "Choose someone first")
++			return
++		}
++		if n > 1 && slice.contains(dbg.group[:], CHAR_FOU_LU) {
++			// The disc has his battle art for him alone (PLAYER/PL6FF.EMI):
++			// a battle with another beside him never starts.
++			dbg.message = say("Fou-Lu só anda sozinho", "Fou-Lu only walks alone")
++			return
++		}
++		group_write(list)
++	case .Member_Back:
++		if dbg.group_set {
++			dbg.group = dbg.group_was[0]
++			group_write(dbg.group_was)
++		}
 +	case .Heal:
 +		party_heal()
 +		dbg.used = true
@@ -2511,6 +2661,7 @@ index 0000000..2b30565
 +		} else if has_control() || cpu.lhu(GAME_MODE) == MODE_BATTLE {
 +			dbg.open = true
 +			dbg.message = ""
++			dbg.group = group_read()[0]
 +			if !dbg.home_set {
 +				m := cpu.lhu(MAP_ID)
 +				for a, i in AREAS {
@@ -2762,7 +2913,7 @@ index 0000000..2b30565
 +
 +// Text in the letters of the game's font: the Brazilian translation keeps
 +// its accents where the English one has marks.
-+@(private = "file")
++@(private)
 +pt :: proc(text: string) -> string {
 +	out := make([dynamic]u8, 0, len(text), context.temp_allocator)
 +	for r in text {
@@ -2810,7 +2961,7 @@ index 0000000..2b30565
 +	x += 12
 +	y += 10
 +	right := PANEL.x + w - 12
-+	names := [Page]string{.Batalha = say("Batalha", "Battle"), .Lugares = say("Lugares", "Places"), .Visual = "Visual", .Jogo = say("Jogo", "Game")}
++	names := [Page]string{.Batalha = say("Batalha", "Battle"), .Grupo = say("Grupo", "Party"), .Lugares = say("Lugares", "Places"), .Visual = "Visual", .Jogo = say("Jogo", "Game")}
 +	at := x
 +	for name, p in names {
 +		at = menu_text(at, y, pt(name), p == dbg.page ? MENU_RED : MENU_GREY) + 12
@@ -2830,6 +2981,9 @@ index 0000000..2b30565
 +			continue
 +		}
 +		label, value := row_text(r, i)
++		if r == .Area_Names || r == .Boss_Names {
++			value = menu_text_fit(value, int(right - x))
++		}
 +		on := i == dbg.row
 +		menu_text(x, y, pt(label), on ? MENU_RED : MENU_WHITE)
 +		menu_text_right(right, y, pt(value), on ? MENU_RED : r == .Area_Names || r == .Boss_Names ? MENU_GREY : MENU_WHITE)
@@ -3173,10 +3327,10 @@ index 1f83989..00aeb5d 100644
 +}
 diff --git a/port/src/qol/language.odin b/port/src/qol/language.odin
 new file mode 100644
-index 0000000..9925067
+index 0000000..7372e58
 --- /dev/null
 +++ b/port/src/qol/language.odin
-@@ -0,0 +1,51 @@
+@@ -0,0 +1,57 @@
 +// The language of what the port itself writes: the debug menu and the notices
 +// (not a PS1 feature). The game's own text is the disc's.
 +//
@@ -3215,6 +3369,12 @@ index 0000000..9925067
 +	return spoken == .En ? en : pt
 +}
 +
++// say, in the letters of the game's font (pt).
++@(private)
++say_game :: proc(p, en: string) -> string {
++	return pt(say(p, en))
++}
++
 +@(private = "file")
 +system_portuguese :: proc() -> bool {
 +	list := sdl.GetPreferredLocales()
@@ -3230,10 +3390,10 @@ index 0000000..9925067
 +LANGUAGE_TEXT := [Language]string{.Auto = "Auto", .Pt = "Portugues", .En = "English"}
 diff --git a/port/src/qol/light.odin b/port/src/qol/light.odin
 new file mode 100644
-index 0000000..478ddf3
+index 0000000..57f05b6
 --- /dev/null
 +++ b/port/src/qol/light.odin
-@@ -0,0 +1,156 @@
+@@ -0,0 +1,198 @@
 +// The light of each field map (not a PS1 feature): which way shadows fall
 +// (shadows.odin), how long, dark and soft they are, and the colour the light
 +// gives the picture (grade.odin). Maps not listed take the config's shadows
@@ -3242,6 +3402,8 @@ index 0000000..478ddf3
 +package qol
 +
 +import "core:fmt"
++import "core:math"
++import "core:math/linalg"
 +import "core:os"
 +import "core:strconv"
 +import "core:strings"
@@ -3300,6 +3462,46 @@ index 0000000..478ddf3
 +	return l
 +}
 +
++// Degrees of the config's shadow_angle that leave light_fall as it is.
++@(private)
++SHADOW_ANGLE :: 40
++// Degrees the shadows come nearer than straight to the picture's right.
++@(private = "file")
++NEARER :: 25
++
++@(private = "file")
++fall: struct {
++	place: u32, // the map's, once the player has walked it
++	angle: f32,
++}
++
++// The way the light falls over the map loaded: to the right of the picture
++// and a little nearer, as the shadows painted on the maps do, in the view the
++// player is first given in it. Toward the back, a shadow would hide behind
++// who casts it. It is the map's from then on: turning the camera turns it.
++// Told by each shadow cast, when the view is the picture's.
++@(private)
++light_fall_note :: proc() {
++	place := cpu.lhu(MAP_ID) << 16 | cpu.lhu(MAP_SECTION) & 0xff | 1 << 15
++	if place == fall.place {
++		return
++	}
++	at :: proc(k: u32) -> f32 {
++		return f32(i16(cpu.lhu(CAM_MATRIX + 2 * k)))
++	}
++	right, ahead := [2]f32{at(0), at(2)}, [2]f32{at(6), at(8)}
++	a, b := linalg.length(right), linalg.length(ahead)
++	if a < 1 || b < 1 {
++		return
++	}
++	s, c := math.sincos(math.to_radians(f32(NEARER)))
++	d := right / a * c - ahead / b * s
++	fall.angle = math.to_degrees(math.atan2(d.x, -d.y))
++	if has_control() {
++		fall.place = place
++	}
++}
++
 +// The light of the map loaded; `own` when it has one of its own.
 +@(private)
 +light_now :: proc() -> (l: Light, own: bool) {
@@ -3308,7 +3510,7 @@ index 0000000..478ddf3
 +		return
 +	}
 +	l = {
-+		angle      = f32(config.window_shadow_angle),
++		angle      = fall.angle + f32(config.window_shadow_angle) - SHADOW_ANGLE,
 +		length     = f32(config.window_shadow_length),
 +		dark       = f32(config.window_shadow_dark),
 +		soft       = f32(config.window_shadow_soft),
@@ -4211,6 +4413,38 @@ index e550526..6ce69ec 100644
  // Run one animation step of popup p without drawing it.
  @(private = "file")
  popup_step :: proc(p: u32) {
+diff --git a/port/src/qol/run_record.odin b/port/src/qol/run_record.odin
+new file mode 100644
+index 0000000..ddde906
+--- /dev/null
++++ b/port/src/qol/run_record.odin
+@@ -0,0 +1,26 @@
++// The record of the run (host/record_log.odin): registro.txt beside the game.
++// Left out for scripted runs, unless BOF4_REGISTRO asks for it.
++package qol
++
++import "core:fmt"
++import "core:os"
++import "core:strings"
++
++import cpu "ps:psx/cpu"
++import host "ps:psx/host"
++
++@(private)
++run_record_init :: proc() {
++	if os.get_env("BOF4_AUTO", context.temp_allocator) != "" && os.get_env("BOF4_REGISTRO", context.temp_allocator) == "" {
++		return
++	}
++	version, _ := os.read_entire_file("../.remake-versao", context.temp_allocator)
++	host.where_hook = run_where
++	w := config.window
++	host.record_log_open("registro.txt", "registro-antes.txt", fmt.tprintf("Breath of Embers %s  detalhe %v  60 fps %v  tela larga %v  cheia %v", strings.trim_space(string(version)), w.detail, config.window_smooth_motion, w.widescreen, w.fullscreen))
++}
++
++@(private = "file")
++run_where :: proc() -> string {
++	return fmt.tprintf("mapa %04X.%d modo %d cena %x", cpu.lhu(MAP_ID), cpu.lhu(MAP_SECTION), cpu.lhu(GAME_MODE), cinematics.playing)
++}
 diff --git a/port/src/qol/save.odin b/port/src/qol/save.odin
 index 6e2434f..dbab89e 100644
 --- a/port/src/qol/save.odin
@@ -4226,10 +4460,10 @@ index 6e2434f..dbab89e 100644
  	if map_id == save.saved_map || now - save.control_at < AUTOSAVE_SETTLE {
 diff --git a/port/src/qol/shadows.odin b/port/src/qol/shadows.odin
 new file mode 100644
-index 0000000..08088f7
+index 0000000..046bf91
 --- /dev/null
 +++ b/port/src/qol/shadows.odin
-@@ -0,0 +1,187 @@
+@@ -0,0 +1,188 @@
 +// Cast shadows on the third-person field (not a PS1 feature). The game puts
 +// the same round blob under everyone. Here each person casts their own shape:
 +// right after a sprite the game draws its shadow record (SHADOW_SET), and
@@ -4352,6 +4586,7 @@ index 0000000..08088f7
 +			}
 +		}
 +	}
++	light_fall_note()
 +	light, _ := light_now()
 +	ground := shadow_ground(m, {f32(feet[0]), f32(feet[1]), f32(feet[2])}, light.angle, light.length)
 +	// A screen pixel in view units at the feet's depth.
@@ -4871,6 +5106,112 @@ index 8e3217a..211ea6a 100644
  	cpu.sb(sprite + SPRITE_SCALED, scaled)
  	cpu.sw(sprite + SPRITE_SCALE_X, sx)
  	cpu.sw(sprite + SPRITE_SCALE_Y, sy)
+diff --git a/port/src/qol/tracker.odin b/port/src/qol/tracker.odin
+index 68b2760..fb8953c 100644
+--- a/port/src/qol/tracker.odin
++++ b/port/src/qol/tracker.odin
+@@ -52,23 +52,23 @@ AREA_WORDS :: 0x8011b7d0
+ @(private = "file")
+ Objective :: struct {
+ 	area, bit: u32, // the bit set once the beat is done
+-	text:      string,
++	pt, en:    string,
+ }
+ 
+ // Story order. Found with BOF4_FLAGLOG and the map overlays' flag calls.
+ @(private = "file")
+ OBJECTIVES :: [?]Objective {
+-	{2, 1, "Head for the cliffs on the way to Sarai."},
+-	{2, 3, "Jump the gaps along the cliff road."},
+-	{2, 4, "Keep climbing while there is light."},
+-	{2, 5, "Find a place to camp for the night."},
+-	{2, 6, "Fou-Lu: Leave the tomb."},
+-	{2, 10, "Fou-Lu: Head for the capital."},
+-	{2, 11, "Fou-Lu: Escape the burning woods."},
+-	{4, 0, "Climb the cliffs to the town of Sarai."}, // set by the arrival talk
+-	{4, 12, "Ask around Sarai for sandflier parts. Try the tavern."},
+-	{4, 18, "Get a shovel and dog in Sandflier Valley, south of town."},
+-	{4, 19, "Dig for the part in Sandflier Valley."},
++	{2, 1, "Siga para os penhascos, a caminho de Sarai.", "Head for the cliffs on the way to Sarai."},
++	{2, 3, "Pule os vãos da estrada do penhasco.", "Jump the gaps along the cliff road."},
++	{2, 4, "Continue subindo enquanto há luz.", "Keep climbing while there is light."},
++	{2, 5, "Ache um lugar para acampar à noite.", "Find a place to camp for the night."},
++	{2, 6, "Fou-Lu: Saia da tumba.", "Fou-Lu: Leave the tomb."},
++	{2, 10, "Fou-Lu: Siga para a capital.", "Fou-Lu: Head for the capital."},
++	{2, 11, "Fou-Lu: Fuja da floresta em chamas.", "Fou-Lu: Escape the burning woods."},
++	{4, 0, "Suba os penhascos até a cidade de Sarai.", "Climb the cliffs to the town of Sarai."}, // set by the arrival talk
++	{4, 12, "Pergunte em Sarai por peças do Sandflier. Tente a taverna.", "Ask around Sarai for sandflier parts. Try the tavern."},
++	{4, 18, "Arranje uma pá e um cão no Vale do Sandflier, ao sul.", "Get a shovel and dog in Sandflier Valley, south of town."},
++	{4, 19, "Cave atrás da peça no Vale do Sandflier.", "Dig for the part in Sandflier Valley."},
+ }
+ 
+ // The pop-up box: game window frame, menu font, near the screen's bottom
+@@ -159,7 +159,7 @@ tracker_draws :: proc() -> bool {
+ tracker_draw :: proc() {
+ 	text := objective_now()
+ 	if text == "" {
+-		text = "No objective noted here yet."
++		text = say_game("Nenhum objetivo anotado aqui ainda.", "No objective noted here yet.")
+ 	}
+ 	lines: [BOX_LINES]string
+ 	n := text_wrap(text, BOX_W - 2 * BOX_PAD, lines[:])
+@@ -171,12 +171,17 @@ tracker_draw :: proc() {
+ 	}
+ }
+ 
++@(private = "file")
++told :: proc(o: Objective) -> string {
++	return say_game(o.pt, o.en)
++}
++
+ // The objective after the last beat done; "" past the table.
+ @(private = "file")
+ objective_now :: proc() -> string {
+ 	objectives := OBJECTIVES
+ 	next := objective_next()
+-	return next < len(objectives) ? objectives[next].text : ""
++	return next < len(objectives) ? told(objectives[next]) : ""
+ }
+ 
+ // Index in OBJECTIVES of the beat after the last one done; the beats before
+@@ -268,22 +273,22 @@ journal_draw :: proc() {
+ 	}
+ 	objectives := OBJECTIVES
+ 	next := objective_next()
+-	add(lines[:], &n, "Now", MENU_YELLOW, 0)
++	add(lines[:], &n, say("Agora", "Now"), MENU_YELLOW, 0)
+ 	if next < len(objectives) {
+-		add(lines[:], &n, objectives[next].text, MENU_WHITE, 8)
++		add(lines[:], &n, told(objectives[next]), MENU_WHITE, 8)
+ 	} else {
+-		add(lines[:], &n, "No objective noted here yet.", MENU_GREY, 8)
++		add(lines[:], &n, say_game("Nenhum objetivo anotado aqui ainda.", "No objective noted here yet."), MENU_GREY, 8)
+ 	}
+ 	if config.field_teacher {
+ 		n += 1
+-		add(lines[:], &n, "Combo dog", MENU_YELLOW, 0)
++		add(lines[:], &n, say_game("Cão dos combos", "Combo dog"), MENU_YELLOW, 0)
+ 		add(lines[:], &n, teacher_journal(), MENU_WHITE, 8)
+ 	}
+ 	if next > 0 {
+ 		n += 1 // a blank line between the parts
+-		add(lines[:], &n, "Done", MENU_YELLOW, 0)
++		add(lines[:], &n, say("Feito", "Done"), MENU_YELLOW, 0)
+ 		for i := next - 1; i >= 0; i -= 1 {
+-			add(lines[:], &n, objectives[i].text, MENU_WHITE, 8)
++			add(lines[:], &n, told(objectives[i]), MENU_WHITE, 8)
+ 		}
+ 	}
+ 	journal.top = clamp(journal.top, 0, max(n - JOURNAL_ROWS, 0))
+@@ -293,7 +298,7 @@ journal_draw :: proc() {
+ 	for line, row in lines[journal.top:min(n, journal.top + JOURNAL_ROWS)] {
+ 		menu_text(x + line.indent, y + row * MENU_LINE_H, line.text, line.colour)
+ 	}
+-	menu_text(x, y + JOURNAL_ROWS * MENU_LINE_H, "Up/Down  Left/Right: Combos", MENU_GREY)
++	menu_text(x, y + JOURNAL_ROWS * MENU_LINE_H, say("Cima/Baixo  Esq/Dir: Combos", "Up/Down  Left/Right: Combos"), MENU_GREY)
+ }
+ 
+ @(private = "file")
 diff --git a/port/src/qol/tween.odin b/port/src/qol/tween.odin
 index e745a9a..eec48a4 100644
 --- a/port/src/qol/tween.odin

@@ -2,6 +2,16 @@
 
 O que o Breath of Embers foi acrescentando ao [bof4-recomp](https://github.com/plaught-armor/bof4-recomp), da versão mais nova para a mais antiga. O detalhe técnico fica em `docs/port-changes.md`, dentro do código depois de aplicado o `patches/jogo.patch`.
 
+## 0.17
+
+Dá para montar o grupo que quiser: F10, página Grupo. Ryu, Nina, Cray, Scias, Ursula e Ershin andam, abrem o menu e lutam juntos desde a primeira hora de jogo. O Fou-Lu só entra sozinho, porque o disco guarda a arte de batalha dele separada da dos outros.
+
+As sombras caíam para trás das pessoas em muitos mapas e pareciam pedaços soltos na altura do joelho. Agora caem para o lado, na direção das sombras que já vinham pintadas no chão, embaixo das cercas e das casas.
+
+O jogo passou a escrever um diário de cada partida (`registro.txt`): quanto tempo cada trecho levou, e o que estava fazendo se travar. É a base para caçar as travadas e deixar tudo mais fluido.
+
+O caderno de objetivos, que era só em inglês, agora fala português.
+
 ## 0.16
 
 A versão dos dragões.

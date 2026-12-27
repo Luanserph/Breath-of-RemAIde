@@ -305,6 +305,9 @@ up, fix or open up what it already does.
 - Scenery casts shadows (`hidden_sun` in `shaders/finish.comp`): each pixel walks
   the depth picture towards the sun, half size, with the ambient occlusion.
   `ambience.odin` sets how strong by sky, hour and weather.
+- Leaves and grass sway: map polygons that are green and cut out
+  (`render/leaves.odin`) are marked in the picture and moved by the finish
+  (`windy` in `shaders/finish.comp`), in gusts that cross the land.
 - `registro.txt` (`host/record_log.odin`): each run's pace, slow pictures, where
   their time went, and what the game was doing if it stopped or fell.
 - `BOF4_DEBUG_DIR` input recording and F12 snapshots (picture, RAM, VRAM);

@@ -1111,7 +1111,7 @@ Vk_Finish_Uni :: struct {
 	grade:                        [4][4]i32,
 	haze, drift, wet, flash:      [4]f32,
 	flash_col, mirror:            [4]f32,
-	shade:                        [4]f32,
+	shade, gust:                  [4]f32,
 }
 
 // Bloom's halvings.
@@ -1250,6 +1250,7 @@ vk_finish_record :: proc(t: ^Target) {
 		u.shade[i] = row.x * l.sun.x + row.y * l.sun.y + row.z * l.sun.z
 	}
 	u.shade.w = l.shade
+	u.gust = {l.leaf_wind.x, l.leaf_wind.y, l.leaves, 0}
 	if grade.on && cpu.vblanks() - grade.stamp <= GRADE_VBLANKS {
 		for j in 0 ..< 3 {
 			u.grade[j] = {grade.m[0][j], grade.m[1][j], grade.m[2][j], 0}

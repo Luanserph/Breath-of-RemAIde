@@ -449,6 +449,11 @@ finish_look :: proc(l: ^render.Finish_Look) -> bool {
 		l.shade *= 1 - 0.8 * k
 		l.day *= linalg.lerp([3]f32{1, 1, 1}, [3]f32{0.70, 0.78, 0.88}, [3]f32{k, k, k} * (snow > rain ? 0.35 : 1))
 	}
+	if config.window_particles {
+		// The wind in the trees: stronger in the rain, none under a roof.
+		l.leaves = 2.6 * open * (1 + 0.7 * rain)
+		l.leaf_wind = {0.92, 0.39}
+	}
 	if config.window_water {
 		l.water = 1
 		l.water_level, l.water_leveled = water_level()

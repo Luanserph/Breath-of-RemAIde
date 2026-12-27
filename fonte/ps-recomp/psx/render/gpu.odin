@@ -546,6 +546,8 @@ Prim_Mode :: struct {
 	tex:        i32,
 	// Water (water.odin), for the finish.
 	water:      bool,
+	// Leaves or grass (leaves.odin), for the finish.
+	leaf:       bool,
 	// Its texels are the picture itself (echo.odin): the hi-res target takes
 	// its own instead of VRAM's, an echo's `off` target pixels away.
 	mirror:     Mirror,
@@ -2198,6 +2200,75 @@ fan_convex :: proc(fan: []Vertex) -> bool {
 	return flips.x <= 2 && flips.y <= 2
 }
 
+// A battle gauge's filling: a flat polygon three rows high whose texels are
+// one column of its sheet. Cut into triangles its rows bend at the hi-res
+// target's finer steps, so it is drawn row by row.
+@(private = "file")
+gauge_fill :: proc(m: ^Prim_Mode, vs: ^[4]Vertex) -> bool {
+	if !m.textured || m.semi || m.gouraud || gpu.tex_x != 832 || gpu.tex_y != 0 || gpu.tp != 0 || m.clut_x != 16 || m.clut_y != 241 {
+		return false
+	}
+	x0, x1, y0, y1, v0 := vs[0].x, vs[0].x, vs[0].y, vs[0].y, i32(vs[0].v)
+	for v in vs {
+		if i32(v.u) != i32(vs[0].u) || i32(v.v) - i32(vs[0].v) != v.y - vs[0].y {
+			return false
+		}
+		x0, x1, y0, y1, v0 = min(x0, v.x), max(x1, v.x), min(y0, v.y), max(y1, v.y), min(v0, i32(v.v))
+	}
+	if y1 - y0 > 8 || x1 - x0 > 128 {
+		return false
+	}
+	e := plot_env()
+	plain: Prim_Mode
+	u := i32(vs[0].u)
+	for row in 0 ..< (x1 > x0 ? y1 - y0 : 0) {
+		i := i32(vram_at(832 + u >> 2, v0 + row)^ >> u32(u & 3 * 4) & 15)
+		c := i32(vram_at(m.clut_x + i, m.clut_y)^)
+		if c == 0 {
+			continue
+		}
+		r, g, b := i32(vs[0].r), i32(vs[0].g), i32(vs[0].b)
+		if m.raw {
+			r, g, b = 0x80, 0x80, 0x80
+		}
+		for &t in drawn_targets() {
+			rect_issue(&t, &e, &plain, x0, y0 + row, x1 - x0, 1, min((c & 31) * 8 * r / 128, 255), min((c >> 5 & 31) * 8 * g / 128, 255), min((c >> 10 & 31) * 8 * b / 128, 255), 0, 0)
+		}
+	}
+	return true
+}
+
+// The plate of a fighter last drawn (its corner) and how far its AP moves to
+// stand in the middle of its pane: the art's figures fill their cells, and
+// would touch the frame where the game's leave a pixel.
+@(private = "file")
+plate: struct {
+	at:    [2]i32,
+	stamp: u64,
+	shift: i32,
+	known: bool,
+}
+
+@(private = "file")
+plate_figure :: proc(x, y, u, v, w, h: i32) -> i32 {
+	if gpu.tex_y != 0 || gpu.tp != 0 {
+		return 0
+	}
+	if gpu.tex_x == 832 && u == 96 && v == 42 && w == 48 && h == 46 {
+		plate = {at = {x, y}, stamp = cpu.presents}
+		return 0
+	}
+	if gpu.tex_x != 960 || v != 224 || w != 6 || h != 8 || plate.stamp != cpu.presents || abs(y - plate.at.y - 25) > 1 || x < plate.at.x + 20 || x > plate.at.x + 38 {
+		return 0
+	}
+	if !plate.known {
+		// The first figure: the rest reach to the pane's right side.
+		plate.known = true
+		plate.shift = max((plate.at.x + 35) - (x + plate.at.x + 44) / 2, -6)
+	}
+	return plate.shift
+}
+
 @(private)
 exec_polygon :: proc(words: []u32) {
 	op := words[0] >> 24
@@ -2224,6 +2295,9 @@ exec_polygon :: proc(words: []u32) {
 		if m.textured && k == 1 {
 			set_tpage(words[i - 1] >> 16)
 		}
+	}
+	if verts == 4 && target_count == 2 && gauge_fill(&m, &vs) {
+		return
 	}
 	// The game says what the packet draws (scene_hooks prim_shape).
 	shape: Prim_Shape
@@ -2281,12 +2355,13 @@ exec_polygon :: proc(words: []u32) {
 			hi = {max(hi.x, i32(v.u)), max(hi.y, i32(v.v))}
 		}
 		m.water = shape.water || water_at(&m, lo.x, hi.x, lo.y, hi.y)
+		m.leaf = m.world && !m.water && finish.look.leaves > 0 && leaves_at(&m, lo.x, hi.x, lo.y, hi.y)
 	}
 	if m.textured && m.cel == 0 {
 		m.tex = tex_slot(&m)
 	}
 	sprite_dump(vs[:verts], &m)
-	if PRIM_LOG {fmt.eprintln("P", cpu.presents, words[0]>>24, gpu.tex_x, gpu.tex_y, gpu.tp, m.clut_x, m.clut_y, "tw", gpu.tw_mask_x, gpu.tw_mask_y, gpu.tw_off_x, gpu.tw_off_y, "c", vs[0].r, vs[0].g, vs[0].b, "a", gpu.abr, "v", vs[0].x-gpu.off_x, vs[0].y-gpu.off_y, vs[0].u, vs[0].v, vs[verts-1].x-gpu.off_x, vs[verts-1].y-gpu.off_y, vs[verts-1].u, vs[verts-1].v)}
+	if PRIM_LOG {fmt.eprintln("P", cpu.presents, words[0]>>24, gpu.tex_x, gpu.tex_y, gpu.tp, m.clut_x, m.clut_y, "tw", gpu.tw_mask_x, gpu.tw_mask_y, gpu.tw_off_x, gpu.tw_off_y, "c", vs[0].r, vs[0].g, vs[0].b, "a", gpu.abr, "v", vs[0].x-gpu.off_x, vs[0].y-gpu.off_y, vs[0].u, vs[0].v, vs[verts-1].x-gpu.off_x, vs[verts-1].y-gpu.off_y, vs[verts-1].u, vs[verts-1].v, "m", vs[1].x-gpu.off_x, vs[1].y-gpu.off_y, vs[1].u, vs[1].v, vs[2].x-gpu.off_x, vs[2].y-gpu.off_y, vs[2].u, vs[2].v)}
 	if m.textured && m.raw {
 		for &v in vs {
 			v.r, v.g, v.b = 0x80, 0x80, 0x80
@@ -2458,6 +2533,7 @@ exec_rect :: proc(words: []u32) {
 	}
 	art := i32(-1)
 	pen: f32
+	moved := m.textured && len(hd.entries) > 0 ? plate_figure(x, y, u, v, w, h) : 0
 	if m.textured && !gpu.flip_x && !gpu.flip_y {
 		art = hd_find(&m, u, v, w, h)
 		if art >= 0 && .Glyph in hd.entries[art].flags {
@@ -2469,7 +2545,7 @@ exec_rect :: proc(words: []u32) {
 	}
 	for &t in drawn_targets() {
 		if art >= 0 && t.shift > 0 {
-			hd_draw(&t, &e, &m, art, x, y, w, h, {}, r, g, b, pen)
+			hd_draw(&t, &e, &m, art, x + moved, y, w, h, {}, r, g, b, pen)
 			continue
 		}
 		if e.st.wide && finish_on && !m.textured && !m.semi && w >= 320 && h >= 200 && garish(r, g, b) {

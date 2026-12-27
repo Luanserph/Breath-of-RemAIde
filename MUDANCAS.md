@@ -2,6 +2,13 @@
 
 O que o Breath of Embers foi acrescentando ao [bof4-recomp](https://github.com/plaught-armor/bof4-recomp), da versão mais nova para a mais antiga. O detalhe técnico fica em [`fonte/docs/port-changes.md`](fonte/docs/port-changes.md).
 
+## 0.25
+
+- A barra de vida dos inimigos saía da moldura. Agora fica dentro dela.
+- O número do AP ficava encostado na borda da caixa. Agora fica no meio.
+- As barras de HP e AP tinham um risco torto quando a tela era ampliada. Corrigido.
+- Copas de árvore, arbustos e tufos de grama se mexem com o vento, que vem em rajadas e aumenta na chuva.
+
 ## 0.24
 
 - Casas, árvores, muros e pontes agora fazem sombra de verdade no chão e uns nos outros, seguindo o sol do lugar. À noite, na chuva e na neve a sombra enfraquece. Dentro de casa nada muda.

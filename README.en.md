@@ -5,7 +5,7 @@
 <p align="center"><b>A fan-made HD-2D remake, built on top of Breath of Fire IV.</b></p>
 
 <p align="center">
-  Version 0.24 · in development · <a href="README.md">Português</a> · <a href="docs/INSTALL.md">Install</a>
+  Version 0.25 · in development · <a href="README.md">Português</a> · <a href="docs/INSTALL.md">Install</a>
 </p>
 
 <p align="center"><img src="docs/img/dragao.webp" alt="The red dragon rises from the magic circle, passes in front of the moon and breathes fire" width="100%"></p>

@@ -67,6 +67,10 @@ Finish_Look :: struct {
 	ao, reach:       f32,
 	// How dark the shadow is that the scenery casts, away from the sun.
 	shade:           f32,
+	// The wind in leaves and grass (leaves.odin): how far it moves them, in
+	// world units, and its way over the ground.
+	leaves:          f32,
+	leaf_wind:       [2]f32,
 	// Glow of bright things: strength, and from what brightness.
 	bloom, bright:   f32,
 	vignette, grain: f32,

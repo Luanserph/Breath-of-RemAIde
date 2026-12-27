@@ -181,7 +181,7 @@ queue_common :: proc(d: ^Draw, p: ^Gpu_Prim) -> Gpu_Flags {
 	p.m = {
 		// 3 is 2 to the console: here the picture itself (Prim_Mode.mirror),
 		// an echo with bit 4 and its offset for the page.
-		i32((m.mirror != .None ? 3 : min(st.tp, 2)) | (m.mirror == .Echo ? 16 : 0) | (m.water ? 32 : 0) | st.abr << 2 | u32(m.door) << 8 | u32(depth_walk.now) << 16),
+		i32((m.mirror != .None ? 3 : min(st.tp, 2)) | (m.mirror == .Echo ? 16 : 0) | (m.water ? 32 : 0) | (m.leaf ? 128 : 0) | st.abr << 2 | u32(m.door) << 8 | u32(depth_walk.now) << 16),
 		i32(st.tw_mask_x | st.tw_mask_y << 5 | st.tw_off_x << 10 | st.tw_off_y << 15),
 		0,
 		0,

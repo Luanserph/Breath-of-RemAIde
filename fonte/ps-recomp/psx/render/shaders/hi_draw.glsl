@@ -838,6 +838,11 @@ void main() {
 	} else if ((semi || alpha < 1.0) && ((alpha < 1.0 ? under : dst) & HI_GLOW) != 0u) {
 		c = c & ~1u | HI_GLOW | (alpha < 1.0 ? under : dst) & 1u;
 	}
+	// Leaves have the lowest bit of their green set and no such mark
+	// (leaves.odin); what stands in the scene and is none has it clear.
+	if (z > 0.0) {
+		c = (P.m.x & 192) == 128 ? c | 0x100u : (semi || alpha < 1.0) ? c & ~0x100u | (alpha < 1.0 ? under : dst) & 0x100u : c & ~0x100u;
+	}
 	out_c = c & ~HI_DEPTH | (semi ? dst & HI_DEPTH : depth_bits(z));
 	out_tag = (uint(P.m.x) >> 16) << 8 | ((uint(P.m.x) >> 8) & 255u);
 }

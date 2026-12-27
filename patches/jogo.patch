@@ -1,5 +1,5 @@
 diff --git a/docs/port-changes.md b/docs/port-changes.md
-index 8ca7917..1d2857a 100644
+index 8ca7917..7af8c8f 100644
 --- a/docs/port-changes.md
 +++ b/docs/port-changes.md
 @@ -24,14 +24,28 @@ up, fix or open up what it already does.
@@ -124,7 +124,7 @@ index 8ca7917..1d2857a 100644
  ## Field
  
  - **Third-person camera** *(not a game feature)*: the game's own height
-@@ -162,8 +261,45 @@ up, fix or open up what it already does.
+@@ -162,8 +261,47 @@ up, fix or open up what it already does.
  - Skip black: full speed while the screen is all black.
  - Movies and streamed audio keep their normal pace.
  
@@ -160,6 +160,8 @@ index 8ca7917..1d2857a 100644
 +  `BOF4_IN_STEP=1` waits for each, to check one way against the other.
 +- Redrawing sprites takes at most 5 ms of a vblank (`sprite_hd.odin`), and the
 +  camp's menus and the shops get no in-between pictures (`tween.odin`).
++- The port's own menus and lines read in Portuguese beside a Portuguese disc
++  (`qol/text_pt.odin`); skills keep the disc's names.
 +- The windows have three looks (`[window] hud`, `render/hd_skin.odin`), dyed from
 +  one set of art.
 +- A texture page known under another palette takes its colours from the game and
@@ -1428,7 +1430,7 @@ index b3e15fc..65bbc86 100644
  		}
  		for s in u32(0) ..< 3 {
 diff --git a/port/src/qol/camp_menu.odin b/port/src/qol/camp_menu.odin
-index 99ed751..ddcac78 100644
+index 99ed751..c0b9c5f 100644
 --- a/port/src/qol/camp_menu.odin
 +++ b/port/src/qol/camp_menu.odin
 @@ -402,9 +402,9 @@ command_draw :: proc() {
@@ -1451,7 +1453,7 @@ index 99ed751..ddcac78 100644
 +		menu_text(info.x, info.y, say_game("O avanço com os mestres e os prêmios", MASTERS_INFO))
  	case .Journal:
 -		menu_text(info.x, info.y, JOURNAL_INFO)
-+		menu_text(info.x, info.y, say_game("A história até aqui, e o que vem depois", JOURNAL_INFO))
++		menu_text(info.x, info.y, say_game("A história até aqui e o próximo passo", JOURNAL_INFO))
  	}
  	x, y := row_at(cursor)
  	game_routine(CURSOR_DRAW, {u32(x - 20), u32(y - 2), CURSOR_W, CURSOR_H, 0})
@@ -1670,6 +1672,165 @@ index 74cccbe..020a04b 100644
  	}
  	cinematics.playing = 0
  	cinematics.skipped = -1
+diff --git a/port/src/qol/combo_menu.odin b/port/src/qol/combo_menu.odin
+index 4c64958..46fa240 100644
+--- a/port/src/qol/combo_menu.odin
++++ b/port/src/qol/combo_menu.odin
+@@ -1005,7 +1005,7 @@ combo_lines_draw :: proc() {
+ 	names: [2][C_NAME_LEN]u8
+ 	spells: [2][SKILL_NAME_MAX]u8
+ 	line: [64]u8
+-	text := fmt.bprintf(line[:], "%s: %s, then %s: %s", c_name(party_combatant(u32(o.members[0])), names[0][:]), skill_name(u8(o.skills[0]), spells[0][:]), c_name(party_combatant(u32(o.members[1])), names[1][:]), skill_name(u8(o.skills[1]), spells[1][:]))
++	text := fmt.bprintf(line[:], tr("%s: %s, then %s: %s"), c_name(party_combatant(u32(o.members[0])), names[0][:]), skill_name(u8(o.skills[0]), spells[0][:]), c_name(party_combatant(u32(o.members[1])), names[1][:]), skill_name(u8(o.skills[1]), spells[1][:]))
+ 	right := HELP_RIGHT
+ 	if config.battle_combo_mastery {
+ 		buf: [8]u8
+@@ -1030,7 +1030,7 @@ combo_list_draw :: proc() {
+ 	}
+ 	y += MENU_LINE_H
+ 	if combo_menu.count == 0 {
+-		menu_text(x, y, "No combo is ready.", MENU_GREY)
++		menu_text(x, y, tr("No combo is ready."), MENU_GREY)
+ 		y += 2 * MENU_LINE_H
+ 	}
+ 	for &o, i in combo_menu.options[combo_menu.top:min(combo_menu.count, combo_menu.top + VISIBLE)] {
+@@ -1038,16 +1038,16 @@ combo_list_draw :: proc() {
+ 		menu_text(x, y, combo_seen(o.combo) ? combo_name(o.combo) : "???", MENU_YELLOW if chosen else MENU_WHITE)
+ 		if config.battle_combo_mastery {
+ 			buf: [16]u8
+-			menu_text_right(right, y, fmt.bprintf(buf[:], "Mastery %d/%d", mastery_level(o.combo), MASTERY_MAX), MENU_GREY)
++			menu_text_right(right, y, fmt.bprintf(buf[:], tr("Mastery %d/%d"), mastery_level(o.combo), MASTERY_MAX), MENU_GREY)
+ 		}
+ 		names: [2][C_NAME_LEN]u8
+ 		spells: [2][SKILL_NAME_MAX]u8
+ 		line: [64]u8
+-		text := fmt.bprintf(line[:], "%s: %s, then %s: %s", c_name(party_combatant(u32(o.members[0])), names[0][:]), skill_name(u8(o.skills[0]), spells[0][:]), c_name(party_combatant(u32(o.members[1])), names[1][:]), skill_name(u8(o.skills[1]), spells[1][:]))
++		text := fmt.bprintf(line[:], tr("%s: %s, then %s: %s"), c_name(party_combatant(u32(o.members[0])), names[0][:]), skill_name(u8(o.skills[0]), spells[0][:]), c_name(party_combatant(u32(o.members[1])), names[1][:]), skill_name(u8(o.skills[1]), spells[1][:]))
+ 		menu_text(x + 8, y + MENU_LINE_H, menu_text_fit(text, right - x - 8), MENU_GREY)
+ 		y += 2 * MENU_LINE_H
+ 	}
+-	foot := "Up/Down  Left/Right: target" if targeted else "Up/Down"
++	foot := tr("Up/Down  Left/Right: target" if targeted else "Up/Down")
+ 	menu_text(x, y, foot, MENU_GREY)
+ }
+ 
+diff --git a/port/src/qol/combos.odin b/port/src/qol/combos.odin
+index 474d94d..9d02927 100644
+--- a/port/src/qol/combos.odin
++++ b/port/src/qol/combos.odin
+@@ -9,6 +9,7 @@
+ // [battle] combos.
+ package qol
+ 
++import "core:fmt"
+ import "core:strconv"
+ 
+ import cpu "ps:psx/cpu"
+@@ -35,47 +36,37 @@ SPECIALS_BIT :: LAST_COMBO - FIRST_COMBO + 1
+ @(private)
+ COMBOS_ALL :: (1 << (SPECIALS_BIT + LAST_SPECIAL - FIRST_SPECIAL + 1)) - 1
+ 
++// The elements of each family's two spells, in skill order.
+ @(private = "file")
+-Combo_Family :: struct {
+-	head:  string,
+-	names: [4]string,
+-}
+-
+-// In skill order: the first spell's element, then the second's.
++FAMILIES :: [4][2]string{{"Fire", "Wind"}, {"Wind", "Water"}, {"Water", "Earth"}, {"Earth", "Fire"}}
+ @(private = "file")
+-FAMILIES :: [4]Combo_Family {
+-	{"Fire, then Wind", {"Firewind", "Simoon", "Gigaflare", "Earthbreaker"}},
+-	{"Wind, then Water", {"Jolt", "Lightning", "Thunderstorm", "Mjollnir"}},
+-	{"Water, then Earth", {"Storm", "Tempest", "Disaster", "Catastrophe"}},
+-	{"Earth, then Fire", {"Eruption", "Magma Blast", "Ragnarok", "Supernova"}},
+-}
++FAMILY_LEVELS :: 4
+ 
+-// A combo spell's name; combo = skill - FIRST_COMBO.
++// A combo spell's name, as the disc has it; combo = skill - FIRST_COMBO.
+ @(private)
+ combo_name :: proc(combo: int) -> string {
+-	families := FAMILIES
+-	return families[combo / 4].names[combo % 4]
++	return skill_name(u8(FIRST_COMBO + combo), make([]u8, SKILL_LONGEST, context.temp_allocator))
+ }
+ 
+-// Skill 173 onward: the special, and who makes it after which combos.
+-@(private = "file")
+-SPECIALS :: [4][2]string {
+-	{"Phoenix", "Nina, after Fire then Wind"},
+-	{"Mudslide", "Cray, after Water then Earth"},
+-	{"Ice Sword", "Scias, after Wind then Water"},
+-	{"Reflect", "Ursula, after Earth then Fire"},
++// Skill 173 onward: who makes the special, after a combo of which family.
++@(private)
++Special :: struct {
++	who:           string,
++	first, second: string,
+ }
++@(private = "file")
++SPECIALS :: [4]Special{{"Nina", "Fire", "Wind"}, {"Cray", "Water", "Earth"}, {"Scias", "Wind", "Water"}, {"Ursula", "Earth", "Fire"}}
+ 
+ // Special n (0..3, skill FIRST_SPECIAL + n): its name, who makes it after
+ // which combos, and its bit in [battle] combos.
+ @(private)
+-special :: proc(n: int) -> (name, recipe: string, bit: int) {
++special :: proc(n: int) -> (name: string, recipe: Special, bit: int) {
+ 	specials := SPECIALS
+-	return specials[n][0], specials[n][1], 1 << uint(SPECIALS_BIT + n)
++	return skill_name(u8(FIRST_SPECIAL + n), make([]u8, SKILL_LONGEST, context.temp_allocator)), specials[n], 1 << uint(SPECIALS_BIT + n)
+ }
+ 
+-@(private = "file")
+-INTRO :: "The second spell's element must follow the first's: Fire, Wind, Water, Earth, then Fire again. The second spell's level (1 to 3) sets the combo's; level 4 takes Fou-Lu's top spell second."
++@(private)
++COMBOS_INTRO :: "The second spell's element must follow the first's: Fire, Wind, Water, Earth, then Fire again. The second spell's level (1 to 3) sets the combo's; level 4 takes Fou-Lu's top spell second."
+ 
+ @(private = "file")
+ COMBOS_PAD :: 12
+@@ -174,23 +165,24 @@ combos_draw :: proc() {
+ 		}
+ 	}
+ 	seen := config.battle_combos
+-	add(lines[:], &n, INTRO, MENU_WHITE, 0)
++	add(lines[:], &n, tr(COMBOS_INTRO), MENU_WHITE, 0)
+ 	families := FAMILIES
+ 	for family, f in families {
+ 		n += 1 // a blank line between the parts
+-		add(lines[:], &n, family.head, MENU_YELLOW, 0)
+-		for name, level in family.names {
+-			shown := seen & (1 << uint(4 * f + level)) != 0
+-			add(lines[:], &n, shown ? name : "???", shown ? MENU_WHITE : MENU_GREY, 8)
++		add(lines[:], &n, fmt.tprintf(tr("%s, then %s"), tr(family[0]), tr(family[1])), MENU_YELLOW, 0)
++		for level in 0 ..< FAMILY_LEVELS {
++			shown := seen & (1 << uint(FAMILY_LEVELS * f + level)) != 0
++			add(lines[:], &n, shown ? combo_name(FAMILY_LEVELS * f + level) : "???", shown ? MENU_WHITE : MENU_GREY, 8)
+ 		}
+ 	}
+ 	n += 1
+-	add(lines[:], &n, "Skills right after a combo", MENU_YELLOW, 0)
++	add(lines[:], &n, tr("Skills right after a combo"), MENU_YELLOW, 0)
+ 	specials := SPECIALS
+-	for special, i in specials {
++	for _, i in specials {
++		name, r, _ := special(i)
+ 		shown := seen & (1 << uint(SPECIALS_BIT + i)) != 0
+-		add(lines[:], &n, shown ? special[0] : "???", shown ? MENU_WHITE : MENU_GREY, 8)
+-		add(lines[:], &n, special[1], MENU_GREY, 16)
++		add(lines[:], &n, shown ? name : "???", shown ? MENU_WHITE : MENU_GREY, 8)
++		add(lines[:], &n, fmt.tprintf(tr("%s, after %s then %s"), r.who, tr(r.first), tr(r.second)), MENU_GREY, 16)
+ 	}
+ 	combos.top = clamp(combos.top, 0, max(n - COMBOS_ROWS, 0))
+ 	menu_window(PANEL.x, PANEL.y, PANEL.z, PANEL.w)
+@@ -203,5 +195,5 @@ combos_draw :: proc() {
+ 	if host.osd_panel_pages > PANEL_MASTERS {
+ 		foot = "Up/Down  Left/Right: Journal, Masters"
+ 	}
+-	menu_text(x, y + COMBOS_ROWS * MENU_LINE_H, foot, MENU_GREY)
++	menu_text(x, y + COMBOS_ROWS * MENU_LINE_H, tr(foot), MENU_GREY)
+ }
 diff --git a/port/src/qol/config.odin b/port/src/qol/config.odin
 index e2cd88a..55a02e5 100644
 --- a/port/src/qol/config.odin
@@ -2035,12 +2196,80 @@ index e2cd88a..55a02e5 100644
 +	// The opening movie's, beside it.
 +	host.movie_hd_load("hd/filme")
 +}
+diff --git a/port/src/qol/controls_screen.odin b/port/src/qol/controls_screen.odin
+index cbbcd72..13d2b21 100644
+--- a/port/src/qol/controls_screen.odin
++++ b/port/src/qol/controls_screen.odin
+@@ -457,7 +457,7 @@ controls_save :: proc() {
+ 	controls.keys_dirty = false
+ 	controls.keys_kept = false
+ 	if len(entries) > 0 && !config_write(entries[:]) {
+-		host.osd_toast("Controls not saved")
++		host.osd_toast(say("Os controles nao foram salvos", "Controls not saved"))
+ 	}
+ }
+ 
+@@ -524,9 +524,9 @@ controls_draw :: proc() {
+ 	menu_window(x, y + HEAD_H, WIN_W, LIST_H)
+ 	game_routine(TITLE_DRAW, {u32(x + 4), u32(y - 4), TITLE_TAB, 0, 0})
+ 	right := x + WIN_W - TEXT_X
+-	menu_text(x + TEXT_X, y + ROW_TOP, "Device")
+-	menu_text_right(right, y + ROW_TOP, DEVICE_LABELS[controls.device])
+-	menu_text(x + TEXT_X, y + ROW_TOP + MENU_LINE_H, "Scheme")
++	menu_text(x + TEXT_X, y + ROW_TOP, tr("Device"))
++	menu_text_right(right, y + ROW_TOP, tr(DEVICE_LABELS[controls.device]))
++	menu_text(x + TEXT_X, y + ROW_TOP + MENU_LINE_H, tr("Scheme"))
+ 	menu_text_right(right, y + ROW_TOP + MENU_LINE_H, scheme_label())
+ 	list_y := y + HEAD_H + ROW_TOP
+ 	for i in controls.top ..< min(controls.top + VISIBLE, list_len()) {
+@@ -534,14 +534,14 @@ controls_draw :: proc() {
+ 		catching := controls.catching && controls.row == i + 2
+ 		if controls.device == .Controller {
+ 			a := Action(i)
+-			menu_text(x + TEXT_X, ry, ACTION_LABELS[a])
+-			value := catching ? "Press a button" : pad_label(layout_now()[a])
++			menu_text(x + TEXT_X, ry, tr(ACTION_LABELS[a]))
++			value := catching ? tr("Press a button") : pad_label(layout_now()[a])
+ 			menu_text_right(right, ry, value, catching ? MENU_YELLOW : MENU_WHITE)
+ 		} else {
+ 			r := KEY_ROWS[i]
+-			menu_text(x + TEXT_X, ry, r.label)
+-			menu_text(x + HINT_X, ry, key_hint(r), MENU_GREY)
+-			value := catching ? "Press a key" : keys_text(r.bit)
++			menu_text(x + TEXT_X, ry, tr(r.label))
++			menu_text(x + HINT_X, ry, tr(key_hint(r)), MENU_GREY)
++			value := catching ? tr("Press a key") : keys_text(r.bit)
+ 			menu_text_right(right, ry, menu_text_fit(value, right - x - KEYS_X), catching ? MENU_YELLOW : MENU_WHITE)
+ 		}
+ 	}
+@@ -552,17 +552,17 @@ controls_draw :: proc() {
+ 	game_routine(CURSOR_DRAW, {u32(x + 4), u32(cy - 2), WIN_W - 8, MENU_LINE_H + 2, 0})
+ 	line1, line2 := info_text()
+ 	info := INFO_AT
+-	menu_text(info.x, info.y, line1)
+-	menu_text(info.x, info.y + INFO_LINE, line2)
++	menu_text(info.x, info.y, tr(line1))
++	menu_text(info.x, info.y + INFO_LINE, tr(line2))
+ }
+ 
+ @(private = "file")
+ scheme_label :: proc() -> string {
+ 	if controls.device == .Keyboard {
+-		return host.key_binds_get() == host.key_binds_default() ? "Default" : "Custom"
++		return host.key_binds_get() == host.key_binds_default() ? tr("Default") : tr("Custom")
+ 	}
+ 	s := pad_scheme()
+-	return s == SCHEME_CUSTOM ? "Custom" : fmt.tprintf("Type %d", s + 1)
++	return s == SCHEME_CUSTOM ? tr("Custom") : fmt.tprintf(say("Tipo %d", "Type %d"), s + 1)
+ }
+ 
+ @(private = "file")
 diff --git a/port/src/qol/debug.odin b/port/src/qol/debug.odin
 new file mode 100644
-index 0000000..9d00072
+index 0000000..67ee2d3
 --- /dev/null
 +++ b/port/src/qol/debug.odin
-@@ -0,0 +1,1119 @@
+@@ -0,0 +1,1147 @@
 +// Debug mode (not a PS1 feature): F10 opens a menu over the field or a battle
 +// to go to any map, start any battle, turn features on and off and keep the
 +// party safe while testing. It is driven by the keyboard alone (arrows, Page
@@ -2064,6 +2293,7 @@ index 0000000..9d00072
 +package qol
 +
 +import "core:fmt"
++import "core:unicode/utf8"
 +import "core:slice"
 +
 +import cpu "ps:psx/cpu"
@@ -2652,10 +2882,19 @@ index 0000000..9d00072
 +	return {cpu.lhu(MAP_ID), cpu.lbu(MAP_SECTION), (i32(cpu.lw(pos)) + 0x8000) >> 16, (i32(cpu.lw(pos + 8)) + 0x8000) >> 16, 0}
 +}
 +
++// Stages of a single scene: with no scene running, their scripts read past
++// their own data and the game stops, on the console's code as well.
++@(private = "file")
++SCENE_ONLY := []u32{0x048c, 0x0817, 0x084e}
++
 +@(private = "file")
 +jump_to :: proc(j: Jump, phase: Phase) {
 +	if !has_control() {
 +		dbg.message = say("Só dá para ir andando pelo campo", "Only while walking on the field")
++		return
++	}
++	if slice.contains(SCENE_ONLY, j.map_id) {
++		dbg.message = say("Esse lugar só abre pela história", "Only the story opens this place")
 +		return
 +	}
 +	if !dbg.home_set {
@@ -3080,9 +3319,15 @@ index 0000000..9d00072
 +// Text in the letters of the game's font: the Brazilian translation keeps
 +// its accents where the English one has marks.
 +@(private)
-+pt :: proc(text: string) -> string {
-+	out := make([dynamic]u8, 0, len(text), context.temp_allocator)
-+	for r in text {
++pt :: proc(text: string, allocator := context.temp_allocator) -> string {
++	out := make([dynamic]u8, 0, len(text), allocator)
++	for at := 0; at < len(text); {
++		r, size := utf8.decode_rune(text[at:])
++		at += size
++		if r == utf8.RUNE_ERROR { // a text code
++			append(&out, text[at - 1])
++			continue
++		}
 +		switch r {
 +		case 'ã':
 +			append(&out, 0x5b)
@@ -3108,6 +3353,18 @@ index 0000000..9d00072
 +			append(&out, 0x3c)
 +		case 'õ':
 +			append(&out, 0x3e)
++		case 'Á', 'À', 'Â', 'Ã':
++			append(&out, 'A')
++		case 'É', 'Ê':
++			append(&out, 'E')
++		case 'Í':
++			append(&out, 'I')
++		case 'Ó', 'Ô', 'Õ':
++			append(&out, 'O')
++		case 'Ú':
++			append(&out, 'U')
++		case 'Ç':
++			append(&out, 'C')
 +		case:
 +			append(&out, u8(r))
 +		}
@@ -3191,6 +3448,21 @@ index eabc7e5..623a453 100644
  	if cpu.lhu(FIELD_FLAGS) & 0x2000 != 0 || cpu.lbu(GAME_REQUEST) != 0 {
  		return false
  	}
+diff --git a/port/src/qol/examine.odin b/port/src/qol/examine.odin
+index f063ac1..90d8c30 100644
+--- a/port/src/qol/examine.odin
++++ b/port/src/qol/examine.odin
+@@ -193,6 +193,10 @@ enemy_name :: proc(l: ^Examine_Line) -> string {
+ 	return string(l.name[:n])
+ }
+ 
++// Room for any skill's name.
++@(private)
++SKILL_LONGEST :: 24
++
+ // The game's name for a skill, copied into buf.
+ @(private)
+ skill_name :: proc(skill: u8, buf: []u8) -> string {
 diff --git a/port/src/qol/grade.odin b/port/src/qol/grade.odin
 index 037e947..1930bc6 100644
 --- a/port/src/qol/grade.odin
@@ -3242,6 +3514,18 @@ index 037e947..1930bc6 100644
 +		g.add[r] = i32(math.round(128 * (1 - look.contrast) * light.tint[r] * 256))
  	}
  	render.grade = g
+ }
+diff --git a/port/src/qol/identify.odin b/port/src/qol/identify.odin
+index d6e38f2..3e23585 100644
+--- a/port/src/qol/identify.odin
++++ b/port/src/qol/identify.odin
+@@ -229,6 +229,6 @@ data_draw :: proc() {
+ 		menu_sprite(dragon_x, y + KIND_Y, ICON_SIZE, ICON_SIZE, DRAGON_U, DRAGON_V, ICON_PAGE, DRAGON_CLUT_X, DRAGON_CLUT_Y, tints[group])
+ 	} else {
+ 		colours := TEXT_COLOURS
+-		menu_text(dragon_x + 4, y + KIND_Y, "Dragon", colours[group])
++		menu_text(dragon_x + 4, y + KIND_Y, tr("Dragon"), colours[group])
+ 	}
  }
 diff --git a/port/src/qol/impact.odin b/port/src/qol/impact.odin
 new file mode 100644
@@ -3864,6 +4148,86 @@ index 7c9812a..539400c 100644
  // Read len(buf) bytes from offset into the entry of a game file's area
  // header with this type and load address.
  @(private)
+diff --git a/port/src/qol/masters.odin b/port/src/qol/masters.odin
+index 8cefb9d..ff95cad 100644
+--- a/port/src/qol/masters.odin
++++ b/port/src/qol/masters.odin
+@@ -342,6 +342,15 @@ skill_known :: proc(skill: u8) -> bool {
+ 	return cpu.lbu(SKILL_BITS + bit >> 3) & (1 << (bit & 7)) != 0
+ }
+ 
++// A reward as the disc names it: a skill by its table, an item by ours.
++@(private = "file")
++reward_name :: proc(m: Master, tier: int) -> string {
++	if m.skill[tier] == 0 {
++		return tr(m.reward[tier])
++	}
++	return skill_name(m.skill[tier], make([]u8, SKILL_LONGEST, context.temp_allocator))
++}
++
+ @(private = "file")
+ masters_alert :: proc(m: Master, ready: int, pupil: string) {
+ 	if masters.toast_count == TOASTS {
+@@ -349,7 +358,7 @@ masters_alert :: proc(m: Master, ready: int, pupil: string) {
+ 		masters.toast_count -= 1
+ 	}
+ 	t := &masters.toasts[masters.toast_count]
+-	t.len = len(fmt.bprintf(t.text[:], "%s has %s for %s", m.name, m.reward[ready], pupil))
++	t.len = len(fmt.bprintf(t.text[:], tr("%s has %s for %s"), m.name, reward_name(m, ready), pupil))
+ 	t.expires = sdl.GetTicks() + TOAST_MS
+ 	masters.toast_count += 1
+ 	if .Game in core.trace.active {
+@@ -605,11 +614,11 @@ masters_draw_masters :: proc() {
+ 		}
+ 		menu_text(COL_NAME, ROW_HEAD + row * MENU_LINE_H, master_label(i), colour)
+ 	}
+-	menu_text(COL_NAME, ROW_FOOT, "Up/Down", MENU_GREY)
++	menu_text(COL_NAME, ROW_FOOT, say_game("Escolha", "Up/Down"), MENU_GREY)
+ 	if !master_met(masters.selected) {
+ 		master_face_release()
+ 		menu_text(COL_BOX, ROW_HEAD, "???", MENU_YELLOW)
+-		menu_text(COL_BOX, ROW_HEAD + MENU_LINE_H, "Not met yet.", MENU_GREY)
++		menu_text(COL_BOX, ROW_HEAD + MENU_LINE_H, tr("Not met yet."), MENU_GREY)
+ 		return
+ 	}
+ 	masters_draw_master(masters.selected)
+@@ -625,15 +634,15 @@ masters_draw_master :: proc(i: int) {
+ 	buf: [24]u8
+ 	master_face_draw(i, FACE_AT.x, FACE_AT.y)
+ 	menu_text(COL_FACT, ROW_HEAD, m.name, MENU_YELLOW)
+-	menu_text(COL_FACT, ROW_HEAD + MENU_LINE_H, "Pupil")
++	menu_text(COL_FACT, ROW_HEAD + MENU_LINE_H, tr("Pupil"))
+ 	pupil := masters.pupils[i]
+-	menu_text(COL_FACT_VALUE, ROW_HEAD + MENU_LINE_H, pupil == "" ? "none" : pupil, pupil == "" ? MENU_GREY : MENU_WHITE)
+-	menu_text(COL_FACT, ROW_HEAD + 2 * MENU_LINE_H, "Counts")
+-	menu_text(COL_FACT_VALUE, ROW_HEAD + 2 * MENU_LINE_H, COUNTER_NAMES[m.counter])
+-	menu_text(COL_FACT, ROW_HEAD + 3 * MENU_LINE_H, "Have")
++	menu_text(COL_FACT_VALUE, ROW_HEAD + MENU_LINE_H, pupil == "" ? tr("none") : pupil, pupil == "" ? MENU_GREY : MENU_WHITE)
++	menu_text(COL_FACT, ROW_HEAD + 2 * MENU_LINE_H, tr("Counts"))
++	menu_text(COL_FACT_VALUE, ROW_HEAD + 2 * MENU_LINE_H, tr(COUNTER_NAMES[m.counter]))
++	menu_text(COL_FACT, ROW_HEAD + 3 * MENU_LINE_H, tr("Have"))
+ 	menu_text(COL_FACT_VALUE, ROW_HEAD + 3 * MENU_LINE_H, fmt.bprint(buf[:], value))
+-	menu_text_right(COL_NEED_END, ROW_REWARDS, "Need")
+-	menu_text(COL_REWARD, ROW_REWARDS, "Reward")
++	menu_text_right(COL_NEED_END, ROW_REWARDS, tr("Need"))
++	menu_text(COL_REWARD, ROW_REWARDS, tr("Reward"))
+ 	for t in 0 ..< m.tiers {
+ 		y := ROW_REWARDS + (t + 1) * MENU_LINE_H
+ 		colour, status := MENU_WHITE, ""
+@@ -645,10 +654,10 @@ masters_draw_master :: proc(i: int) {
+ 		}
+ 		need: [12]u8
+ 		menu_text_right(COL_NEED_END, y, fmt.bprint(need[:], m.need[t]), colour)
+-		menu_text(COL_REWARD, y, m.reward[t], colour)
+-		menu_text_right(COL_BOX_END, y, status, colour)
++		menu_text(COL_REWARD, y, reward_name(m, t), colour)
++		menu_text_right(COL_BOX_END, y, tr(status), colour)
+ 	}
+-	menu_text(COL_BOX, ROW_BONUS, "Level-up bonus")
++	menu_text(COL_BOX, ROW_BONUS, tr("Level-up bonus"))
+ 	bonus_heads(COL_BOX_STAT_END, ROW_BONUS + MENU_LINE_H)
+ 	bonus_cells(i, COL_BOX_STAT_END, ROW_BONUS + 2 * MENU_LINE_H)
+ }
 diff --git a/port/src/qol/menu_draw.odin b/port/src/qol/menu_draw.odin
 index c8dba18..47f9eff 100644
 --- a/port/src/qol/menu_draw.odin
@@ -3891,8 +4255,21 @@ index a96d8cd..38a91eb 100644
  }
  
  // The leader's layer of the collision grid; ok false when the map block
+diff --git a/port/src/qol/moods.odin b/port/src/qol/moods.odin
+index 18f2c89..523adae 100644
+--- a/port/src/qol/moods.odin
++++ b/port/src/qol/moods.odin
+@@ -457,7 +457,7 @@ moods_draws :: proc() -> bool {
+ moods_draw :: proc() {
+ 	s := &moods.slots[moods.shown_slot]
+ 	buf: [32]u8
+-	text := fmt.bprintf(buf[:], "%s %s", string(s.name[:s.len]), MOOD_TEXT[moods.shown])
++	text := fmt.bprintf(buf[:], "%s %s", string(s.name[:s.len]), tr(MOOD_TEXT[moods.shown]))
+ 	menu_window(BOX_X, BOX_Y, menu_text_width(text) + 2 * BOX_PAD, 2 * BOX_PAD + MENU_LINE_H)
+ 	menu_text(BOX_X + BOX_PAD, BOX_Y + BOX_PAD, text, MOOD_COLOUR[moods.shown])
+ }
 diff --git a/port/src/qol/options.odin b/port/src/qol/options.odin
-index d5e4fea..c3a5cc5 100644
+index d5e4fea..2ec585e 100644
 --- a/port/src/qol/options.odin
 +++ b/port/src/qol/options.odin
 @@ -36,6 +36,8 @@ Options_Page :: enum u8 {
@@ -4096,6 +4473,15 @@ index d5e4fea..c3a5cc5 100644
  		return false
  	}
  	return true
+@@ -325,7 +421,7 @@ option_toggles :: proc(o: Option) -> bool {
+ @(private = "file")
+ apply_window :: proc() {
+ 	if !host.window_apply(config.window) {
+-		host.osd_toast("Display change failed")
++		host.osd_toast(say("Nao consegui mudar a tela", "Display change failed"))
+ 	}
+ }
+ 
 @@ -346,7 +442,18 @@ apply_effects :: proc() {
  	render.smooth_textures = config.window_smooth_textures
  	render.bloom_effects = config.window_bloom_effects
@@ -4115,6 +4501,58 @@ index d5e4fea..c3a5cc5 100644
  }
  
  @(private = "file")
+diff --git a/port/src/qol/options_screen.odin b/port/src/qol/options_screen.odin
+index efb7242..feeb3de 100644
+--- a/port/src/qol/options_screen.odin
++++ b/port/src/qol/options_screen.odin
+@@ -375,7 +375,7 @@ options_screen_save :: proc() {
+ 		dirty ||= c
+ 	}
+ 	if dirty && !options_save(screen.changed[:]) {
+-		host.osd_toast("Settings not saved")
++		host.osd_toast(say("Os ajustes nao foram salvos", "Settings not saved"))
+ 		return
+ 	}
+ 	screen.changed = {}
+@@ -415,7 +415,7 @@ options_screen_draw :: proc(rec: u32) {
+ 	game_routine(CURSOR_DRAW, {u32(x + at.x), u32(cy + at.y), size.x, size.y, open - 1})
+ 	if r := screen.rows[screen.row]; r.option >= 0 {
+ 		info := INFO_AT
+-		menu_text(info.x, info.y, menu_text_fit(options[r.option].help, INFO_W))
++		menu_text(info.x, info.y, menu_text_fit(tr(options[r.option].help), INFO_W))
+ 	}
+ }
+ 
+@@ -458,11 +458,11 @@ game_row_draw :: proc(row: Game_Row, x, ry: int, lit: bool) {
+ 		names, span := TEXT_LABELS, TEXT_SPAN
+ 		room := span[1] - span[0]
+ 		for n in names {
+-			room -= menu_text_width(n)
++			room -= menu_text_width(tr(n))
+ 		}
+ 		cx := x + span[0]
+ 		for k in 0 ..< TEXT_CHOICES {
+-			cx = menu_text(cx, ry, names[k], int(choice_colour(t == k, lit)))
++			cx = menu_text(cx, ry, tr(names[k]), int(choice_colour(t == k, lit)))
+ 			cx += max(room, 0) / (TEXT_CHOICES - 1)
+ 		}
+ 	} else {
+@@ -476,13 +476,13 @@ game_row_draw :: proc(row: Game_Row, x, ry: int, lit: bool) {
+ 
+ @(private = "file")
+ port_row_draw :: proc(o: Option, x, ry: int, lit: bool) {
+-	menu_text(x + LABEL_X, ry, menu_text_fit(o.label, LABEL_W))
++	menu_text(x + LABEL_X, ry, menu_text_fit(tr(o.label), LABEL_W))
+ 	if b, ok := o.value.(^bool); ok {
+ 		tx := TOGGLE_X
+ 		game_text(x + tx[0], ry, GAME_CHOICE_LABEL[setting_overlay] + TOGGLE_OFF, choice_colour(!b^, lit))
+ 		game_text(x + tx[1], ry, GAME_CHOICE_LABEL[setting_overlay] + TOGGLE_ON, choice_colour(b^, lit))
+ 	} else {
+-		menu_text(x + VALUE_X, ry, option_text(o), int(choice_colour(true, lit)))
++		menu_text(x + VALUE_X, ry, tr(option_text(o)), int(choice_colour(true, lit)))
+ 	}
+ 	line_draw(x + CHOICE_LINE[0], x + CHOICE_LINE[1], ry + LINE_BELOW, LINE_STYLE)
+ }
 diff --git a/port/src/qol/photo.odin b/port/src/qol/photo.odin
 new file mode 100644
 index 0000000..fd06b4c
@@ -4653,6 +5091,56 @@ index 6e2434f..dbab89e 100644
  		save.saved_map = map_id
  	}
  	if map_id == save.saved_map || now - save.control_at < AUTOSAVE_SETTLE {
+diff --git a/port/src/qol/setting_menu.odin b/port/src/qol/setting_menu.odin
+index e42321f..af63b0c 100644
+--- a/port/src/qol/setting_menu.odin
++++ b/port/src/qol/setting_menu.odin
+@@ -351,7 +351,7 @@ pages_close :: proc() {
+ 		dirty ||= c
+ 	}
+ 	if dirty && !options_save(setting.changed[:]) {
+-		host.osd_toast("Settings not saved")
++		host.osd_toast(say("Os ajustes nao foram salvos", "Settings not saved"))
+ 		return
+ 	}
+ 	setting.changed = {}
+@@ -511,13 +511,13 @@ windows_draw :: proc() {
+ 	if !single {
+ 		for p in Options_Page(0) ..= EXTRAS_LAST {
+ 			grey := setting.open && setting.on_options && p != page
+-			menu_text(x + LIST_X, row_y(y, int(p)), OPTIONS_PAGE_NAMES[p], grey ? MENU_GREY : MENU_WHITE)
++			menu_text(x + LIST_X, row_y(y, int(p)), tr(OPTIONS_PAGE_NAMES[p]), grey ? MENU_GREY : MENU_WHITE)
+ 		}
+ 	}
+ 	options_draw(page, ox, ow, y)
+ 	info := INFO_AT
+ 	if !setting.open || !setting.on_options {
+-		menu_text(info.x, info.y, single ? SCREEN_INFO : EXTRAS_INFO)
++		menu_text(info.x, info.y, tr(single ? SCREEN_INFO : EXTRAS_INFO))
+ 	}
+ 	if !setting.open {
+ 		return
+@@ -530,7 +530,7 @@ windows_draw :: proc() {
+ 		first, _ := options_on(page)
+ 		o := options[first + setting.row]
+ 		help := o.restart != nil && o.restart() ? RESTART_INFO : o.help
+-		menu_text(info.x, info.y, menu_text_fit(help, INFO_W))
++		menu_text(info.x, info.y, menu_text_fit(tr(help), INFO_W))
+ 		game_routine(CURSOR_DRAW, {u32(ox + 4), u32(row_y(y, setting.row) - 2), u32(ow - 8), CURSOR_H, 0})
+ 	}
+ }
+@@ -543,9 +543,9 @@ options_draw :: proc(page: Options_Page, x, w, y: int) {
+ 	for i in 0 ..< count {
+ 		o := options[first + i]
+ 		ry := row_y(y, i)
+-		value := option_text(o)
++		value := tr(option_text(o))
+ 		room := w - 2 * LIST_X - VALUE_GAP - menu_text_width(value)
+-		menu_text(x + LIST_X, ry, menu_text_fit(o.label, room))
++		menu_text(x + LIST_X, ry, menu_text_fit(tr(o.label), room))
+ 		pending := o.restart != nil && o.restart()
+ 		menu_text_right(x + w - LIST_X, ry, value, pending ? MENU_YELLOW : MENU_WHITE)
+ 	}
 diff --git a/port/src/qol/shadows.odin b/port/src/qol/shadows.odin
 new file mode 100644
 index 0000000..046bf91
@@ -5215,6 +5703,487 @@ index e12103e..80c0a20 100644
  		// Frame numbers start at 1.
  		t := f32(max(frame, 1) - 1) / MOVIE_FPS
  		for l in OPENING_LINES {
+diff --git a/port/src/qol/teacher.odin b/port/src/qol/teacher.odin
+index 1cd478b..bb95027 100644
+--- a/port/src/qol/teacher.odin
++++ b/port/src/qol/teacher.odin
+@@ -18,7 +18,6 @@
+ package qol
+ 
+ import "core:fmt"
+-import "core:strings"
+ 
+ import cpu "ps:psx/cpu"
+ import render "ps:psx/render"
+@@ -516,14 +515,14 @@ teacher_journal :: proc() -> string {
+ 	line: string
+ 	switch {
+ 	case last < 0:
+-		return fmt.tprintf("A dog in %s is said to teach magic combos.", towns[0].town)
++		return fmt.tprintf(tr("A dog in %s is said to teach magic combos."), towns[0].town)
+ 	case last == n - 1:
+-		line = fmt.tprintf("Last seen in %s. He has taught every combo he knows.", towns[last].town)
++		line = fmt.tprintf(tr("Last seen in %s. He has taught every combo he knows."), towns[last].town)
+ 	case:
+-		line = fmt.tprintf("Last seen in %s. He is moving on to %s.", towns[last].town, towns[last + 1].town)
++		line = fmt.tprintf(tr("Last seen in %s. He is moving on to %s."), towns[last].town, towns[last + 1].town)
+ 	}
+ 	if scene != "" {
+-		line = fmt.tprintf("%s He roams the wilds too: try %s.", line, scene)
++		line = fmt.tprintf(tr("%s He roams the wilds too: try %s."), line, tr(scene))
+ 	}
+ 	return line
+ }
+@@ -539,66 +538,31 @@ lesson_text :: proc(s: Stop) -> u32 {
+ 			at^ += 1
+ 		}
+ 	}
+-	say :: proc(at: ^u32, text: string) {
++	write :: proc(at: ^u32, text: string) { // 01 a line, 02 a page
+ 		for i in 0 ..< len(text) {
+ 			put(at, text[i])
+ 		}
+ 	}
+ 	put(&at, FACE, s.face[0], s.face[1])
+-	say(&at, "\"")
++	write(&at, "\"")
+ 	if lesson_known(s) {
+-		say(&at, "Arf! Keep at it.")
+-		put(&at, LINE)
+-		say(&at, "Find me again")
+-		put(&at, LINE)
+-		say(&at, "down the road.")
++		write(&at, say_game("Au! Não desista.\x01A gente se vê\x01pela estrada.", "Arf! Keep at it.\x01Find me again\x01down the road."))
+ 	} else if s.level == 0 {
+-		// The recipe reads "Who, after First then Second".
+-		name, recipe, bits := special(s.special)
+-		who, _, after := strings.partition(recipe, ", after ")
+-		first, _, second := strings.partition(after, " then ")
+-		say(&at, "Arf! I know a trick")
+-		put(&at, LINE)
+-		say(&at, fmt.tprintf("for %s:", who))
+-		put(&at, LINE)
+-		say(&at, fmt.tprintf("%s.", name))
+-		put(&at, PAGE)
+-		say(&at, fmt.tprintf("%s can make it", who))
+-		put(&at, LINE)
+-		say(&at, fmt.tprintf("after %s then", first))
+-		put(&at, LINE)
+-		say(&at, fmt.tprintf("%s.", second))
++		name, r, bits := special(s.special)
++		write(&at, fmt.tprintf(say_game("Au! Conheço um truque\x01para %s:\x01%s.\x02", "Arf! I know a trick\x01for %s:\x01%s.\x02"), r.who, name))
++		write(&at, fmt.tprintf(say_game("%s consegue usar\x01depois de %s\x01e %s.", "%s can make it\x01after %s then\x01%s."), r.who, tr(r.first), tr(r.second)))
+ 		combos_add(bits)
+ 	} else {
+-		say(&at, "Arf! I teach magic")
+-		put(&at, LINE)
+-		say(&at, "combos to travelers.")
+-		put(&at, PAGE)
+-		say(&at, "Cast two spells in")
+-		put(&at, LINE)
+-		say(&at, "a row and they may")
+-		put(&at, LINE)
+-		say(&at, "join into one.")
+-		put(&at, PAGE)
+-		say(&at, "The second element")
+-		put(&at, LINE)
+-		say(&at, "follows the first:")
+-		put(&at, LINE)
+-		say(&at, "Fire, Wind, Water,")
+-		put(&at, PAGE)
+-		say(&at, "Earth, then Fire.")
+-		put(&at, LINE)
+-		say(&at, fmt.tprintf("Level %d spells make", s.level))
+-		put(&at, LINE)
+-		say(&at, "these combos:")
++		write(&at, say_game("Au! Ensino combos de\x01magia a viajantes.\x02Use duas magias\x01seguidas e elas podem\x01virar uma só.\x02O segundo elemento\x01vem logo depois do\x01primeiro: Fogo, Vento,\x02Agua, Terra e Fogo.\x01", "Arf! I teach magic\x01combos to travelers.\x02Cast two spells in\x01a row and they may\x01join into one.\x02The second element\x01follows the first:\x01Fire, Wind, Water,\x02Earth, then Fire.\x01"))
++		write(&at, fmt.tprintf(say_game("Magias de nível %d\x01fazem estes combos:", "Level %d spells make\x01these combos:"), s.level))
+ 		// Two names to a page: the longest pair still fits a line each.
+ 		for family in 0 ..< 4 {
+ 			put(&at, PAGE if family % 2 == 0 else LINE)
+-			say(&at, combo_name(family * 4 + s.level - 1))
++			write(&at, combo_name(family * 4 + s.level - 1))
+ 		}
+ 		combos_add(lesson_bits(s))
+ 	}
+-	say(&at, "\"")
++	write(&at, "\"")
+ 	put(&at, END)
+ 	return TEXT_AT
+ }
+diff --git a/port/src/qol/text_pt.odin b/port/src/qol/text_pt.odin
+new file mode 100644
+index 0000000..1a8a940
+--- /dev/null
++++ b/port/src/qol/text_pt.odin
+@@ -0,0 +1,367 @@
++// The port's own menus in Portuguese (not a game feature): what they write in
++// English, and how it reads in the letters of a Portuguese disc's font. The
++// accents are that disc's (pt, debug.odin); names of skills and items come
++// from the disc itself wherever it holds them.
++package qol
++
++@(private = "file")
++TEXT_PT := [?][2]string {
++	// Extras pages.
++	{"Field", "Campo"},
++	{"Battle", "Batalha"},
++	{"Balance", "Regras"},
++	{"Enemies", "Inimigos"},
++	{"Pace", "Ritmo"},
++	{"System", "Sistema"},
++	{"Look", "Visual"},
++	{"Air", "Clima"},
++	{"Display", "Tela"},
++	{"Options of this port", "Opções do Breath of Embers"},
++	{"Window, scale and frame rate", "Janela, escala e quadros por segundo"},
++	{"Restart to apply.", "Vale depois de reiniciar o jogo."},
++	// Values.
++	{"On", "Sim"},
++	{"Off", "Não"},
++	{"Fit", "Ajustar"},
++	{"Integer", "Inteira"},
++	{"Sharp", "Nítido"},
++	{"Smooth", "Liso"},
++	{"Fine", "Definido"},
++	{"Classic", "Clássico"},
++	{"Night", "Noite"},
++	{"Clear", "Limpo"},
++	{"Map's", "Do mapa"},
++	{"Dawn", "Amanhecer"},
++	{"Day", "Dia"},
++	{"Dusk", "Entardecer"},
++	{"Cycle", "Ciclo"},
++	{"Rain", "Chuva"},
++	{"Snow", "Neve"},
++	{"Changing", "Muda só"},
++	{"Aware", "Atento"},
++	{"Smart", "Esperto"},
++	{"Clever", "Astuto"},
++	{"Tactical", "Tático"},
++	{"Cunning", "Ardiloso"},
++	{"Ruthless", "Cruel"},
++	{"Mastermind", "Gênio"},
++	{"Inn", "Pousada"},
++	{"Camp", "Campo"},
++	{"Portugues", "Português"},
++	{"English", "Inglês"},
++	{"Custom", "Própria"},
++	{"Default", "Padrão"},
++	// Field.
++	{"Encounters", "Encontros"},
++	{"Random battles: 0 none, x2 double", "Lutas ao acaso: 0 nada, x2 o dobro"},
++	{"Minimap", "Minimapa"},
++	{"Corner map; Select toggles it", "Mapa no canto; Select liga e desliga"},
++	{"Quick doors", "Porta rápida"},
++	{"Rooms seen before open with no load", "Sala já visitada abre sem carregar"},
++	{"Dengeki", "Dengeki"},
++	{"Cut store south-west of Mt. Glom", "Loja cortada, sudoeste do Mt. Glom"},
++	{"Cut goods", "Itens extras"},
++	{"Shops sell items the US release never gives", "Lojas vendem itens que nunca saíram"},
++	{"Combo dog", "Cão mestre"},
++	{"A dog in towns teaches magic combos", "Um cão nas cidades ensina combos"},
++	{"Combo training", "Treino"},
++	{"Combos performed chain more often, then always", "Combo bem usado acaba saindo sempre"},
++	{"Quick start", "Andar já"},
++	{"Walk on the first frame held", "Anda assim que você aperta"},
++	// Battle.
++	{"Speed", "Velocidade"},
++	{"Real-time speed of battles", "Velocidade das batalhas"},
++	{"Quick turns", "Turno rápido"},
++	{"No wait between actions", "Sem espera entre as ações"},
++	{"Quick idle", "Pausa rápida"},
++	{"No wait while a round only idles", "Sem espera quando nada acontece"},
++	{"Quick victory", "Vitória já"},
++	{"Short counts; results go on by themselves", "Contagem curta; segue sozinho"},
++	{"Numbers", "Números"},
++	{"Damage and healing numbers", "Números de dano e de cura"},
++	{"Sure learn", "Aprender já"},
++	{"Seeing an enemy skill learns it, no Guard", "Ver o golpe já ensina, sem defender"},
++	{"Guard AP", "Defesa e AP"},
++	{"Guarding a round regains a fifth of max AP", "Defender devolve um quinto do AP"},
++	{"Examine", "Examinar"},
++	{"List enemy skills to learn at battle start", "O que dá para aprender nesta luta"},
++	{"Identify", "Identificar"},
++	{"Scias knows Identify (enemy data) from level 3", "Scias já sabe Identificar no nível 3"},
++	{"Combo menu", "Menu combo"},
++	{"Combos in Special's Magic list (or Select) set up a combo", "Combos na lista de magias, ou Select"},
++	// Balance.
++	{"EXP", "EXP"},
++	{"EXP from battles: 0 none, x2 double", "EXP das lutas: 0 nada, x2 o dobro"},
++	{"Zenny", "Zenny"},
++	{"Zenny from battles: 0 none, x2 double", "Zenny das lutas: 0 nada, x2 o dobro"},
++	{"Dmg dealt", "Seu dano"},
++	{"Damage the party deals", "Dano que o grupo causa"},
++	{"Dmg taken", "Dano deles"},
++	{"Damage the party takes", "Dano que o grupo sofre"},
++	{"Debuffs", "Efeitos"},
++	{"Chance party status effects land on enemies", "Chance de o efeito pegar no inimigo"},
++	{"KO HP loss", "Queda"},
++	{"KO costs max HP until an inn, or a camp", "Cair tira HP máximo até descansar"},
++	{"Timed attacks", "Golpe exato"},
++	{"Press as an attack lands for bonus damage", "Aperte no impacto: mais dano"},
++	{"Parry", "Aparar"},
++	{"Press as an enemy attack lands to block it", "Aperte quando o golpe chegar"},
++	{"Rebalance", "Reequilibrar"},
++	{"Tougher enemies, magic pays, less late cash", "Inimigo mais forte, magia vale mais"},
++	// Enemies.
++	{"Enemy AI", "Astúcia"},
++	{"Enemy smarts: targets, heals, elements, buffs", "O quanto os inimigos pensam na luta"},
++	{"By strength", "Pela força"},
++	{"Tougher enemies think harder, up to Enemy AI", "Inimigo mais forte pensa melhor"},
++	{"Moods", "Humor"},
++	{"Enemy personalities react to how the fight goes", "Inimigos reagem ao rumo da luta"},
++	// Pace.
++	{"Fast loads", "Carga rápida"},
++	{"Skip loads behind a still screen", "Pula a espera com a tela parada"},
++	{"Skip black", "Pular preto"},
++	{"Full speed while the screen is black", "Acelera enquanto a tela está preta"},
++	{"Fast fwd", "Avanço"},
++	{"Times faster F8 or the right stick's press runs", "Quanto o F8 (ou o R3) acelera"},
++	{"Minigames", "Minijogos"},
++	{"Fishing, Sandflier hunt and Kecak", "Pesca, caça no Sandflier e Kecak"},
++	{"Skip seen", "Pular vistas"},
++	{"Hurry through skill cinematics seen once", "Acelera a cena de golpe já vista"},
++	// System.
++	{"Save anywhere", "Salvar livre"},
++	{"The camp menu's Save works everywhere", "O Salvar do menu vale em todo lugar"},
++	{"Autosave", "Autosalvar"},
++	{"Save on each new map, to card 2", "Salva a cada mapa, no cartão 2"},
++	{"Auto slot", "Vaga"},
++	{"Save number autosave uses on card 2", "Vaga do cartão 2 que ele usa"},
++	{"Masters", "Mestres"},
++	{"Masters command in the camp menu", "Comando Mestres no menu"},
++	{"Master alerts", "Avisos"},
++	{"Notice when a master can teach", "Avisa quando um mestre pode ensinar"},
++	{"Language", "Idioma"},
++	{"Language of the debug menu (F10) and the port's notices", "Idioma destes menus, do F10 e avisos"},
++	{"Gear text", "Descrições"},
++	{"Gear descriptions show hidden effects", "Mostra os efeitos escondidos"},
++	{"Windows", "Janelas"},
++	{"Look of the menus: classic, night or clear", "O papel dos menus: três estilos"},
++	// Look.
++	{"Widescreen", "Tela larga"},
++	{"16:9, showing more at the sides", "16:9, com mais cenário dos lados"},
++	{"Focus", "Foco"},
++	{"Soften what stands far from the leader", "Desfoca o que está longe do líder"},
++	{"Grade", "Cor do lugar"},
++	{"Colour each town as its light", "Cada cidade com a cor da sua luz"},
++	{"Vignette", "Vinheta"},
++	{"Darken the corners of the field", "Escurece os cantos do campo"},
++	{"HD art", "Menus em HD"},
++	{"Menus and text redrawn in high resolution", "Menus e letras em alta resolução"},
++	{"Shadows", "Sombras"},
++	{"People cast their own shape on the ground", "Cada um projeta a sua silhueta"},
++	{"Shadow dark", "Escurecer"},
++	{"How dark the cast shadows are", "O quanto a sombra escurece"},
++	{"Shadow soft", "Maciez"},
++	{"How soft their edge is", "O quanto a borda é macia"},
++	{"Scanlines", "Scanlines"},
++	{"A television's lines over the picture", "As linhas de uma TV de tubo"},
++	{"Subtitles", "Legendas"},
++	{"English lines in the opening movie", "As falas do filme de abertura"},
++	// HD-2D.
++	{"Light, air and a lens over the scene", "Luz, ar e lente sobre a cena"},
++	{"HD maps", "Mapas em HD"},
++	{"The world's textures in high resolution", "Texturas do mundo em alta resolução"},
++	{"HD sprites", "Bonecos HD"},
++	{"People and monsters redrawn finer", "Pessoas e monstros mais definidos"},
++	{"Sprite style", "Traço"},
++	{"The game's pixels, finer ones, or smooth", "Pixel do jogo, mais fino, ou liso"},
++	{"Sprite depth", "Volume"},
++	{"Light and shade that give people and monsters volume", "Luz e sombra que dão volume"},
++	{"Sprite lines", "Contorno"},
++	{"HD sprites with their lines drawn in", "Bonecos com o contorno marcado"},
++	{"HD movie", "Filme em HD"},
++	{"The opening movie in high resolution", "O filme de abertura em alta resolução"},
++	// Air.
++	{"Particles", "Partículas"},
++	{"Leaves, sand, embers: each place its own", "Folhas, areia, brasas de cada lugar"},
++	{"Sun rays", "Raios de sol"},
++	{"Light between clouds, seen in the air", "A luz entre as nuvens, vista no ar"},
++	{"Contact shade", "Cantos"},
++	{"Shade where things meet", "Sombra onde as coisas se encostam"},
++	{"Hour", "Hora"},
++	{"Outdoor light: the map's, or an hour's", "Luz de fora: a do mapa ou a da hora"},
++	{"Weather", "Tempo"},
++	{"Outdoors: each place's, or your choice", "O de cada lugar, ou o que quiser"},
++	{"Water", "Agua"},
++	{"Water mirrors what stands over it", "A água reflete o que está em cima"},
++	{"Hit effects", "Impacto"},
++	{"Sparks, a flash and a shake at a blow", "Faísca, clarão e tremor no golpe"},
++	// Display.
++	{"Fullscreen", "Tela cheia"},
++	{"Fill the screen (F11 also toggles)", "Ocupa a tela toda (ou aperte F11)"},
++	{"Scale", "Escala"},
++	{"Fit, or whole multiples of 640x480", "Ajustada, ou múltiplos de 640x480"},
++	{"Detail", "Detalhe"},
++	{"Draw the scene at 1, 2 or 4x resolution", "Desenha a cena em 1, 2 ou 4 vezes"},
++	{"Filter", "Filtro"},
++	{"Sharp pixels, or smoothed", "Pixel nítido ou suavizado"},
++	{"Auto pause", "Pausa sozinho"},
++	{"Pause while another window is active", "Pausa quando você muda de janela"},
++	{"60 fps", "60 quadros"},
++	{"Draw in-between frames: 60 fps motion", "Movimento a 60 quadros por segundo"},
++	{"GPU draw", "Placa de vídeo"},
++	{"Draw on the graphics card: smoother", "Desenha na placa: mais fluido"},
++	{"Soft FX", "Efeito macio"},
++	{"Soften see-through effect textures", "Suaviza os efeitos transparentes"},
++	{"Soft texels", "Textura macia"},
++	{"Smooth texel edges of the world and people", "Suaviza a borda dos pixels"},
++	{"Glow FX", "Brilho"},
++	{"Light around glowing effects", "Luz em volta do que brilha"},
++	// Rows of the game's Options screen.
++	{"Latency", "Atraso"},
++	{"Lower answers sooner; raise if crackly", "Menos: som na hora. Suba se chiar"},
++	{"Instant", "Na hora"},
++	{"Show each page of a message at once", "Mostra a fala inteira de uma vez"},
++	{"Hold msg", "Segurar"},
++	{"Holding confirm turns the pages", "Segurar o botão passa as falas"},
++	{"Analog", "Andar"},
++	{"Left stick walks at its exact angle", "Anda no ângulo exato da alavanca"},
++	{"Run tilt", "Inclinar"},
++	{"Stick tilt that runs; lighter walks", "Quanto inclinar para correr"},
++	{"Turn", "Giro"},
++	{"Speed of the L1/R1 camera turn", "Velocidade do giro com L1/R1"},
++	{"Spin", "Girar"},
++	{"Keep turning while L1/R1 is held", "Segue girando com L1/R1 apertado"},
++	{"R-stick", "Alav. R"},
++	{"Right stick turns the camera", "A alavanca direita gira a câmera"},
++	{"R speed", "Vel. R"},
++	{"Degrees per second at full tilt", "Graus por segundo, toda inclinada"},
++	{"All maps", "Tudo"},
++	{"Free turning on fixed-angle maps too", "Gira livre também em mapa fixo"},
++	{"Mouse", "Mouse"},
++	{"Right-button drag turns the camera", "Arrastar com o botão direito gira"},
++	{"M speed", "Vel. M"},
++	{"Degrees per pixel of drag", "Graus por pixel arrastado"},
++	{"M menus", "M menu"},
++	{"Pointer picks menu rows", "O ponteiro escolhe nos menus"},
++	{"Shake", "Tremor"},
++	{"Camera shake of attacks and events", "Tremor da câmera em golpes e cenas"},
++	{"3rd cam", "3a pes."},
++	{"Camera follows behind the leader on the field", "A câmera segue atrás do líder"},
++	// Buttons screen.
++	{"Device", "Aparelho"},
++	{"Controller", "Controle"},
++	{"Keyboard", "Teclado"},
++	{"Scheme", "Esquema"},
++	{"Confirm", "Confirmar"},
++	{"Cancel", "Cancelar"},
++	{"Action", "Ação"},
++	{"Dash", "Correr"},
++	{"Turn R", "Girar dir."},
++	{"Turn L", "Girar esq."},
++	{"Rank R", "Fila dir."},
++	{"Rank L", "Fila esq."},
++	{"Up", "Cima"},
++	{"Down", "Baixo"},
++	{"Left", "Esquerda"},
++	{"Right", "Direita"},
++	{"Cross", "Xis"},
++	{"Circle", "Bola"},
++	{"Square", "Quadrado"},
++	{"Triangle", "Triângulo"},
++	{"Move", "Andar"},
++	{"Help", "Ajuda"},
++	{"Press a button", "Aperte um botão"},
++	{"Press a key", "Aperte a tecla"},
++	{"Press the key or mouse button", "Aperte a tecla ou o botão do mouse"},
++	{"to move it to this button.", "que vai valer por este botão."},
++	{"Press the button for this action.", "Aperte o botão para esta ação."},
++	{"Controller or keyboard and mouse.", "Controle, ou teclado e mouse."},
++	{"(Use Right/Left to switch.)", "(Troque com Direita/Esquerda.)"},
++	{"Default or your own keys.", "As teclas padrão ou as suas."},
++	{"Type 1-4 or your own layout.", "Tipo 1 a 4, ou o seu arranjo."},
++	{"(Use Right/Left to select.)", "(Escolha com Direita/Esquerda.)"},
++	{"Confirm: add a key or button.", "Confirmar: junta tecla ou botão."},
++	{"Square: clear this button.", "Quadrado: limpa este botão."},
++	{"Confirm, then press a button.", "Confirme e aperte um botão."},
++	// Masters.
++	{"best combo hits", "hits num combo"},
++	{"hours played", "horas de jogo"},
++	{"battles fought", "lutas feitas"},
++	{"enemy species", "tipos de inimigo"},
++	{"faeries", "fadas"},
++	{"fishing points", "pontos pesca"},
++	{"kinds of items", "tipos de item"},
++	{"best combo dmg", "dano num combo"},
++	{"Ryu's level", "nível do Ryu"},
++	{"ball rank", "nível da bola"},
++	{"best hit dmg", "dano num golpe"},
++	{"Ring of Ice", "AnelDeGelo"},
++	{"Spanner", "ChaveInglesa"},
++	{"Master's Rod", "Profissional"},
++	{"Up/Down", "Cima/Baixo"},
++	{"Not met yet.", "Ainda não conhecido."},
++	{"Pupil", "Aluno"},
++	{"none", "nenhum"},
++	{"Counts", "Conta"},
++	{"Have", "Tem"},
++	{"Need", "Pede"},
++	{"Reward", "Prêmio"},
++	{"given", "dado"},
++	{"ready", "pronto"},
++	{"met", "certo"},
++	{"Level-up bonus", "Bônus ao subir de nível"},
++	{"Slow", "Lento"},
++	{"Nrml", "Méd"},
++	{"Fast", "Ráp"},
++	{"Inst", "Já"},
++	{"%s has %s for %s", "%s tem %s para %s"},
++	// Combos.
++	{"Fire", "Fogo"},
++	{"Wind", "Vento"},
++	{"Earth", "Terra"},
++	{"%s, then %s", "%s, depois %s"},
++	{"%s, after %s then %s", "%s, após %s e %s"},
++	{COMBOS_INTRO, "O elemento da segunda magia tem que vir depois do da primeira: Fogo, Vento, Agua, Terra, e Fogo de novo. O nível da segunda magia (1 a 3) é o do combo; o nível 4 pede a magia mais forte do Fou-Lu em segundo."},
++	{"Skills right after a combo", "Golpes logo após um combo"},
++	{"Up/Down  Left/Right: Journal", "Cima/Baixo  Esq./Dir.: Diário"},
++	{"Up/Down  Left/Right: Journal, Masters", "Cima/Baixo  Esq./Dir.: Diário, Mestres"},
++	{"No combo is ready.", "Nenhum combo pronto."},
++	{"Mastery %d/%d", "Domínio %d/%d"},
++	{"%s: %s, then %s: %s", "%s: %s, depois %s: %s"},
++	{"Up/Down  Left/Right: target", "Cima/Baixo  Esq./Dir.: alvo"},
++	// Battle notices.
++	{"Good", "Bom"},
++	{"Perfect!", "Perfeito!"},
++	{"gets cocky", "ficou confiante"},
++	{"grows wary", "ficou cauteloso"},
++	{"is enraged!", "se enfureceu!"},
++	{"is desperate!", "se desesperou!"},
++	{"Dragon", "Dragão"},
++	// The dog of the combos.
++	{"a house in the woods", "uma casa na mata"},
++	{"a desert camp", "um acampamento no deserto"},
++	{"a forest path", "uma trilha na floresta"},
++	{"a beach", "uma praia"},
++	{"A dog in %s is said to teach magic combos.", "Dizem que um cão em %s ensina combos de magia."},
++	{"Last seen in %s. He has taught every combo he knows.", "Visto por último em %s. Já ensinou todos os combos que sabe."},
++	{"Last seen in %s. He is moving on to %s.", "Visto por último em %s. Está a caminho de %s."},
++	{"%s He roams the wilds too: try %s.", "%s Também anda pelo mato: procure %s."},
++}
++
++@(private = "file")
++table: map[string]string // in the font's letters, filled on first use
++
++// A line of the port's own, in the language spoken and the font's letters;
++// one with no translation stays as it is.
++@(private)
++tr :: proc(en: string) -> string {
++	if say("pt", "en") == "en" {
++		return en
++	}
++	if table == nil {
++		table = make(map[string]string, 2 * len(TEXT_PT), context.allocator)
++		for l in TEXT_PT {
++			assert(l[0] not_in table || table[l[0]] == pt(l[1]), "two translations of one line")
++			table[l[0]] = pt(l[1], context.allocator)
++		}
++	}
++	return table[en] or_else en
++}
 diff --git a/port/src/qol/third_person.odin b/port/src/qol/third_person.odin
 index 8e3217a..211ea6a 100644
 --- a/port/src/qol/third_person.odin
@@ -5301,6 +6270,19 @@ index 8e3217a..211ea6a 100644
  	cpu.sb(sprite + SPRITE_SCALED, scaled)
  	cpu.sw(sprite + SPRITE_SCALE_X, sx)
  	cpu.sw(sprite + SPRITE_SCALE_Y, sy)
+diff --git a/port/src/qol/timed.odin b/port/src/qol/timed.odin
+index 3fc72c6..c6a3d7f 100644
+--- a/port/src/qol/timed.odin
++++ b/port/src/qol/timed.odin
+@@ -317,7 +317,7 @@ timed_draw :: proc() {
+ 		cue_square(CUE_HALF + left * CUE_STEP, CUE_WHITE)
+ 	}
+ 	if cpu.lw(GAME_FRAME) < timed.result_till && timed.result != .Miss {
+-		text := GRADE_TEXT[timed.result]
++		text := tr(GRADE_TEXT[timed.result])
+ 		menu_text(CUE_X - menu_text_width(text) / 2, CUE_Y + CUE_HALF + 4, text, MENU_YELLOW if timed.result == .Perfect else MENU_WHITE)
+ 	}
+ }
 diff --git a/port/src/qol/tracker.odin b/port/src/qol/tracker.odin
 index 68b2760..fb8953c 100644
 --- a/port/src/qol/tracker.odin
@@ -5533,6 +6515,172 @@ index e745a9a..a795a93 100644
 +	m := cpu.lhu(GAME_MODE)
 +	return m == MODE_CAMP || m == MODE_SHOP
 +}
+diff --git a/port/src/qol/village.odin b/port/src/qol/village.odin
+index e914873..1b980c3 100644
+--- a/port/src/qol/village.odin
++++ b/port/src/qol/village.odin
+@@ -43,80 +43,81 @@ BANK_MAX :: 0x6c00
+ Village_Line :: struct {
+ 	disc: u16, // offset of the Japanese message in the disc's bank
+ 	text: string,
++	pt:   string, // in Portuguese; empty: the same
+ }
+ 
+ @(private = "file")
+ VILLAGE_TEXT :: [?]Village_Line {
+-	{0x200, "Noritake's Town"},
+-	{0x20a, "(talk)"},
+-	{0x20e, "\x1c\x00\"Want to buy something?\"\x14\x85\x0c\x93Buy\x01Sell\x01Never mind"},
+-	{0x22a, "\"Welcome!\"\x14\x85\x0c\x93Let's trade\x01Exchange prizes\x01Never mind"},
+-	{0x252, "\x1c\x00A Dragon God statue.\x14\x87\x0c\x93Rest\x01Save\x01Never mind"},
++	{0x200, "Noritake's Town", "Vila do Noritake"},
++	{0x20a, "(talk)", "(falar)"},
++	{0x20e, "\x1c\x00\"Want to buy something?\"\x14\x85\x0c\x93Buy\x01Sell\x01Never mind", "\x1c\x00\"Quer comprar algo?\"\x14\x85\x0c\x93Comprar\x01Vender\x01Nada não"},
++	{0x22a, "\"Welcome!\"\x14\x85\x0c\x93Let's trade\x01Exchange prizes\x01Never mind", "\"Seja bem-vindo!\"\x14\x85\x0c\x93Negociar\x01Trocar prêmios\x01Nada não"},
++	{0x252, "\x1c\x00A Dragon God statue.\x14\x87\x0c\x93Rest\x01Save\x01Never mind", "\x1c\x00Estátua do Deus Dragão.\x14\x87\x0c\x93Descansar\x01Salvar\x01Nada não"},
+ 	// Gyosil.
+-	{0x26f, "Gyosil\x01\"Whoo-ee!\x01Ya like fishin', bub?\x02Fishin' is what a man\x01lives for! Don'tcha\x01think so too, bub?\x02If ya like, I could\x01teach ya my tricks...\x02Whaddaya say?\x01Interested?\"\x14\x82\x0c\x92Sure am\x01Nah, not me"},
+-	{0x2f2, "\"Yee-haw! Let's get\x01right to it! I'll teach\x01ya my trick.\x02It's called \x05\x04Mind's Eye\x06,\x01an' it never misses\x01its mark!\x02With \x05\x04Mind's Eye\x06 ya get\x01a cool head that sits\x01tight till the fish bite.\x02Ain't that somethin'?\x01So, which o' you fellers\x01wants to learn it?\""},
+-	{0x39c, "\"...Let's see... When\x01yer fishin' rank hits\x01\x05\x02\x07\x00\x06, tell me, bub.\x02I'll give ya a real\x01special present\x01o' mine.\""},
+-	{0x3e0, "\"Pfah! Ya ain't got\x01enough fishin' skill!\x02Ya need at least\x01\x05\x02Rod Man\x06-level skill,\x01or it's no good!\""},
+-	{0x414, "\"I'm always right here,\x01so come on back!\""},
+-	{0x42c, "Gyosil\x01\"Whoo-ee!\x01Nice day again today!\""},
+-	{0x44a, "\"Hoo-wee, bub! Looks\x01like ya done a whole\x01lotta fishin'!\x02All right, here ya go:\x01\x05\x03\x07\x01\x06!\""},
+-	{0x488, "\"Now then...\x0b\x01aim fer \x05\x02\x07\x00\x06 next!\x02If ya keep at it, I'll\x01give ya somethin' good\x01again.\x0b\""},
+-	{0x4c7, "\"Well I'll be...\x0b\x01bub, ya done mastered\x01fishin' at last...\x02Yer a fine fisherman\x01now, one everybody'd\x01look up to.\""},
+-	{0x50f, "\"Bub, ya got some\x01business with me?\"\x14\x82\x0c\x93I'll follow ya\x01Can't follow ya\x01Nothin'"},
+-	{0x54e, "\"Got any other\x01business with me?\"\x14\x82\x0c\x93I'll follow ya\x01Can't follow ya\x01Nothin'"},
+-	{0x588, "\"You fellers all know\x01my \x05\x04Mind's Eye\x06.\""},
+-	{0x5a9, "\"All right...\x0b\x0b\x01I'm trustin' \x07\x02 with\x01my \x05\x04Mind's Eye\x06!\""},
+-	{0x5c8, "\"All right...\x0b\x0b\x01I'm trustin' you all\x01with my \x05\x04Mind's Eye\x06!\""},
+-	{0x5ea, "\"Pfah! Ain't none o' ya\x01got eyes fer my\x01\x05\x04Mind's Eye\x06...?\""},
+-	{0x609, "\"None o' you fellers\x01knows \x05\x04Mind's Eye\x06.\""},
+-	{0x628, "\"Aw shucks, now\x01\x07\x02 can't use\x01\x05\x04Mind's Eye\x06 no more.\""},
+-	{0x649, "\"Aw shucks, now you\x01fellers can't use\x01\x05\x04Mind's Eye\x06 no more.\""},
+-	{0x66d, "\"Heh! Don't go scarin'\x01me like that, bub!\""},
+-	{0x67e, "\"Well then, come see\x01me when ya reach\x01\x05\x02\x07\x00\x06.\x02When ya do, I'll give\x01ya my special\x01present!\""},
+-	{0x6b5, "Gyosil\x01\"Nice day again today!\""},
+-	{0x6cd, "Rod Man+"},
+-	{0x6d4, "Rod Master"},
+-	{0x6dc, "The Fish"},
+-	{0x6e4, "Not used here"},
+-	{0x6f3, "Not used here"},
+-	{0x702, "Ring of Ice"},
+-	{0x709, "Blue Note"},
+-	{0x710, "Master's Rod"},
+-	{0x717, "Not used here"},
+-	{0x726, "Not used here"},
++	{0x26f, "Gyosil\x01\"Whoo-ee!\x01Ya like fishin', bub?\x02Fishin' is what a man\x01lives for! Don'tcha\x01think so too, bub?\x02If ya like, I could\x01teach ya my tricks...\x02Whaddaya say?\x01Interested?\"\x14\x82\x0c\x92Sure am\x01Nah, not me", "Gyosil\x01\"Eita, sô!\x01Cê gosta de pescar?\x02Pescar é a vida de\x01um homem! Cê também\x01num acha, não?\x02Se ocê quiser, posso\x01ensinar meu segredo...\x02Que que cê me diz?\x01Interessa?\"\x14\x82\x0c\x92Opa, claro\x01Não, valeu"},
++	{0x2f2, "\"Yee-haw! Let's get\x01right to it! I'll teach\x01ya my trick.\x02It's called \x05\x04Mind's Eye\x06,\x01an' it never misses\x01its mark!\x02With \x05\x04Mind's Eye\x06 ya get\x01a cool head that sits\x01tight till the fish bite.\x02Ain't that somethin'?\x01So, which o' you fellers\x01wants to learn it?\"", "\"Êta! Então bora!\x01Vou ensinar procê\x01o meu segredo.\x02É o tal do \x05\x04GolpePreciso\x06,\x01que nunca erra\x01o alvo!\x02Com \x05\x04GolpePreciso\x06, ocê\x01fica de cabeça fria,\x01quieto até fisgar.\x02Num é bão demais?\x01E aí, qual d'ocês\x01quer aprender?\""},
++	{0x39c, "\"...Let's see... When\x01yer fishin' rank hits\x01\x05\x02\x07\x00\x06, tell me, bub.\x02I'll give ya a real\x01special present\x01o' mine.\"", "\"...Deixa eu ver...\x01Quando chegar a \x05\x02\x07\x00\x06\x01na pesca, me fala.\x02Vou te dar um\x01presente especial\x01de verdade.\""},
++	{0x3e0, "\"Pfah! Ya ain't got\x01enough fishin' skill!\x02Ya need at least\x01\x05\x02Rod Man\x06-level skill,\x01or it's no good!\"", "\"Ih! Cê ainda pesca\x01muito pouco, sô!\x02Tem que ser pelo menos\x01\x05\x02Rod Man\x06,\x01senão num dá!\""},
++	{0x414, "\"I'm always right here,\x01so come on back!\"", "\"Eu tô sempre aqui,\x01pode voltar!\""},
++	{0x42c, "Gyosil\x01\"Whoo-ee!\x01Nice day again today!\"", "Gyosil\x01\"Eita, sô!\x01Que dia bonito!\""},
++	{0x44a, "\"Hoo-wee, bub! Looks\x01like ya done a whole\x01lotta fishin'!\x02All right, here ya go:\x01\x05\x03\x07\x01\x06!\"", "\"Uai! Tô vendo que\x01ocê pescou um\x01bocado, hein!\x02Tá aqui, ó:\x01\x05\x03\x07\x01\x06!\""},
++	{0x488, "\"Now then...\x0b\x01aim fer \x05\x02\x07\x00\x06 next!\x02If ya keep at it, I'll\x01give ya somethin' good\x01again.\x0b\"", "\"Agora...\x0b\x01a meta é \x05\x02\x07\x00\x06!\x02Se continuar assim,\x01te dou outra coisa\x01boa.\x0b\""},
++	{0x4c7, "\"Well I'll be...\x0b\x01bub, ya done mastered\x01fishin' at last...\x02Yer a fine fisherman\x01now, one everybody'd\x01look up to.\"", "\"Mas olha só...\x0b\x01ocê virou mestre\x01da pesca, sô...\x02É um pescador de\x01respeito, daqueles\x01que todo mundo admira.\""},
++	{0x50f, "\"Bub, ya got some\x01business with me?\"\x14\x82\x0c\x93I'll follow ya\x01Can't follow ya\x01Nothin'", "\"Precisa de alguma\x01coisa comigo?\"\x14\x82\x0c\x93Vou te seguir\x01Vou parar\x01Nada não"},
++	{0x54e, "\"Got any other\x01business with me?\"\x14\x82\x0c\x93I'll follow ya\x01Can't follow ya\x01Nothin'", "\"Mais alguma\x01coisa?\"\x14\x82\x0c\x93Vou te seguir\x01Vou parar\x01Nada não"},
++	{0x588, "\"You fellers all know\x01my \x05\x04Mind's Eye\x06.\"", "\"Ocês tudo já sabe\x01o meu \x05\x04GolpePreciso\x06.\""},
++	{0x5a9, "\"All right...\x0b\x0b\x01I'm trustin' \x07\x02 with\x01my \x05\x04Mind's Eye\x06!\"", "\"Tá certo...\x0b\x0b\x01Confio a \x07\x02 o\x01meu \x05\x04GolpePreciso\x06!\""},
++	{0x5c8, "\"All right...\x0b\x0b\x01I'm trustin' you all\x01with my \x05\x04Mind's Eye\x06!\"", "\"Tá certo...\x0b\x0b\x01Confio a ocês tudo\x01o meu \x05\x04GolpePreciso\x06!\""},
++	{0x5ea, "\"Pfah! Ain't none o' ya\x01got eyes fer my\x01\x05\x04Mind's Eye\x06...?\"", "\"Ih! Ninguém tem olho\x01pro meu \x05\x04GolpePreciso\x06,\x01não...?\""},
++	{0x609, "\"None o' you fellers\x01knows \x05\x04Mind's Eye\x06.\"", "\"Nenhum d'ocês sabe\x01o \x05\x04GolpePreciso\x06.\""},
++	{0x628, "\"Aw shucks, now\x01\x07\x02 can't use\x01\x05\x04Mind's Eye\x06 no more.\"", "\"Ê, que pena...\x01\x07\x02 não usa mais\x01o \x05\x04GolpePreciso\x06.\""},
++	{0x649, "\"Aw shucks, now you\x01fellers can't use\x01\x05\x04Mind's Eye\x06 no more.\"", "\"Ê, que pena... Ocês\x01num usa mais o\x01\x05\x04GolpePreciso\x06.\""},
++	{0x66d, "\"Heh! Don't go scarin'\x01me like that, bub!\"", "\"Ê! Num me assusta\x01desse jeito, sô!\""},
++	{0x67e, "\"Well then, come see\x01me when ya reach\x01\x05\x02\x07\x00\x06.\x02When ya do, I'll give\x01ya my special\x01present!\"", "\"Então volta aqui\x01quando chegar a\x01\x05\x02\x07\x00\x06.\x02Aí eu te dou meu\x01presente especial!\""},
++	{0x6b5, "Gyosil\x01\"Nice day again today!\"", "Gyosil\x01\"Que dia bonito!\""},
++	{0x6cd, "Rod Man+", ""},
++	{0x6d4, "Rod Master", ""},
++	{0x6dc, "The Fish", ""},
++	{0x6e4, "Not used here", "Não usado"},
++	{0x6f3, "Not used here", "Não usado"},
++	{0x702, "Ring of Ice", "AnelDeGelo"},
++	{0x709, "Blue Note", ""},
++	{0x710, "Master's Rod", "Profissional"},
++	{0x717, "Not used here", "Não usado"},
++	{0x726, "Not used here", "Não usado"},
+ 	// Beito.
+-	{0x735, "Beito\x01\"Oh, hello there.\x02I've always lived here,\x01taking it nice and slow.\x02Meeting like this must\x01be fate... Want to take\x01life slow with me?\"\x14\x82\x0c\x82Yes\x01No"},
+-	{0x791, "\"Then from now on, let's\x01take it slow together.\x02So, who's going to\x01follow someone like me?\""},
+-	{0x7c5, "\"Check your play time,\x01and when it's past\x01\x05\x02\x07\x00\x06, tell me.\x02To friends like you,\x01I'll give a special\x01present of mine.\""},
+-	{0x809, "\"I see...\x0b\x0b Oh well.\x01If it catches your\x01interest, call on me.\""},
+-	{0x82b, "\"I'm always right here,\x01so come visit again.\""},
+-	{0x846, "Beito\x01\"Oh, you came back?\x02When I watch people\x01rushing down the road,\x01I wonder if I'm wrong.\x02But it's not like I\x01can change how I live\x01overnight.\""},
+-	{0x8aa, "\"Oh?\x04"},
+-	{0x8d7, "\"Now then...\x0b\x01tell me when your play\x01time passes \x05\x02\x07\x00\x06.\x02I'll give you another\x01present.\""},
+-	{0x905, "\"Amazing...\x0b\x02I've lived slow too, but\x01I'm no match for you.\x02I've nothing more to\x01give, but let's keep\x01taking it slow!\""},
+-	{0x953, "\"By the way, is there\x01something you need?\"\x14\x82\x0c\x93I'll take it slow\x01Can't take it slow\x01Nothing"},
+-	{0x985, "\"Anything else?\"\x14\x82\x0c\x93I'll take it slow\x01Can't take it slow\x01Nothing"},
+-	{0x9ac, "\"Everyone's taking it\x01slow. Let's keep it up!\""},
+-	{0x9c7, "\"Good...\x0b\x0b\x01\x07\x02, let's take it\x01slow from today.\""},
+-	{0x9e1, "\"Good...\x0b\x0b\x01Let's all take it slow\x01from today.\""},
+-	{0x9fd, "\"Huh...?\x0b\x0b\x01Doesn't anyone want to\x01take it slow?\""},
+-	{0xa17, "\"Everyone's living in\x01such a hurry. Let's\x01take life slower!\""},
+-	{0xa37, "\"I see...\x0b Oh well.\x01\x07\x02 will go through\x01life in a hurry.\""},
+-	{0xa57, "\"I see...\x0b Oh well.\x01You'll all go through\x01life in a hurry, then.\""},
+-	{0xa78, "\"Oh?\x0b\x0b Looks like\x01nobody's quitting\x01after all.\""},
+-	{0xa92, "\"Then when you reach\x01\x05\x02\x07\x00\x06, come see me.\x02I've got a special\x01present for you.\""},
+-	{0xaba, "Beito\x01\"Nice weather today.\x01Best to take it slow.\x02What are you hurrying\x01for?\""},
+-	{0xaf1, "20 hours"},
+-	{0xaf8, "25 hours"},
+-	{0xaff, "30 hours"},
+-	{0xb06, "Not used here"},
+-	{0xb15, "Not used here"},
+-	{0xb24, "Withdraw"},
+-	{0xb2b, "Backhand"},
+-	{0xb30, "Megaphone"},
+-	{0xb35, "Not used here"},
+-	{0xb44, "Not used here"},
+-	{0xb53, ""}, // the ids past the last message
++	{0x735, "Beito\x01\"Oh, hello there.\x02I've always lived here,\x01taking it nice and slow.\x02Meeting like this must\x01be fate... Want to take\x01life slow with me?\"\x14\x82\x0c\x82Yes\x01No", "Beito\x01\"Oh, olá.\x02Moro aqui desde sempre,\x01levando a vida\x01devagar.\x02Se a gente se achou,\x01foi o destino... Quer ir\x01devagar comigo?\"\x14\x82\x0c\x82Sim\x01Não"},
++	{0x791, "\"Then from now on, let's\x01take it slow together.\x02So, who's going to\x01follow someone like me?\"", "\"Então, de agora em\x01diante, vamos juntos\x01e devagar.\x02E aí, quem vai seguir\x01alguém como eu?\""},
++	{0x7c5, "\"Check your play time,\x01and when it's past\x01\x05\x02\x07\x00\x06, tell me.\x02To friends like you,\x01I'll give a special\x01present of mine.\"", "\"Olhe o seu tempo de\x01jogo e, quando passar\x01de \x05\x02\x07\x00\x06, me diga.\x02A amigos como vocês\x01eu dou um presente\x01especial.\""},
++	{0x809, "\"I see...\x0b\x0b Oh well.\x01If it catches your\x01interest, call on me.\"", "\"Entendo...\x0b\x0b Tudo bem.\x01Se um dia quiser,\x01é só me chamar.\""},
++	{0x82b, "\"I'm always right here,\x01so come visit again.\"", "\"Estou sempre aqui.\x01Volte quando quiser.\""},
++	{0x846, "Beito\x01\"Oh, you came back?\x02When I watch people\x01rushing down the road,\x01I wonder if I'm wrong.\x02But it's not like I\x01can change how I live\x01overnight.\"", "Beito\x01\"Oh, você voltou?\x02Vejo os outros correndo\x01pela estrada e penso\x01se não sou eu o errado.\x02Mas não dá para mudar\x01de vida da noite\x01para o dia.\""},
++	{0x8aa, "\"Oh?\x04", ""},
++	{0x8d7, "\"Now then...\x0b\x01tell me when your play\x01time passes \x05\x02\x07\x00\x06.\x02I'll give you another\x01present.\"", "\"Agora...\x0b\x01me diga quando o tempo\x01passar de \x05\x02\x07\x00\x06.\x02Eu dou outro\x01presente.\""},
++	{0x905, "\"Amazing...\x0b\x02I've lived slow too, but\x01I'm no match for you.\x02I've nothing more to\x01give, but let's keep\x01taking it slow!\"", "\"Incrível...\x0b\x02Eu também vivi devagar,\x01mas você me venceu.\x02Não tenho mais o que\x01dar, só que a gente\x01segue devagar!\""},
++	{0x953, "\"By the way, is there\x01something you need?\"\x14\x82\x0c\x93I'll take it slow\x01Can't take it slow\x01Nothing", "\"Aliás, precisa de\x01alguma coisa?\"\x14\x82\x0c\x93Vou devagar\x01Não consigo\x01Nada não"},
++	{0x985, "\"Anything else?\"\x14\x82\x0c\x93I'll take it slow\x01Can't take it slow\x01Nothing", "\"Mais alguma coisa?\"\x14\x82\x0c\x93Vou devagar\x01Não consigo\x01Nada não"},
++	{0x9ac, "\"Everyone's taking it\x01slow. Let's keep it up!\"", "\"Todo mundo vai\x01devagar. Sigam assim!\""},
++	{0x9c7, "\"Good...\x0b\x0b\x01\x07\x02, let's take it\x01slow from today.\"", "\"Muito bem...\x0b\x0b\x01\x07\x02, de hoje em\x01diante, devagar.\""},
++	{0x9e1, "\"Good...\x0b\x0b\x01Let's all take it slow\x01from today.\"", "\"Muito bem...\x0b\x0b\x01De hoje em diante,\x01todos devagar.\""},
++	{0x9fd, "\"Huh...?\x0b\x0b\x01Doesn't anyone want to\x01take it slow?\"", "\"Hã...?\x0b\x0b\x01Ninguém quer ir\x01devagar?\""},
++	{0xa17, "\"Everyone's living in\x01such a hurry. Let's\x01take life slower!\"", "\"Todo mundo vive com\x01tanta pressa. Vamos\x01mais devagar!\""},
++	{0xa37, "\"I see...\x0b Oh well.\x01\x07\x02 will go through\x01life in a hurry.\"", "\"Entendo...\x0b Tudo bem.\x01\x07\x02 vai passar\x01a vida com pressa.\""},
++	{0xa57, "\"I see...\x0b Oh well.\x01You'll all go through\x01life in a hurry, then.\"", "\"Entendo...\x0b Tudo bem.\x01Então vocês vão viver\x01com pressa.\""},
++	{0xa78, "\"Oh?\x0b\x0b Looks like\x01nobody's quitting\x01after all.\"", "\"Oh?\x0b\x0b Parece que\x01ninguém vai desistir.\""},
++	{0xa92, "\"Then when you reach\x01\x05\x02\x07\x00\x06, come see me.\x02I've got a special\x01present for you.\"", "\"Então, quando chegar\x01a \x05\x02\x07\x00\x06, me procure.\x02Guardei um presente\x01especial para você.\""},
++	{0xaba, "Beito\x01\"Nice weather today.\x01Best to take it slow.\x02What are you hurrying\x01for?\"", "Beito\x01\"Que tempo bom hoje.\x01Bom para ir devagar.\x02Por que essa\x01pressa toda?\""},
++	{0xaf1, "20 hours", "20 horas"},
++	{0xaf8, "25 hours", "25 horas"},
++	{0xaff, "30 hours", "30 horas"},
++	{0xb06, "Not used here", "Não usado"},
++	{0xb15, "Not used here", "Não usado"},
++	{0xb24, "Withdraw", ""},
++	{0xb2b, "Backhand", "Cruzado"},
++	{0xb30, "Megaphone", "Mega-Fone"},
++	{0xb35, "Not used here", "Não usado"},
++	{0xb44, "Not used here", "Não usado"},
++	{0xb53, "", ""}, // the ids past the last message
+ }
+ 
+ // The forest's section 0: its exit list, hashed with the 0xffff that ends
+@@ -169,7 +170,10 @@ village_vblank :: proc() {
+ 	lines := VILLAGE_TEXT
+ 	at: [len(lines)]u32
+ 	next := u32(BANK_IDS * 2)
+-	for l, i in lines {
++	for &l, i in lines {
++		if l.pt != "" {
++			l.text = say_game(l.pt, l.text)
++		}
+ 		at[i] = next
+ 		next += u32(len(l.text)) + 1
+ 	}
 diff --git a/port/src/qol/water_quads.odin b/port/src/qol/water_quads.odin
 new file mode 100644
 index 0000000..25791d9

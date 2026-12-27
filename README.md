@@ -5,10 +5,10 @@
 <p align="center"><b>Um remake HD-2D de fã, feito em cima de Breath of Fire IV.</b></p>
 
 <p align="center">
-  Versão 0.21 · em desenvolvimento · <a href="README.en.md">English</a> · <a href="docs/INSTALAR.md">Instalar</a> · <a href="MUDANCAS.md">Diário de mudanças</a>
+  Versão 0.22 · em desenvolvimento · <a href="README.en.md">English</a> · <a href="docs/INSTALAR.md">Instalar</a> · <a href="MUDANCAS.md">Diário de mudanças</a>
 </p>
 
-<p align="center"><img src="docs/img/dragao.webp" alt="O dragão vermelho nasce do círculo mágico, passa na frente da lua e cospe fogo" width="100%"></p>
+<p align="center"><img src="docs/img/dragao.webp" alt="O dragão de fogo do Ryu nasce do círculo mágico, passa na frente da lua e solta a GigaFlama" width="100%"></p>
 
 Breath of Fire IV fez parte da minha infância. Foi nele que me apaixonei por pixel art, e até hoje, para mim, as animações dele estão entre as melhores que já vi.
 
@@ -18,15 +18,15 @@ O nome vem daí. O fogo ficou esquecido, mas a brasa continua acesa.
 
 ## O mesmo lugar, camada por camada
 
-<p align="center"><img src="docs/img/camadas.webp" alt="A vila sendo montada em oito etapas, da imagem do PlayStation até a imagem final" width="100%"></p>
+<p align="center"><img src="docs/img/camadas.webp" alt="Worent sendo montada em oito etapas, da imagem do PlayStation até a imagem final" width="100%"></p>
 
-A cena acima é uma das vilas do jogo. A primeira imagem é o que o PlayStation mostrava, em 320x240. Daí em diante cada camada entra sozinha, com o jogo rodando, para dar para ver o que cada uma faz:
+A cena acima é Worent, a vila dos Worens, terra do Cray. A primeira imagem é o que o PlayStation mostrava, em 320x240. Daí em diante cada camada entra sozinha, com o jogo rodando, para dar para ver o que cada uma faz:
 
 1. **O desenho.** Personagens e letras passam para a resolução da tela, só com as cores que já estavam neles.
 2. **O chão.** Pedra, grama e madeira ganham quatro vezes mais detalhe. São 1.951 páginas de textura refeitas, de todos os mapas, arenas, chefes e cenas de dragão. Na vegetação pintamos folha por folha, porque o verde borrado era o que mais entregava a idade.
 3. **A sombra.** No original todo mundo pisa numa mancha preta redonda. Aqui cada um projeta a própria silhueta, e o encontro da parede com o chão escurece.
 4. **A luz.** Raios de sol entram pelo cenário e sombras de nuvem passam devagar pelo chão.
-5. **A água.** O riacho reflete a margem e as pessoas, e ondula.
+5. **A água.** O riacho de Worent reflete a margem e as pessoas, e ondula.
 6. **O ar.** Pólen, folhas, pétalas e, às vezes, uma borboleta.
 7. **A lente.** Foco no grupo, com o resto levemente fora, como numa maquete fotografada de perto.
 
@@ -34,13 +34,13 @@ Qualquer uma dessas camadas pode ser desligada. Desligando todas, você volta pa
 
 ## Andando
 
-<p align="center"><img src="docs/img/andando.webp" alt="Tela dividida: o mesmo passeio pela vila no original e no remake, ao mesmo tempo" width="100%"></p>
+<p align="center"><img src="docs/img/andando.webp" alt="Tela dividida: Ryu e Nina andando pela Vila do Noritake, no original e no remake, ao mesmo tempo" width="100%"></p>
 
-O mesmo passeio, com os mesmos comandos, nos dois lados da barra. Para puxar a barra você mesmo, baixe o repositório e abra o [`docs/comparador.html`](docs/comparador.html) no navegador. São nove cenas.
+Ryu e Nina na Vila do Noritake, com os mesmos comandos, nos dois lados da barra. É uma vila que ficou de fora do jogo e continua guardada no disco. Para puxar a barra você mesmo, baixe o repositório e abra o [`docs/comparador.html`](docs/comparador.html) no navegador. São nove cenas.
 
 ## Os sprites continuam sprites
 
-<p align="center"><img src="docs/img/nina.webp" alt="A animação de batalha da Nina de perto: original à esquerda, remake à direita" width="100%"></p>
+<p align="center"><img src="docs/img/nina.webp" alt="A Nina conjurando Brisa, de perto: original à esquerda, remake à direita" width="100%"></p>
 
 Esta foi a parte em que mais voltamos atrás.
 
@@ -56,17 +56,17 @@ Um amigo pediu a opção de pixel perfeito, e ela está lá, junto com as linhas
 
 As cenas de dragão são filmadas de perto, e por isso eram a parte que mais sofria numa tela grande.
 
-O dragão vermelho da abertura desta página é um desenho só, de 256 por 256 pixels, onde cabem asa, escama, garra e dente. O jogo pinta esse desenho com sete paletas de dezesseis cores, uma para cada parte do corpo. Na primeira tentativa de passar para HD, o programa confundiu duas paletas parecidas e a garganta saiu verde-esmeralda. Agora cada parte usa a sua. O mesmo foi feito nas outras cenas de dragão: são dezesseis ao todo.
+O dragão que abre esta página é o de fogo do Ryu (Wyvern, que evolui para Weyr), na cena da GigaFlama. Ele é um desenho só, de 256 por 256 pixels, onde cabem asa, escama, garra e dente. O jogo pinta esse desenho com sete paletas de dezesseis cores, uma para cada parte do corpo. Na primeira tentativa de passar para HD, o programa confundiu duas paletas parecidas e a garganta saiu verde-esmeralda. Agora cada parte usa a sua. O mesmo foi feito nas outras cenas de dragão: são dezesseis ao todo.
 
 O rastro das asas também deu trabalho. O jogo faz esse efeito copiando a imagem anterior e girando um pouquinho, quadro após quadro. Em tela larga a cópia acabava numa linha reta; hoje ela se apaga no escuro. Algumas cenas têm o céu pintado no tamanho exato da TV de 2000, e essas ficam em 4:3, inteiras, como foram feitas.
 
 ### Uma carinha escondida desde 2000
 
-<p align="center"><img src="docs/img/carinha.png" alt="Textura da cabeça de um dragão. No lugar do olho, uma carinha desenhada com dois risquinhos e uma boca" width="100%"></p>
+<p align="center"><img src="docs/img/carinha.png" alt="Textura da cabeça do Kaiser. No lugar do olho, uma carinha desenhada com dois risquinhos e uma boca" width="100%"></p>
 
-Abrindo as texturas de outro dragão, achamos isto. No lugar do olho, alguém da equipe desenhou uma carinha. Até onde eu vi, no jogo o olho fica por cima e ninguém vê.
+Abrindo as texturas do Kaiser, na cena do Kaiser Breath, achamos isto. No lugar do olho, alguém da equipe desenhou uma carinha. Até onde eu vi, no jogo o olho fica por cima e ninguém vê.
 
-Em outra textura, a do círculo mágico, os pedaços do chão estão numerados à mão, de 1 a 36, para quem fosse montar a cena não se perder.
+Na textura do círculo mágico da GigaFlama, os pedaços do chão estão numerados à mão, de 1 a 36, para quem fosse montar a cena não se perder.
 
 Achar essas coisas lembra que teve gente ali. É por causa delas que a primeira preocupação deste projeto é não apagar o que já estava bom.
 
@@ -76,13 +76,13 @@ Achar essas coisas lembra que teve gente ali. É por causa delas que a primeira 
 
 Na primeira versão todo mapa tinha a mesma poeirinha, só mudava a cor. Ficou sem graça. Hoje são dezesseis tipos de lugar, e cada um se move do seu jeito: a folha cai girando, a areia passa rasteira em rajadas, a brasa sobe tremendo, a gota da caverna pinga e some.
 
-<p align="center"><img src="docs/img/dia.webp" alt="A vila do amanhecer até a noite" width="100%"></p>
+<p align="center"><img src="docs/img/dia.webp" alt="Worent do amanhecer até a noite" width="100%"></p>
 
 A hora do dia pode seguir o mapa, como no original, ou correr sozinha num ciclo de 24 minutos. De noite o grupo carrega uma luz.
 
 ## Batalha
 
-<p align="center"><img src="docs/img/batalha.webp" alt="Um turno de batalha com os números novos e os efeitos de impacto" width="100%"></p>
+<p align="center"><img src="docs/img/batalha.webp" alt="A Nina usando Brisa contra um OlhoGoo e um Cap, com os números novos e os efeitos de impacto" width="100%"></p>
 
 O golpe agora tem peso: faísca, um clarão curto e um tremor. Os números de dano foram redesenhados e saltam antes de assentar.
 
@@ -92,7 +92,7 @@ Aqui quase estragamos uma coisa do jogo. Eu mandei um print de umas colunas colo
 
 <p align="center"><img src="docs/img/titulo.jpg" alt="Tela de título: Ch'o Ryong (Grass Dragon) sobre um campo, em aquarela" width="100%"></p>
 
-A tela de título ganhou uma aquarela com um dragão de folhas. Por dentro, janelas, letras, números e ícones foram refeitos um por um, no mesmo lugar e com as mesmas cores. Quem jogou deve achar tudo sem procurar.
+A tela de título ganhou uma aquarela de Ch'o Ryong (Grass Dragon). Por dentro, janelas, letras, números e ícones foram refeitos um por um, no mesmo lugar e com as mesmas cores. Quem jogou deve achar tudo sem procurar.
 
 <p align="center"><img src="docs/img/menu.png" alt="Menu do acampamento, antes e depois" width="100%"></p>
 
@@ -100,15 +100,14 @@ A tela de título ganhou uma aquarela com um dragão de folhas. Por dentro, jane
 
 Quem quiser mudar de ares troca o estilo das janelas no meio do jogo. O Clássico é o papel de sempre e continua sendo o padrão.
 
-## O que deu errado no caminho
+## Problemas que já corrigimos
 
-Algumas histórias, porque o resultado sozinho não conta como foi:
-
-- **O cânion furado.** Com a câmera livre apareceram buracos brancos no chão do cânion, na descida depois do deserto. Não era erro nosso: o cenário original tem frestas entre as rampas e as paredes, só que a câmera fixa nunca passava por ali. Tapamos com poeira e sombra.
-- **A mata que virou lago.** Numa floresta apareceram losangos azulados debaixo das árvores. O programa ainda media a altura da água pelo mapa anterior e achava que a grama estava no fundo de um lago.
-- **O círculo que não fechava.** Quando o grupo troca de mapa, um círculo preto se fecha em volta dele. Na tela larga sobrava paisagem nos cantos. E às vezes faltava uma fatia, porque o programa confundia um canto do círculo com uma pedra do cenário.
-- **A Nina sem olhos.** Os olhos dela são pintados com o mesmo preto que o jogo usa na sombra do chão. Ao suavizar a sombra, o programa levou os olhos junto, e dava para ver o cenário através do rosto. Ficou assim por várias versões até eu reparar num GIF desta página.
-- **O moinho cortado.** Em tela larga, o céu pintado atrás do moinho acabava antes da tela. Quem desenhou em 2000 não tinha como saber que alguém ia olhar para o lado.
+- No penhasco a caminho de Sarai, a câmera livre mostrava buracos brancos no chão. O cenário original tem frestas que a câmera fixa não alcançava. Foram cobertas com poeira e sombra.
+- Em algumas matas do mapa-múndi apareciam losangos azulados debaixo das árvores. O programa usava a altura da água do mapa anterior. Agora ele espera o mapa novo.
+- Ao trocar de mapa, o círculo preto que fecha a tela não cobria os lados em tela larga, e às vezes faltava um pedaço. Agora cobre tudo.
+- A Nina aparecia sem olhos nas batalhas. Os olhos usam o mesmo preto da sombra do chão, e o programa apagava os dois. Agora ele só mexe na sombra.
+- Na Torre do Vento, o céu pintado acabava antes da borda em tela larga. Agora vai até o fim.
+- A cena do Meteoro parava numa tela preta com a Nina. A opção de pular cenas já vistas confundia o Meteoro com a GigaFlama. Agora cada cena é reconhecida pela magia.
 
 A lista completa está no [diário de mudanças](MUDANCAS.md).
 
@@ -136,7 +135,7 @@ Este repositório **não tem o jogo**, nem música, filme ou texturas. Também f
 
 ## Obrigado
 
-À equipe da Capcom que desenhou, animou e compôs Breath of Fire IV. E a quem deixou aquela carinha no olho do dragão.
+À equipe da Capcom que desenhou, animou e compôs Breath of Fire IV. E a quem deixou aquela carinha no olho do Kaiser.
 
 Ao [plaught-armor](https://github.com/plaught-armor), autor do [bof4-recomp](https://github.com/plaught-armor/bof4-recomp) e do [ps-recomp](https://github.com/plaught-armor/ps-recomp). Sem esse trabalho, nada disto existiria.
 

@@ -5,7 +5,7 @@
 <p align="center"><b>A fan-made HD-2D remake, built on top of Breath of Fire IV.</b></p>
 
 <p align="center">
-  Version 0.21 · in development · <a href="README.md">Português</a> · <a href="docs/INSTALL.md">Install</a>
+  Version 0.22 · in development · <a href="README.md">Português</a> · <a href="docs/INSTALL.md">Install</a>
 </p>
 
 <p align="center"><img src="docs/img/dragao.webp" alt="The red dragon rises from the magic circle, passes in front of the moon and breathes fire" width="100%"></p>
@@ -18,15 +18,15 @@ That is where the name comes from. The fire was forgotten, but the ember still g
 
 ## The same place, one layer at a time
 
-<p align="center"><img src="docs/img/layers.webp" alt="A village put together in eight steps, from the PlayStation picture to the final one" width="100%"></p>
+<p align="center"><img src="docs/img/layers.webp" alt="Worent put together in eight steps, from the PlayStation picture to the final one" width="100%"></p>
 
-This is one of the game's villages. The first picture is what the PlayStation showed, at 320x240. From there each layer comes in on its own, with the game running:
+This is Worent, home of the Worens and of Cray. The first picture is what the PlayStation showed, at 320x240. From there each layer comes in on its own, with the game running:
 
 1. **The drawing.** Characters and letters move to your screen's resolution, using only the colours they already had.
 2. **The ground.** Stone, grass and wood get four times the detail: 1,951 texture pages, from every map, arena, boss and dragon scene. The greenery was painted leaf by leaf, because the blurry green was what gave the game's age away.
 3. **The shadow.** In the original, everyone stands on a round black blob. Here each one casts their own shape, and the corners where walls meet the ground get darker.
 4. **The light.** Sunbeams come through the scenery and cloud shadows drift over the ground.
-5. **The water.** The stream reflects the bank and the people on it, and it ripples.
+5. **The water.** Worent's stream reflects the bank and the people on it, and it ripples.
 6. **The air.** Pollen, leaves, petals and, now and then, a butterfly.
 7. **The lens.** The party in focus and the rest slightly soft, like a model photographed up close.
 
@@ -34,13 +34,13 @@ Any of these can be turned off. Turn them all off and you are back at the first 
 
 ## Walking
 
-<p align="center"><img src="docs/img/andando.webp" alt="Split screen: the same walk through the village in the original and in the remake, at the same time" width="100%"></p>
+<p align="center"><img src="docs/img/andando.webp" alt="Split screen: Ryu and Nina walking through Noritake's Town in the original and in the remake, at the same time" width="100%"></p>
 
-The same walk, with the same button presses, on both sides of the bar. To drag the bar yourself, download the repository and open [`docs/comparador.html`](docs/comparador.html) in your browser. There are nine scenes.
+Ryu and Nina in Noritake's Town, with the same button presses, on both sides of the bar. It is a village that was cut from the game and is still on the disc. To drag the bar yourself, download the repository and open [`docs/comparador.html`](docs/comparador.html) in your browser. There are nine scenes.
 
 ## Sprites stay sprites
 
-<p align="center"><img src="docs/img/nina.webp" alt="Nina's battle animation up close: original on the left, remake on the right" width="100%"></p>
+<p align="center"><img src="docs/img/nina.webp" alt="Nina casting a wind spell up close: original on the left, remake on the right" width="100%"></p>
 
 This is where we backtracked the most.
 
@@ -56,17 +56,17 @@ A friend asked for a pixel-perfect option, so it is there, along with CRT scanli
 
 The dragon scenes are filmed up close, so they suffered the most on a big screen.
 
-The red dragon at the top of this page is a single 256 by 256 drawing that holds wings, scales, claws and teeth. The game paints it with seven palettes of sixteen colours, one for each part of the body. On the first try at HD, the program mixed up two similar palettes and the throat came out emerald green. Now each part gets its own. The other dragon scenes were done the same way: sixteen of them in all.
+The dragon at the top of this page is Ryu's fire dragon (Wyvern, which grows into Weyr). It is a single 256 by 256 drawing that holds wings, scales, claws and teeth. The game paints it with seven palettes of sixteen colours, one for each part of the body. On the first try at HD, the program mixed up two similar palettes and the throat came out emerald green. Now each part gets its own. The other dragon scenes were done the same way: sixteen of them in all.
 
 The trail behind the wings took work too. The game makes it by copying the previous picture and turning it a little, frame after frame. In widescreen the copy ended in a straight line; now it fades into the dark. Some scenes have a sky painted to the exact size of a TV from 2000, and those stay in 4:3, whole, the way they were made.
 
 ### A little face, hidden since 2000
 
-<p align="center"><img src="docs/img/carinha.png" alt="Texture of a dragon's head. Where the eye goes there is a little face, two strokes and a mouth" width="100%"></p>
+<p align="center"><img src="docs/img/carinha.png" alt="Texture of Kaiser's head. Where the eye goes there is a little face, two strokes and a mouth" width="100%"></p>
 
-We found this while opening another dragon's textures. Where the eye goes, someone on the team drew a little face. As far as I can tell, the eye covers it in the game and nobody ever sees it.
+We found this in Kaiser's textures, in the Kaiser Breath scene. Where the eye goes, someone on the team drew a little face. As far as I can tell, the eye covers it in the game and nobody ever sees it.
 
-In another texture, the magic circle's, the pieces of the floor are numbered by hand from 1 to 36, so that whoever put the scene together would not get lost.
+In the texture of the fire dragon's magic circle, the pieces of the floor are numbered by hand from 1 to 36, so that whoever put the scene together would not get lost.
 
 Finding things like these reminds you that there were people there. They are why this project's first concern is not to erase what was already good.
 
@@ -76,13 +76,13 @@ Finding things like these reminds you that there were people there. They are why
 
 At first every map had the same dust in a different colour. It was dull. Now there are sixteen kinds of place, and each one moves in its own way: leaves spin as they fall, sand blows low in gusts, embers rise trembling, a cave's drop falls and is gone.
 
-<p align="center"><img src="docs/img/day.webp" alt="The village from dawn to night" width="100%"></p>
+<p align="center"><img src="docs/img/day.webp" alt="Worent from dawn to night" width="100%"></p>
 
 The time of day can follow the map, as in the original, or run on its own in a 24-minute cycle. At night the party carries a light.
 
 ## Battle
 
-<p align="center"><img src="docs/img/batalha.webp" alt="A turn of battle with the new numbers and impact effects" width="100%"></p>
+<p align="center"><img src="docs/img/batalha.webp" alt="Nina casting a wind spell in battle, with the new numbers and impact effects" width="100%"></p>
 
 Blows have weight now: sparks, a short flash and a shake. The damage numbers were redrawn, and they jump before they settle.
 
@@ -90,9 +90,9 @@ We nearly ruined something here. I sent a screenshot of some coloured columns ar
 
 ## Menus and title
 
-<p align="center"><img src="docs/img/titulo.jpg" alt="Title screen: a leaf dragon over a field, in watercolour" width="100%"></p>
+<p align="center"><img src="docs/img/titulo.jpg" alt="Title screen: Ch'o Ryong (Grass Dragon) over a field, in watercolour" width="100%"></p>
 
-The title screen got a watercolour of a leaf dragon. Inside, windows, letters, numbers and icons were redone one by one, in the same places and the same colours. If you have played it, you should find everything without looking.
+The title screen got a watercolour of Ch'o Ryong (Grass Dragon). Inside, windows, letters, numbers and icons were redone one by one, in the same places and the same colours. If you have played it, you should find everything without looking.
 
 <p align="center"><img src="docs/img/menu.png" alt="The camp menu, before and after" width="100%"></p>
 
@@ -100,12 +100,14 @@ The title screen got a watercolour of a leaf dragon. Inside, windows, letters, n
 
 The look of the windows can be changed in the middle of the game. Classic is the paper it always had, and still the default.
 
-## What went wrong along the way
+## Problems already fixed
 
-- **The canyon with holes.** With a free camera, white holes showed up in the canyon floor, on the way down after the desert. The original scenery has gaps between the ramps and the walls, but the fixed camera never passed by them. We filled them with dust and shade.
-- **The forest that became a lake.** Bluish diamonds appeared under the trees in one forest. The program was still using the previous map's water level and thought the grass was the bottom of a lake.
-- **The circle that did not close.** When the party changes maps, a black circle closes around them. In widescreen the scenery showed at the corners. Now and then a slice was missing too, because the program mistook a corner of the circle for a rock in the scene.
-- **The cut-off windmill.** In widescreen, the painted sky behind the windmill ended before the screen did. Whoever painted it in 2000 could not know that someone would look to the side.
+- On the cliffs on the way to Sarai, the free camera showed white holes in the ground. The original scenery has gaps the fixed camera never reached. They are now covered with dust and shade.
+- In some world map forests, bluish diamonds showed under the trees. The program was using the previous map's water level. It now waits for the new map.
+- When changing maps, the black circle that closes the screen left the sides uncovered in widescreen, and sometimes a piece was missing. It now covers everything.
+- Nina had no eyes in battle. Her eyes use the same black as the shadow on the ground, and the program removed both. It now touches only the shadow.
+- At the Tower of Wind, the painted sky ended before the edge in widescreen. It now reaches the edge.
+- The Meteor scene stopped on a black screen with Nina. The option that skips scenes already seen mistook it for the fire dragon's. Each scene is now told apart by its spell.
 
 ## How it is made
 
@@ -133,7 +135,7 @@ This repository **does not contain the game**, nor its music, movie or textures.
 
 ## Thank you
 
-To the Capcom team that drew, animated and composed Breath of Fire IV. And to whoever left that little face in the dragon's eye.
+To the Capcom team that drew, animated and composed Breath of Fire IV. And to whoever left that little face in Kaiser's eye.
 
 To [plaught-armor](https://github.com/plaught-armor), author of [bof4-recomp](https://github.com/plaught-armor/bof4-recomp) and [ps-recomp](https://github.com/plaught-armor/ps-recomp). None of this would exist without that work.
 

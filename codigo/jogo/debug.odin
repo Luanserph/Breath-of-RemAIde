@@ -21,6 +21,7 @@
 package qol
 
 import "core:fmt"
+import "core:unicode/utf8"
 import "core:slice"
 
 import cpu "ps:psx/cpu"
@@ -609,10 +610,19 @@ here :: proc() -> Jump {
 	return {cpu.lhu(MAP_ID), cpu.lbu(MAP_SECTION), (i32(cpu.lw(pos)) + 0x8000) >> 16, (i32(cpu.lw(pos + 8)) + 0x8000) >> 16, 0}
 }
 
+// Stages of a single scene: with no scene running, their scripts read past
+// their own data and the game stops, on the console's code as well.
+@(private = "file")
+SCENE_ONLY := []u32{0x048c, 0x0817, 0x084e}
+
 @(private = "file")
 jump_to :: proc(j: Jump, phase: Phase) {
 	if !has_control() {
 		dbg.message = say("Só dá para ir andando pelo campo", "Only while walking on the field")
+		return
+	}
+	if slice.contains(SCENE_ONLY, j.map_id) {
+		dbg.message = say("Esse lugar só abre pela história", "Only the story opens this place")
 		return
 	}
 	if !dbg.home_set {
@@ -1037,9 +1047,15 @@ fight_tick :: proc() {
 // Text in the letters of the game's font: the Brazilian translation keeps
 // its accents where the English one has marks.
 @(private)
-pt :: proc(text: string) -> string {
-	out := make([dynamic]u8, 0, len(text), context.temp_allocator)
-	for r in text {
+pt :: proc(text: string, allocator := context.temp_allocator) -> string {
+	out := make([dynamic]u8, 0, len(text), allocator)
+	for at := 0; at < len(text); {
+		r, size := utf8.decode_rune(text[at:])
+		at += size
+		if r == utf8.RUNE_ERROR { // a text code
+			append(&out, text[at - 1])
+			continue
+		}
 		switch r {
 		case 'ã':
 			append(&out, 0x5b)
@@ -1065,6 +1081,18 @@ pt :: proc(text: string) -> string {
 			append(&out, 0x3c)
 		case 'õ':
 			append(&out, 0x3e)
+		case 'Á', 'À', 'Â', 'Ã':
+			append(&out, 'A')
+		case 'É', 'Ê':
+			append(&out, 'E')
+		case 'Í':
+			append(&out, 'I')
+		case 'Ó', 'Ô', 'Õ':
+			append(&out, 'O')
+		case 'Ú':
+			append(&out, 'U')
+		case 'Ç':
+			append(&out, 'C')
 		case:
 			append(&out, u8(r))
 		}

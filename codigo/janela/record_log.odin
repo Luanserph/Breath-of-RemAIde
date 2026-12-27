@@ -164,7 +164,7 @@ watch :: proc() {
 		b := sync.atomic_load(&rec.beats)
 		took := time.tick_since(since)
 		if b == seen {
-			if took > LONG && took < STOPPED && render.doing == .Jogo {
+			if took > LONG && took < STOPPED && render.doing == .Jogo && !window.paused {
 				if at := log_sample(); at != 0 {
 					k := 0
 					for ; k < n && list[k].at != at; k += 1 {}

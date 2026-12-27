@@ -2,6 +2,13 @@
 
 O que o Breath of Embers foi acrescentando ao [bof4-recomp](https://github.com/plaught-armor/bof4-recomp), da versão mais nova para a mais antiga. O detalhe técnico fica em `docs/port-changes.md`, dentro do código depois de aplicado o `patches/jogo.patch`.
 
+## 0.23
+
+- O som ficava lento nas batalhas. Num monitor de 120 Hz, um quadro atrasado nunca recuperava o tempo perdido: a luta rodava a 52 quadros por segundo e o som acompanhava. Agora o jogo recupera o atraso.
+- Dar volume aos personagens levava até 260 ms ao começar uma luta, porque o programa lia de volta a memória da placa de vídeo. Não lê mais.
+- A caixa que mostra os golpes a aprender ficava por cima da ajuda das magias e dos itens. Agora ela some quando uma lista abre.
+- A barra de rolagem das listas ganhou a mesma moldura das janelas.
+
 ## 0.22
 
 - Tudo o que o projeto acrescenta ao jogo agora está em português: as páginas de Extras, Opções, Botões, Mestres e Combos, o cachorro que ensina combos nas cidades e os moradores da Vila do Noritake. As magias usam os nomes do próprio disco.

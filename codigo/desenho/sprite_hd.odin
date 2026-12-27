@@ -164,6 +164,7 @@ hd_cels: struct {
 	apart:  [COLORS * COLORS]f32,
 	mixed:  map[u32]u16, // the colour between two, by their numbers
 	big:    []u32,
+	done:   []u32, // the redrawn cel, before it goes to the card
 }
 
 // Walks begun.
@@ -574,8 +575,12 @@ cel_make :: proc(g: Group, first: u32) #no_bounds_check {
 	}
 	if c.big == nil {
 		c.big = make([]u32, CEL_MOST * CEL_MOST * UP * UP)
+		c.done = make([]u32, CEL_MOST * CEL_MOST * UP * UP)
 	}
-	big, out := c.big[:W * H], c.keep[base:][:W * H]
+	// Drawn in memory of ours and handed over whole: the card's (keep) takes a
+	// microsecond a line to read back.
+	big, out := c.big[:W * H], c.done[:W * H]
+	defer copy(c.keep[base:][:W * H], out)
 	switch {
 	case bars:
 		cel_light(cel, size.x, size.y, out)

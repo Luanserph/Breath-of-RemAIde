@@ -1348,7 +1348,7 @@ index 9c7fe0c..93c6002 100644
  	}
 diff --git a/psx/host/record_log.odin b/psx/host/record_log.odin
 new file mode 100644
-index 0000000..d132115
+index 0000000..9b53eb8
 --- /dev/null
 +++ b/psx/host/record_log.odin
 @@ -0,0 +1,204 @@
@@ -1518,7 +1518,7 @@ index 0000000..d132115
 +		b := sync.atomic_load(&rec.beats)
 +		took := time.tick_since(since)
 +		if b == seen {
-+			if took > LONG && took < STOPPED && render.doing == .Jogo {
++			if took > LONG && took < STOPPED && render.doing == .Jogo && !window.paused {
 +				if at := log_sample(); at != 0 {
 +					k := 0
 +					for ; k < n && list[k].at != at; k += 1 {}
@@ -1651,7 +1651,7 @@ index 0000000..5d283fa
 +	return at == 0 ? 0 : at - run.base
 +}
 diff --git a/psx/host/window.odin b/psx/host/window.odin
-index aeb1d19..60de8fb 100644
+index aeb1d19..47bcb29 100644
 --- a/psx/host/window.odin
 +++ b/psx/host/window.odin
 @@ -15,6 +15,8 @@ package psx_host
@@ -1729,10 +1729,70 @@ index aeb1d19..60de8fb 100644
  	if core.headless && !window_read_due() {
  		return
  	}
-@@ -232,6 +250,96 @@ draw :: proc() {
+@@ -223,8 +241,15 @@ draw :: proc() {
+ 			core.capture_frame(pix, w, h, cpu.presents)
+ 		}
+ 	}
++	shows := host.vsync ? host.vsync_shows - vsync_owed() : 1
++	defer if host.vsync {
++		vsync_note()
++	}
++	if shows <= 0 {
++		return
++	}
+ 	sdl.RenderPresent(host.renderer)
+-	for _ in 1 ..< (host.vsync ? host.vsync_shows : 1) {
++	for _ in 1 ..< shows {
+ 		// The back buffer is undefined after a present: draw it again.
+ 		compose()
+ 		osd_draw()
+@@ -232,6 +257,139 @@ draw :: proc() {
  	}
  }
  
++// How far the game is behind the display's own time, as each vblank takes
++// vsync_shows of its refreshes.
++@(private = "file")
++late: struct {
++	at:   time.Tick, // when the last vblank's picture was handed over
++	by:   time.Duration,
++	held: int, // vblanks it has been a refresh behind
++}
++// Not chased past this: a load is no lateness.
++@(private = "file")
++LATE_MOST :: 60 * time.Millisecond
++// What the display's rate may be off its whole Hz by, a vblank.
++@(private = "file")
++LATE_SLACK :: 30 * time.Microsecond
++
++@(private = "file")
++refresh_time :: proc() -> time.Duration {
++	return time.Second / time.Duration(60 * host.vsync_shows)
++}
++
++// The refreshes this vblank gives up to make up for late ones. Without it
++// each late picture kept its lateness for good, waiting for the display like
++// the rest: the game ran under its speed, and its sound with it.
++@(private = "file")
++vsync_owed :: proc() -> int {
++	each := refresh_time()
++	late.held = late.by > each * 3 / 4 ? late.held + 1 : 0
++	// A picture or two may still be waiting its turn at the driver's.
++	return late.held < 3 ? 0 : min(int((late.by + each / 4) / each), host.vsync_shows)
++}
++
++@(private = "file")
++vsync_note :: proc() {
++	now := time.tick_now()
++	took := time.tick_diff(late.at, now)
++	late.at = now
++	if window.paused || took > 250 * time.Millisecond {
++		late.by, late.held = 0, 0
++		return
++	}
++	late.by = clamp(late.by + took - refresh_time() * time.Duration(host.vsync_shows) - LATE_SLACK, 0, LATE_MOST)
++}
++
 +// Width of the picture area in the window's units (WINDOW_H tall): 4:3, or
 +// 16:9 in widescreen.
 +view_w: i32 = WINDOW_W
@@ -1826,7 +1886,7 @@ index aeb1d19..60de8fb 100644
  // Whether this present reads the window's back buffer back (draw).
  @(private)
  window_read_due :: proc() -> bool {
-@@ -247,21 +355,30 @@ window_read_due :: proc() -> bool {
+@@ -247,21 +405,30 @@ window_read_due :: proc() -> bool {
  compose :: proc() {
  	sdl.SetRenderDrawColor(host.renderer, 0, 0, 0, 255)
  	sdl.RenderClear(host.renderer)
@@ -9704,10 +9764,10 @@ index 0000000..a8b319d
 +}
 diff --git a/psx/render/sprite_hd.odin b/psx/render/sprite_hd.odin
 new file mode 100644
-index 0000000..e7d413a
+index 0000000..45479c4
 --- /dev/null
 +++ b/psx/render/sprite_hd.odin
-@@ -0,0 +1,1314 @@
+@@ -0,0 +1,1319 @@
 +// Sprites redrawn at four times their size for the hi-res target (not a PS1
 +// feature): people, monsters and the like, made of a few pieces of a sheet
 +// each, in one of three styles (sprite_style). Pixel is the drawing itself,
@@ -9874,6 +9934,7 @@ index 0000000..e7d413a
 +	apart:  [COLORS * COLORS]f32,
 +	mixed:  map[u32]u16, // the colour between two, by their numbers
 +	big:    []u32,
++	done:   []u32, // the redrawn cel, before it goes to the card
 +}
 +
 +// Walks begun.
@@ -10284,8 +10345,12 @@ index 0000000..e7d413a
 +	}
 +	if c.big == nil {
 +		c.big = make([]u32, CEL_MOST * CEL_MOST * UP * UP)
++		c.done = make([]u32, CEL_MOST * CEL_MOST * UP * UP)
 +	}
-+	big, out := c.big[:W * H], c.keep[base:][:W * H]
++	// Drawn in memory of ours and handed over whole: the card's (keep) takes a
++	// microsecond a line to read back.
++	big, out := c.big[:W * H], c.done[:W * H]
++	defer copy(c.keep[base:][:W * H], out)
 +	switch {
 +	case bars:
 +		cel_light(cel, size.x, size.y, out)

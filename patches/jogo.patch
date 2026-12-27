@@ -1,5 +1,5 @@
 diff --git a/docs/port-changes.md b/docs/port-changes.md
-index 8ca7917..7af8c8f 100644
+index 8ca7917..c8f39d4 100644
 --- a/docs/port-changes.md
 +++ b/docs/port-changes.md
 @@ -24,14 +24,28 @@ up, fix or open up what it already does.
@@ -124,7 +124,7 @@ index 8ca7917..7af8c8f 100644
  ## Field
  
  - **Third-person camera** *(not a game feature)*: the game's own height
-@@ -162,8 +261,47 @@ up, fix or open up what it already does.
+@@ -162,8 +261,49 @@ up, fix or open up what it already does.
  - Skip black: full speed while the screen is all black.
  - Movies and streamed audio keep their normal pace.
  
@@ -160,6 +160,8 @@ index 8ca7917..7af8c8f 100644
 +  `BOF4_IN_STEP=1` waits for each, to check one way against the other.
 +- Redrawing sprites takes at most 5 ms of a vblank (`sprite_hd.odin`), and the
 +  camp's menus and the shops get no in-between pictures (`tween.odin`).
++- With vsync at 120 Hz or more a late picture gives up a refresh, so the game
++  and its sound keep their speed (`vsync_owed`, `host/window.odin`).
 +- The port's own menus and lines read in Portuguese beside a Portuguese disc
 +  (`qol/text_pt.odin`); skills keep the disc's names.
 +- The windows have three looks (`[window] hud`, `render/hd_skin.odin`), dyed from
@@ -3449,10 +3451,33 @@ index eabc7e5..623a453 100644
  		return false
  	}
 diff --git a/port/src/qol/examine.odin b/port/src/qol/examine.odin
-index f063ac1..90d8c30 100644
+index f063ac1..1de0055 100644
 --- a/port/src/qol/examine.odin
 +++ b/port/src/qol/examine.odin
-@@ -193,6 +193,10 @@ enemy_name :: proc(l: ^Examine_Line) -> string {
+@@ -56,6 +56,11 @@ NAME_GAP :: 12
+ @(private = "file")
+ SEPARATOR :: ", "
+ 
++// u8, the battle menu's page: 0 the command menu, 3 a list or the choice of
++// a target.
++@(private = "file")
++BATTLE_MENU :: 0x8011ded5
++
+ @(private = "file")
+ Examine_Line :: struct {
+ 	name:   [ENEMY_NAME_LEN]u8,
+@@ -85,6 +90,10 @@ examine_draws :: proc() -> bool {
+ 		if !config.battle_examine || !examine.armed {
+ 			return false
+ 		}
++		// Over the command menu only: the lists have their help up there.
++		if cpu.lbu(BATTLE_MENU) != 0 {
++			return false
++		}
+ 		// The enemies fill in after the overlay arrives; read them each frame.
+ 		examine_gather()
+ 		return examine.count > 0
+@@ -193,6 +202,10 @@ enemy_name :: proc(l: ^Examine_Line) -> string {
  	return string(l.name[:n])
  }
  

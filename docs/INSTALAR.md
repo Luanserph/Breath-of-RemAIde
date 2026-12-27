@@ -2,24 +2,39 @@
 
 [English](INSTALL.md)
 
-Hoje só o Windows é usado no dia a dia. O jogo é compilado no seu PC, a partir do seu próprio disco.
+O launcher faz tudo: confere o seu disco, baixa o que falta, monta o jogo e abre.
+
+<p align="center"><img src="img/launcher.jpg" alt="O launcher do Breath of Embers, com as quatro etapas da instalação" width="80%"></p>
 
 ## O que você precisa
 
-- Sua cópia de **Breath of Fire IV de PS1, versão americana** (SLUS-01324), em `.bin` de 2352 bytes por setor. O `conferir-disco.bat` diz se serve.
-- [Git](https://git-scm.com).
-- [Odin dev-2026-10](https://github.com/odin-lang/Odin/releases/tag/dev-2026-10), o zip de Windows, extraído numa pasta chamada `odin` dentro desta.
-- [Visual Studio Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) com "Desenvolvimento para desktop com C++".
-- Uns 10 GB de RAM livre para compilar.
+- Windows 10 ou 11 de 64 bits.
+- Sua cópia de **Breath of Fire IV de PS1, versão americana** (SLUS-01324), em `.bin`. Um `.iso` não serve, porque perde o som e o filme.
+- 12 GB livres no disco e, de preferência, 16 GB de memória.
 - Placa de vídeo com Vulkan 1.3. Sem ela o jogo abre, mas sem o acabamento HD-2D.
 
-## Passo a passo
+## Instalar
 
-1. Baixe este repositório e extraia fora de Arquivos de Programas.
-2. Arraste o `.bin` do jogo para cima do `instalar.bat`. Ele copia a imagem; o seu arquivo não é alterado.
-3. Abra o `jogar.bat`.
+1. Baixe este repositório em **Code > Download ZIP** e extraia a pasta inteira, fora de Arquivos de Programas.
+2. Abra o **Breath of Embers.exe**. Se o Windows mostrar "O Windows protegeu o computador", clique em **Mais informações** e em **Executar assim mesmo**: o launcher não tem assinatura paga. O código dele está em [`launcher/`](../launcher).
+3. Clique em **Escolher o disco** e aponte para o seu `.bin`. O arquivo só é lido, nunca alterado.
+4. Clique em **Instalar**.
 
-Para atualizar, baixe a versão nova por cima e abra o `jogar.bat`. Saves, fotos e ajustes ficam.
+Na primeira vez ele baixa o Odin (143 MB) e o compilador gratuito da Microsoft (uns 2 GB). O Windows pede permissão para o segundo. Depois monta o jogo, o que leva de 5 a 20 minutos. Da segunda vez em diante, é só abrir e clicar em **Jogar**.
+
+O jogo é montado no seu PC porque o programa dele nasce do seu disco. Por isso ele não pode vir pronto aqui.
+
+## Atualizar
+
+Baixe a versão nova, extraia por cima da antiga e abra o launcher. O botão vira **Atualizar**. Saves, fotos e ajustes ficam.
+
+## Se der errado
+
+O launcher diz o que aconteceu e o que fazer. Se não bastar, clique em **Ver registro** e mande o `instalacao.txt` numa issue. A causa mais comum é falta de memória: feche o navegador e tente de novo.
+
+## Sem o launcher
+
+Com o [Odin dev-2026-10](https://github.com/odin-lang/Odin/releases/tag/dev-2026-10) e o Visual Studio Build Tools (C++) instalados, siga o [`fonte/README.md`](../fonte/README.md) a partir da pasta `fonte`.
 
 ## Idioma
 
@@ -38,7 +53,7 @@ O texto do jogo vem do seu disco. Com o disco americano original, o jogo fica em
 
 ## Voltar ao original
 
-Tudo liga e desliga em **F10 > Visual** ou, no menu do acampamento, em **Setting > Extras**. Os mesmos ajustes ficam em `port\bof4.ini`:
+Tudo liga e desliga em **F10 > Visual** ou, no menu do acampamento, em **Opções > Extras** (Setting, no disco em inglês). Os mesmos ajustes ficam em `port\bof4.ini`:
 
 ```ini
 [window]

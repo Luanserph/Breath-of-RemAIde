@@ -117,7 +117,7 @@ A base é o [bof4-recomp](https://github.com/plaught-armor/bof4-recomp), do plau
 
 Sim, tem IA nisto, e prefiro dizer com todas as letras. Eu dirijo: jogo, aponto o que está estranho, digo o que tem que ficar como era. O [Claude](https://claude.com) escreve o código, testa e me mostra. As texturas ampliadas também passam por uma rede neural, e depois são corrigidas para que, reduzidas ao tamanho antigo, voltem a dar o desenho original. O critério é meu, e o carinho também.
 
-O código novo está em [`codigo/`](codigo), dividido pelo que faz: `jogo` (batalha, câmera, clima, menus), `desenho` (personagens, cenário, água), `janela` (tela, filme, registro) e `shaders`. O que altera arquivos do projeto original fica nos [`patches/`](patches), que são o que o instalador aplica.
+O código inteiro está em [`fonte/`](fonte): o projeto original já com as mudanças. Quase tudo que é novo fica em `fonte/port/src/qol` (batalha, câmera, clima, menus) e em `fonte/ps-recomp/psx` (personagens, cenário, água, tela).
 
 Para testar, o jogo tem um painel próprio (F10), que vai para qualquer mapa, começa qualquer batalha e liga ou desliga cada efeito.
 
@@ -129,7 +129,9 @@ As magias, que ainda não passaram pelo tratamento que os dragões tiveram. Depo
 
 ## Se você quiser jogar
 
-O passo a passo está em [`docs/INSTALAR.md`](docs/INSTALAR.md). Precisa da sua própria cópia de Breath of Fire IV de PS1, versão americana.
+<p align="center"><img src="docs/img/launcher.jpg" alt="O launcher, com as quatro etapas da instalação" width="80%"></p>
+
+Baixe o repositório, extraia a pasta e abra o **Breath of Embers.exe**. Ele pede o seu disco de Breath of Fire IV de PS1 (versão americana, em `.bin`), baixa o que falta, monta o jogo e abre. O passo a passo está em [`docs/INSTALAR.md`](docs/INSTALAR.md).
 
 Este repositório **não tem o jogo**, nem música, filme ou texturas. Também ficam de fora os pacotes em HD de cenário, interface e filme que aparecem nas imagens, porque são feitos em cima da arte da Capcom. Sem eles o jogo funciona, e continuam valendo sprites, luz, clima, água, partículas e efeitos, que são calculados na hora a partir do seu disco.
 

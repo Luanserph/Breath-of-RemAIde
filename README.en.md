@@ -115,7 +115,7 @@ The base is [bof4-recomp](https://github.com/plaught-armor/bof4-recomp), by plau
 
 Yes, there is AI in this, and I would rather say it plainly. I direct: I play, point at what looks off, and say what has to stay as it was. [Claude](https://claude.com) writes the code, tests it and shows me. The enlarged textures also go through a neural network, and are then corrected so that, shrunk back to the old size, they give the original drawing again. The judgement is mine, and so is the love.
 
-The new code is in [`codigo/`](codigo), split by what it does: `jogo` (battle, camera, weather, menus), `desenho` (characters, scenery, water), `janela` (screen, movie, run log) and `shaders`. What changes files of the original project stays in [`patches/`](patches), which is what the installer applies.
+All the code is in [`fonte/`](fonte): the original project with the changes already made. Nearly everything new is in `fonte/port/src/qol` (battle, camera, weather, menus) and `fonte/ps-recomp/psx` (characters, scenery, water, screen).
 
 For testing, the game has its own panel (F10) that goes to any map, starts any battle and turns each effect on or off.
 
@@ -127,7 +127,9 @@ The spells, which have not had the treatment the dragons got. Then the world map
 
 ## If you want to play
 
-See [Installing](docs/INSTALL.md). You need your own copy of the US PS1 release of Breath of Fire IV.
+<p align="center"><img src="docs/img/launcher.jpg" alt="The launcher, with the four steps of the installation" width="80%"></p>
+
+Download the repository, extract the folder and open **Breath of Embers.exe**. It asks for your Breath of Fire IV disc (PS1, US release, as `.bin`), downloads what is missing, builds the game and opens it. The steps are in [Installing](docs/INSTALL.md).
 
 The text comes from your disc, so an untouched US disc plays in English. What this project adds, the debug panel and its notices, follows your computer's language, and you can set it in F10 > Game > Language.
 

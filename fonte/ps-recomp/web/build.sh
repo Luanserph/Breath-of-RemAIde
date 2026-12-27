@@ -1,0 +1,77 @@
+#!/bin/sh
+# Builds the converter page (index.html) and the play page (play.html) into
+# <out dir>: recomp.wasm and play.wasm (wasi_wasm32), the page files and
+# commit.txt (the ps-recomp commit, shown on the pages). Serve the out dir
+# from any static host; .wasm must be served as application/wasm. The play
+# page needs cross-origin isolation: a host that cannot send the headers
+# gets them through sw.js, which also caches the build for offline play.
+# With binaryen's wasm-opt on PATH, each .wasm is also run through
+# wasm-opt -O3 (about 14% smaller, same output); without it the step is
+# skipped.
+# -source-code-locations:filename keeps only the file name in panic and
+# assert locations (`emit.odin(4:2) runtime assertion: ...`), so the build
+# does not depend on the checkout path: two checkouts give the same bytes.
+# play exports its function table, growable, for web/native.js to put a
+# wasm32 native blob's functions in.
+# play's memory is shared and imported (-target-features atomics and
+# bulk-memory, --shared-memory --import-memory), so the software GS's band
+# workers (PS_BANDS) run on Workers with instances of their own on the
+# same memory (web/band.js); it exports the memory still, and the symbols a
+# Worker's instance sets up its stack and TLS with. Its maximum is 4 GiB,
+# wasm32's whole range: a shared memory is reserved up front only in
+# address space, not in pages.
+# Both are built with -target-features:simd128. play's #simd code (the
+# software GS's sampling, blending and attribute math) runs as wasm SIMD
+# instead of being split into scalar lanes: sp and gh with a native blob
+# run 15% and 27% faster per frame, the frame hashes are unchanged, and
+# play.wasm is 2% smaller. recomp has little #simd code (a few VU helpers
+# in recomp/vu/vu.odin), so for it the flag mostly lets LLVM vectorize
+# loops. Its converted blobs are byte-identical
+# to a scalar build's, on 7 discs and every arch. It runs 0.4-2.4% fewer
+# instructions per conversion (13 disc and arch pairs, none more), and
+# recomp.wasm is 1.9% smaller. It needs Chrome 91+, Firefox 89+ or Safari
+# 16.4+.
+# Both are built with -define:COMMIT=<commit hash>, the commit play keys
+# its stored blobs with (core.blob_cached), as a native build is
+# (README.md); a tree with changes gets "dev", whose blobs are never taken
+# as cached, and commit.txt says -dirty.
+set -eu
+out=${1:?usage: web/build.sh <out dir>}
+root=$(cd "$(dirname "$0")/.." && pwd)
+mkdir -p "$out"
+commit=$(git -C "$root" rev-parse HEAD)
+define=$commit
+if ! git -C "$root" diff --quiet HEAD; then
+	commit="$commit-dirty"
+	define=dev
+fi
+for p in recomp play; do
+	# play exports its function table for native blobs (web/native.js);
+	# odin refuses an empty -extra-linker-flags, so recomp passes none.
+	set -- -target-features:simd128
+	[ "$p" = play ] && set -- -target-features:simd128,atomics,bulk-memory \
+		-extra-linker-flags:"--export-table --growable-table --shared-memory --import-memory --export-memory --max-memory=4294967296 --export=__wasm_init_tls --export=__tls_size --export=__tls_align --export=__stack_pointer"
+	odin build "$root/$p" -target:wasi_wasm32 -collection:ps="$root" -o:speed \
+		-source-code-locations:filename -define:COMMIT="$define" "$@" -out:"$out/$p.wasm"
+	if command -v wasm-opt >/dev/null; then
+		wasm-opt -O3 --enable-bulk-memory --enable-nontrapping-float-to-int --enable-sign-ext \
+			--enable-mutable-globals --enable-simd --enable-threads "$out/$p.wasm" -o "$out/$p.wasm"
+	else
+		echo "build.sh: no wasm-opt, $p.wasm left unoptimized" >&2
+	fi
+done
+files="index.html page.css page.js worker.js readers.js wasi.js
+	play.html play.js play-worker.js band.js band-worker.js learn.js native.js sdl.js net.js keys.js layout.js present.js audio.js"
+for f in $files; do
+	cp "$root/web/$f" "$out/$f"
+done
+printf '%s\n' "$commit" > "$out/commit.txt"
+# sw.js caches the build's files for offline play, under the commit: it
+# gets COMMIT and SHELL (every file above, the two .wasm and commit.txt)
+# written at its top, so each build's sw.js differs and is installed anew.
+{
+	printf 'const COMMIT = "%s";\nconst SHELL = [' "$commit"
+	for f in $files recomp.wasm play.wasm commit.txt; do printf '"%s", ' "$f"; done
+	printf '];\n'
+	cat "$root/web/sw.js"
+} > "$out/sw.js"

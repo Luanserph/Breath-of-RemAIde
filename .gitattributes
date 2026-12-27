@@ -1,8 +1,6 @@
-*.bat text eol=crlf
-*.patch -text
-*.gif binary
-*.png binary
-*.jpg binary
+* -text
 *.odin linguist-language=Odin linguist-detectable
 *.comp linguist-language=GLSL linguist-detectable
 *.glsl linguist-language=GLSL linguist-detectable
+fonte/ps-recomp/** linguist-vendored=false
+*.spv binary

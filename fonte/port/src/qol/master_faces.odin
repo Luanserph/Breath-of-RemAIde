@@ -124,15 +124,22 @@ faces: struct {
 	shown = -1,
 }
 
-// Draw master i's portrait with its top-left at (x, y). Returns false, with
-// nothing drawn, when its area file cannot be read.
+// Master i's portrait, nil when its area file cannot be read.
 @(private)
-master_face_draw :: proc(i, x, y: int) -> bool {
+master_portrait :: proc(i: int) -> ^Portrait {
 	p := &faces.portraits[i]
 	if p.state == .Unread {
 		p.state = face_read(MASTER_FACES[i].file, int(MASTER_FACES[i].face), p) ? .Read : .Failed
 	}
-	if p.state != .Read {
+	return p.state == .Read ? p : nil
+}
+
+// Draw master i's portrait with its top-left at (x, y). Returns false, with
+// nothing drawn, when its area file cannot be read.
+@(private)
+master_face_draw :: proc(i, x, y: int) -> bool {
+	p := master_portrait(i)
+	if p == nil {
 		return false
 	}
 	if faces.shown < 0 || !vram_holds(&faces.portraits[faces.shown]) {

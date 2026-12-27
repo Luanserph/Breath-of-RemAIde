@@ -918,6 +918,10 @@ STILL_PRESENTS :: 8
 // away. Music queued during the skip is dropped, as in any fast-forward.
 skip_black := false
 
+// The window is drawn over whole (cover_hook), so the picture under it being
+// black says nothing.
+cover_whole := false
+
 // Brightest channel value still counted as black: the dither of a fade's
 // last steps leaves values this low.
 @(private = "file")
@@ -990,7 +994,7 @@ picture_still :: proc() {
 @(private)
 fast_forward :: proc() -> bool {
 	loading := instant_loading && spu.cd_loading() && host.still >= STILL_PRESENTS
-	if (loading || skip_black && host.black || skipping || hold_picture > 0) && !mdec.movie_playing() {
+	if (loading || skip_black && host.black && !cover_whole || skipping || hold_picture > 0) && !mdec.movie_playing() {
 		if !host.fast && .Perf in core.trace.active {
 			core.tracef(.Perf, "fast-forward on")
 			host.fast_start = time.tick_now()

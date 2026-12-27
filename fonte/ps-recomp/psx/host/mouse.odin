@@ -76,6 +76,8 @@ mouse: struct {
 	// SDL ticks when the window last gained focus.
 	focus_at:    u32,
 	dragging:    bool,
+	// The pointer turns the camera without a button (mouse_look).
+	looking:     bool,
 	// Drag distance not yet taken, in window pixels.
 	drag:        [2]f32,
 	// Pointer travel since the right button went down, in window pixels.
@@ -116,7 +118,7 @@ mouse_bind :: proc(s: Mouse_Source, bit: u16) {
 @(private)
 mouse_held :: proc() -> (held: u16) {
 	for s in mouse.down {
-		if s != .Right || !mouse_drag {
+		if s != .Right || !mouse_drag || mouse.looking {
 			held |= mouse.binds[s]
 		}
 	}
@@ -133,6 +135,7 @@ mouse_focus :: proc(gained: bool, timestamp: u32) {
 	}
 	mouse.down = {}
 	mouse_release()
+	mouse_look(false)
 }
 
 @(private)
@@ -179,7 +182,7 @@ mouse_button :: proc(ev: sdl.MouseButtonEvent) {
 		return
 	}
 	mouse.down += {s}
-	if s == .Right && mouse_drag && !mouse.dragging {
+	if s == .Right && mouse_drag && !mouse.dragging && !mouse.looking {
 		mouse_capture(true)
 	}
 }
@@ -198,7 +201,7 @@ mouse_capture :: proc(on: bool) {
 
 @(private)
 mouse_motion :: proc(ev: sdl.MouseMotionEvent) {
-	if mouse.dragging {
+	if mouse.dragging || mouse.looking {
 		mouse.drag += {f32(ev.xrel), f32(ev.yrel)}
 		mouse.drag_moved += abs(f32(ev.xrel)) + abs(f32(ev.yrel))
 		return
@@ -238,10 +241,27 @@ mouse_drag_take :: proc() -> [2]f32 {
 	return d
 }
 
+// Have the pointer turn the camera by moving alone, or stop: asked every
+// vblank, it holds only while the window has the focus.
+mouse_look :: proc(on: bool) {
+	on := on && mouse.focused
+	if on == mouse.looking {
+		return
+	}
+	mouse_release()
+	mouse.looking = on
+	mouse.drag = 0
+	sdl.SetRelativeMouseMode(sdl.bool(on))
+}
+
 // Release the drag capture, e.g. when the game pauses.
 mouse_release :: proc() {
 	if mouse.dragging {
 		mouse_capture(false)
+	}
+	if mouse.looking {
+		mouse.looking = false
+		sdl.SetRelativeMouseMode(false)
 	}
 }
 

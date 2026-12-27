@@ -87,7 +87,7 @@ front :: proc() -> bool {
 
 @(private)
 camp_shows :: proc() -> bool {
-	return camp_mode() || camp.shown > 0 || camp.cover > 0 || pages_shows()
+	return camp_mode() || camp.shown > 0 || camp.cover > 0 || pages_shows() || book_shows()
 }
 
 // The pad on its way to the game: the menu's button pressed for the player,
@@ -120,7 +120,7 @@ back_button :: proc() -> u16 {
 
 @(private)
 camp_draw :: proc() {
-	on := front() && !hub_open()
+	on := front() && !hub_open() && !book_on()
 	was := camp.shown
 	em_toward(&camp.shown, on ? 1 : 0, on ? 10 : 18)
 	// The game draws nothing of these (pages_on): the field lies under them from
@@ -140,7 +140,8 @@ camp_draw :: proc() {
 		em_shade(0, em.h * 0.72, em.w, em.h, EM_INK, 0, 0.72 * side, true)
 	}
 	pages_draw()
-	page_draw(!on && !hub_open() && camp_mode() && !ours && cpu.lbu(COMMAND_SCREEN) != 0)
+	book_draw(ours)
+	page_draw(!on && !hub_open() && camp_mode() && !ours && !book_on() && cpu.lbu(COMMAND_SCREEN) != 0)
 	if camp.shown <= 0 {
 		return
 	}

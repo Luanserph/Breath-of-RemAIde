@@ -857,7 +857,7 @@ run_step :: proc(s: ^Step) -> bool {
 	case .Log:
 		pos := leader_obj() + OBJ_POS
 		x, z := (i32(cpu.lw(pos)) + 0x8000) >> 16, (i32(cpu.lw(pos + 8)) + 0x8000) >> 16
-		fmt.eprintfln("autoplay: %s (menu %d.%d.%d.%d map %04x.%d tile %d,%d, present %d)", s.text, cpu.lbu(0x8011ded4), cpu.lbu(0x8011ded5), cpu.lbu(0x8011ded6), cpu.lbu(0x8011ded7), cpu.lhu(MAP_ID), cpu.lbu(MAP_SECTION), x, z, host.host_presents())
+		fmt.eprintfln("autoplay: %s (frame %d vblank %d menu %d.%d.%d.%d map %04x.%d tile %d,%d, present %d, cursor %d)", s.text, cpu.lw(GAME_FRAME), cpu.vblanks(), cpu.lbu(0x8011ded4), cpu.lbu(0x8011ded5), cpu.lbu(0x8011ded6), cpu.lbu(0x8011ded7), cpu.lhu(MAP_ID), cpu.lbu(MAP_SECTION), x, z, host.host_presents(), cpu.lbu(COMMAND_WIN + 0xc))
 		return true
 	case .Until_Byte:
 		return cpu.lbu(u32(s.a)) == u32(s.b)

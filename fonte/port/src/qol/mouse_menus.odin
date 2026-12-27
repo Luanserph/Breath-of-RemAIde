@@ -160,7 +160,8 @@ mouse_menus_pad :: proc(held: u16) -> u16 {
 mouse_menus_step :: proc(held: u16) -> u16 {
 	m := &mouse_menus
 	pos, moved := host.pointer_take()
-	if !config.mouse_menus {
+	// The new menus lay their rows elsewhere.
+	if !config.mouse_menus || cpu.lhu(GAME_MODE) == 3 && pages_on() {
 		m.seeking = false
 		return held
 	}

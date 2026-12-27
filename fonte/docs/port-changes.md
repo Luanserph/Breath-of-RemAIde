@@ -341,3 +341,9 @@ up, fix or open up what it already does.
 - Root `docs/` (battle, field, graphics, text, disc files, overlays, an
   address map built from the port's named constants) and `tools/` for
   modders.
+- 0.32: `[window] letters` sizes the HD letters and figures
+  (`render.hd_text`); `[camera] mouse_look` turns the camera by the mouse
+  alone (`host.mouse_look`); the panel's pages are drawn by the new menu
+  (`qol/ember_book.odin`); `skip_black` leaves alone a window drawn over
+  whole (`host.cover_whole`); the new menu's icons and portraits come from
+  the packs (`render.hd_art_at`).

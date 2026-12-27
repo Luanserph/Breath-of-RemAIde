@@ -54,6 +54,8 @@ em: struct {
 	back_ok:    bool,
 	faces:      [CHAR_COUNT]^sdl.Texture,
 	faces_hash: u64,
+	faces_hd:   [CHAR_COUNT]^sdl.Texture, // of the packs, when there
+	pictures:   map[u64]^sdl.Texture,
 }
 
 @(private)
@@ -117,6 +119,8 @@ ember_draw :: proc(r: ^sdl.Renderer, w, h: i32) {
 		em.over = up
 		host.osd_inset_covered = up || title_shows()
 	}
+	// The game's own picture is black under the new camp menu.
+	host.cover_whole = ember_on() && camp_shows()
 	if w >= 64 && h >= 64 && ember_can() {
 		em.r, em.w, em.h, em.u = r, f32(w), f32(h), f32(h) / 1440
 		em.now = ember_now()
@@ -457,7 +461,47 @@ em_faces_read :: proc() {
 			}
 		}
 		sdl.UpdateTexture(t, nil, raw_data(px[:]), 40 * 4)
+		em.faces_hd[i] = nil
+		if art, ok := render.hd_art_at(FACE_PAGE_X, 0, 8 + 40 * i32(i % 6), FACE_ROW_Y - (i == 6 ? 48 : 0), 40, 48, i32(i) * 16, FACE_CLUT_Y); ok {
+			em.faces_hd[i] = em_art(art)
+		}
 	}
+}
+
+// A picture as a texture, kept by its hash; smooth or each pixel as it is.
+@(private)
+em_picture :: proc(hash: u64, px: [][4]u8, w, h: i32, smooth: bool) -> ^sdl.Texture {
+	if tex, ok := em.pictures[hash]; ok {
+		return tex
+	}
+	tex := sdl.CreateTexture(em.r, .ABGR8888, .STATIC, w, h)
+	if tex == nil {
+		return nil
+	}
+	sdl.UpdateTexture(tex, nil, raw_data(px), w * 4)
+	sdl.SetTextureScaleMode(tex, smooth ? .Linear : .Nearest)
+	sdl.SetTextureBlendMode(tex, .BLEND)
+	em.pictures[hash] = tex
+	return tex
+}
+
+// One of the packs' pictures (render.hd_art_at).
+@(private)
+em_art :: proc(art: render.Hd_Art) -> ^sdl.Texture {
+	hash := u64(art.at) | 1 << 62
+	if tex, ok := em.pictures[hash]; ok {
+		return tex
+	}
+	w, h := art.w, art.h
+	px := make([][4]u8, int(w * h), context.temp_allocator)
+	for t, i in art.texels {
+		a := t >> 24
+		if a == 0 {
+			continue
+		}
+		px[i] = {u8(min((t >> 16 & 255) * 255 / a, 255)), u8(min((t >> 8 & 255) * 255 / a, 255)), u8(min((t & 255) * 255 / a, 255)), u8(a)}
+	}
+	return em_picture(hash, px, w, h, true)
 }
 
 // Portrait i at x, y, each of its pixels `size` window pixels.
@@ -467,10 +511,11 @@ em_face :: proc(i: int, x, y, size, light, a: f32, flip := false) {
 		return
 	}
 	c := em_byte(light)
-	sdl.SetTextureColorMod(em.faces[i], c, c, c)
-	sdl.SetTextureAlphaMod(em.faces[i], em_byte(a))
+	t := em.faces_hd[i] != nil ? em.faces_hd[i] : em.faces[i]
+	sdl.SetTextureColorMod(t, c, c, c)
+	sdl.SetTextureAlphaMod(t, em_byte(a))
 	d := sdl.FRect{math.round(x), math.round(y), 40 * size, 48 * size}
-	sdl.RenderCopyExF(em.r, em.faces[i], nil, &d, 0, nil, flip ? .HORIZONTAL : .NONE)
+	sdl.RenderCopyExF(em.r, t, nil, &d, 0, nil, flip ? .HORIZONTAL : .NONE)
 }
 
 // What is pressed for a console button on the device in use: its sign, the

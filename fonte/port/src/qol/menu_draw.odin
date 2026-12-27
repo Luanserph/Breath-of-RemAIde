@@ -56,6 +56,7 @@ SPRITE_UNTINTED :: 0x808080
 menu_draw: struct {
 	frame_end: cpu.Func_Proc,
 	held:      u16, // pad buttons held at the last vblank, for the panel
+	since:     int, // vblanks Up or Down has been held
 }
 
 // Pages of the port's panel (psx's OSD panel, F2 or a camp menu command),
@@ -137,6 +138,11 @@ panel_vblank :: proc() -> u16 {
 	menu_draw.held = held
 	if !host.osd_panel_shown {
 		return 0
+	}
+	// Up and Down go on while held.
+	menu_draw.since = held & (host.PAD_UP | host.PAD_DOWN) != 0 && pressed == 0 ? menu_draw.since + 1 : 0
+	if menu_draw.since > 22 && menu_draw.since % 5 == 0 {
+		pressed |= held & (host.PAD_UP | host.PAD_DOWN)
 	}
 	if pressed & PANEL_CLOSE != 0 {
 		host.osd_hide_panel()

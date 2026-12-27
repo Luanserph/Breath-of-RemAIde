@@ -2,6 +2,16 @@
 
 O que o Breath of Embers foi acrescentando ao [bof4-recomp](https://github.com/plaught-armor/bof4-recomp), da versão mais nova para a mais antiga. O detalhe técnico fica em [`fonte/docs/port-changes.md`](fonte/docs/port-changes.md).
 
+## 0.32
+
+- Com o menu novo aberto, o jogo acelerava umas cinco vezes e o controle parecia estar no turbo. A opção que passa rápido pelas telas pretas achava que o menu era uma tela preta. Agora ela sabe a diferença.
+- Mestres e Diário não abriam no menu novo. Foram refeitos no mesmo estilo dos outros, junto com a página de Combos. Mestres mostra o retrato, o que cada um ensina e quanto falta para o próximo prêmio.
+- No Status, o Ryu tem os dragões dele: nome, rosto e HP de cada um. Os outros mostram as marcas do grupo, como encontros e maior dano.
+- Os ícones e os retratos do menu novo estavam em pixels mesmo com os pacotes em HD instalados. Agora usam os mesmos do resto do jogo.
+- As letras e os números em HD ficaram menores, perto do tamanho original, principalmente na batalha. O tamanho é ajustável em Opções > Imagem.
+- A câmera pode seguir o mouse sem segurar botão nenhum. É só ligar em Opções > Câmera e controles.
+- A plaquinha de defesa conhece mais 16 inimigos desde a primeira luta.
+
 ## 0.31
 
 - Itens, Magias, Equipar, Status e Alterar foram refeitos do zero no menu novo. O personagem aparece de corpo inteiro ao lado, e ao trocar de equipamento a tela mostra o antes e o depois de cada atributo.

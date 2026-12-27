@@ -277,6 +277,7 @@ Config :: struct {
 	window_weather:        Weather,
 	window_water:          bool,
 	window_hit_effects:    bool,
+	window_letters:        f64,
 	window_hd_art:         bool,
 	window_cast_shadows:   bool,
 	window_shadow_angle:   f64,
@@ -333,6 +334,7 @@ Config :: struct {
 	camera_stick_all_maps: bool,
 	camera_mouse:          bool,
 	camera_mouse_speed:    f64,
+	camera_mouse_look:     bool,
 	mouse_menus:           bool,
 	camera_screen_shake:   bool,
 	camera_third_person:   bool,
@@ -363,6 +365,7 @@ config := Config {
 	window_hud             = .Classic,
 	window_water           = true,
 	window_hit_effects     = true,
+	window_letters         = 0.88,
 	window_hd_movie        = true,
 	window_hd_maps         = true,
 	window_shadow_angle    = 40,
@@ -503,6 +506,8 @@ skin_apply :: proc() {
 @(private = "file")
 vblank :: proc() {
 	speed_follow_mode()
+	camera_look_vblank()
+	letters_vblank()
 	// The menus, when no picture behind them came with the HD packs.
 	render.wide_shut = !skins_there && game_mode_is(3)
 	controls_vblank()
@@ -599,6 +604,8 @@ apply_setting :: proc(section, key, value: string) -> bool {
 		return parse_bool(value, &config.window_water)
 	case section == "window" && key == "hit_effects":
 		return parse_bool(value, &config.window_hit_effects)
+	case section == "window" && key == "letters":
+		return parse_range(value, 0.7, 1.1, &config.window_letters)
 	case section == "window" && key == "hd_sprites":
 		return parse_bool(value, &config.window_hd_sprites)
 	case section == "window" && key == "sprite_depth":
@@ -771,6 +778,8 @@ apply_setting :: proc(section, key, value: string) -> bool {
 		return parse_bool(value, &config.mouse_menus)
 	case section == "camera" && key == "mouse":
 		return parse_bool(value, &config.camera_mouse)
+	case section == "camera" && key == "mouse_look":
+		return parse_bool(value, &config.camera_mouse_look)
 	case section == "camera" && key == "mouse_speed":
 		return parse_range(value, 0.01, MAX_MOUSE_SPEED, &config.camera_mouse_speed)
 	case section == "camera" && key == "stick_all_maps":

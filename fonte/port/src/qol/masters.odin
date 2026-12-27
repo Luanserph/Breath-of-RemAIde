@@ -170,7 +170,7 @@ MASTERS := [?]Master {
 @(private = "file")
 MASTER_COUNT :: len(MASTERS)
 
-@(private = "file")
+@(private)
 STATS :: 6 // HP, AP, Pwr, Def, Agl, Wis
 
 // Added to each level-up gain of an apprentice, indexed by master id - 1:
@@ -443,6 +443,45 @@ inventory_filled :: proc() -> (n: u32) {
 	return
 }
 
+// What the new menu shows of the masters (ember_book.odin).
+@(private)
+Master_Card :: struct {
+	who:         int,
+	name:        string,
+	met, chosen: bool,
+	ready:       bool, // a reward waits
+	left:        int, // rewards still to give
+}
+
+@(private)
+Master_Prize :: struct {
+	name:  string,
+	need:  u32,
+	given: bool,
+	met:   bool,
+}
+
+@(private)
+masters_cards :: proc() -> []Master_Card {
+	out := make([]Master_Card, MASTER_COUNT, context.temp_allocator)
+	order, _ := masters_order()
+	for i, row in order {
+		met := master_met(i)
+		out[row] = {i, met ? MASTERS[i].name : "???", met, i == masters.selected, met && masters.ready[i] >= 0, MASTERS[i].tiers - masters.next[i]}
+	}
+	return out
+}
+
+@(private)
+master_told :: proc(i: int) -> (name, pupil, counts: string, have: u32, prizes: []Master_Prize, bonus: [STATS]i8) {
+	m := MASTERS[i]
+	out := make([]Master_Prize, m.tiers, context.temp_allocator)
+	for &p, t in out {
+		p = {plain(reward_name(m, t)), m.need[t], t < masters.next[i], masters.value[i] >= m.need[t]}
+	}
+	return m.name, masters.pupils[i], plain(tr(COUNTER_NAMES[m.counter])), masters.value[i], out, config.battle_balance ? BALANCE_MASTER_BONUS[i] : MASTER_BONUS[i]
+}
+
 // Panel layout, in the game's 320x240 screen space, inside PANEL.
 @(private = "file")
 COL_NAME :: 12
@@ -487,6 +526,9 @@ COL_BOX_STAT_END :: COL_BOX + 24 // first stat, right-aligned
 masters_draw :: proc() {
 	masters_toasts_expire()
 	if host.osd_panel_shown && host.osd_panel_page == PANEL_MASTERS && config.masters_tracker {
+		if book_on() {
+			return
+		}
 		masters_draw_masters()
 		// The panel shows a ready reward in green; notices would cover it.
 		return

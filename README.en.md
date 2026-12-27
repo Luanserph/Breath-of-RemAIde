@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="docs/img/capa.jpg" alt="Breath of Embers cover: the party gathered in a forest glade" width="560">
+  <img src="docs/img/remaide.png" alt="Breath of Fire IV RemAIde, in English and Brazilian Portuguese. HD-2D look, widescreen, real-time light and shadow, third-person camera. A fan project, not affiliated with Capcom" width="720">
 </p>
 
 <p align="center"><b>A fan-made HD-2D remake, built on top of Breath of Fire IV.</b></p>
 
 <p align="center">
-  Version 0.31 · in development · <a href="README.md">Português</a> · <a href="docs/INSTALL.md">Install</a>
+  Version 0.32 · in development · <a href="README.md">Português</a> · <a href="docs/INSTALL.md">Install</a>
 </p>
 
 <p align="center"><img src="docs/img/dragao.webp" alt="The red dragon rises from the magic circle, passes in front of the moon and breathes fire" width="100%"></p>
@@ -14,7 +14,7 @@ Breath of Fire IV was part of my childhood. It is where I fell in love with pixe
 
 It is a shame the series was forgotten. I wanted to see something new, so I set out on this journey with Claude, and it has been a great experience. I just wanted to make, on top of BoF IV, something that felt like mine.
 
-That is where the name comes from. The fire was forgotten, but the ember still glows.
+That is where the repository's name, Breath of Embers, comes from. The fire was forgotten, but the ember still glows.
 
 ## The same place, one layer at a time
 
@@ -100,7 +100,7 @@ Inside, windows, letters, numbers and icons were redone one by one, in the same 
 
 <p align="center"><img src="docs/img/menu-novo.webp" alt="The new camp menu and the options over the game" width="100%"></p>
 
-The game starts with the classic menus. If you want it, there is a new version of the whole camp menu: items, magic, equipment, status and party. The options open over the game (F1), each explained, and holding a button brings the PlayStation picture back.
+The game starts with the classic menus. If you want it, there is a new version of the whole camp menu: items, magic, equipment, status, party, masters and journal. The options open over the game (F1), each explained, and holding a button brings the PlayStation picture back.
 
 <p align="center"><img src="docs/img/hud.jpg" alt="The battle menu in its three looks: Classic, Night and Clear" width="100%"></p>
 
@@ -139,7 +139,17 @@ Download the repository, extract the folder and open **Breath of Embers.exe**. I
 
 The text comes from your disc, so an untouched US disc plays in English. What this project adds, the debug panel and its notices, follows your computer's language, and you can set it in F10 > Game > Language.
 
-This repository **does not contain the game**, nor its music, movie or textures. The HD packs for scenery, frames, portraits and movie seen in the pictures are left out too, because they are made from Capcom's art. The game works without them, and you still get the sprites, light, weather, water, particles, effects, high-resolution lettering and the new menus. The next step is for the launcher to make those packs on your own PC, from your own disc, if you want them.
+This repository **does not contain the game**, nor its music, movie or textures. The HD packs for scenery, frames, portraits, movie and title screen seen in the pictures are left out too, because they are made from Capcom's art. The game works without them, and you still get the sprites, light, weather, water, particles, effects, high-resolution lettering and the new menus. The next step is for the launcher to make those packs on your own PC, from your own disc, if you want them.
+
+## A note from me
+
+The idea behind this project was to use AI to find out how far I could get, and what my direction would look like in steering it towards my goal. I made it from the heart, for a game I love, and also as a way to study, since I am a programmer.
+
+Not everything in this RemAIde should be taken as the ideal. I was the AI's director and we worked on it together, but that does not mean there are no better options, even more so when you think of human creativity, which to me is fantastic. I like how it turned out, and to me it can always get better. Feel free to take a shot at doing the same, or to contribute to my work.
+
+I am playing the game as I make the changes. I used AI for many of the texts here, and I try to fix as much as I can myself, because its hurry to explain everything in loose, tangled words annoys me a little, hahaha. Whenever I can I will release some fixes, and I will try to give each thing its own attention so it comes out as good as it can.
+
+And I think that is it. If you are going to play, enjoy it. If you are not but you liked it, leave a little star, or send me a pull request telling me to get to work, hahaha. But have fun. That is it, see you! =)
 
 ## Thank you
 
@@ -147,6 +157,8 @@ To the Capcom team that drew, animated and composed Breath of Fire IV. And to wh
 
 To [plaught-armor](https://github.com/plaught-armor), author of [bof4-recomp](https://github.com/plaught-armor/bof4-recomp) and [ps-recomp](https://github.com/plaught-armor/ps-recomp). None of this would exist without that work.
 
+To nhojunior, author of the Brazilian Portuguese translation of Breath of Fire IV.
+
 ---
 
-<sub>Code under the [GPL-3.0](LICENSE), like the project it builds on. A non-profit fan project, not affiliated with or endorsed by Capcom. *Breath of Fire* and the characters on the cover and in the captures belong to Capcom; the game's pictures appear here only to show the work done.</sub>
+<sub>Code under the [GPL-3.0](LICENSE), like the project it builds on. A non-profit fan project, not affiliated with or endorsed by Capcom. *Breath of Fire* the logo, the characters and the captures belong to Capcom; the game's pictures appear here only to show the work done.</sub>

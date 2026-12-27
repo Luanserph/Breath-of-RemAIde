@@ -45,7 +45,6 @@ pages: struct {
 	bar:      f32,
 	list_a:   f32,
 	mates_a:  f32,
-	icons:    map[u64]^sdl.Texture,
 	who:      int,
 }
 
@@ -91,8 +90,15 @@ pages_shows :: proc() -> bool {
 // The letters of the Portuguese disc's font (debug.odin's pt, back).
 @(private = "file")
 word_of :: proc(t: Cast_Thing) -> string {
+	return plain(string(troupe.shown.text[t.from:][:t.n]))
+}
+
+// The game's letters as everyone's.
+@(private)
+plain :: proc(s: string) -> string {
 	b := strings.builder_make(context.temp_allocator)
-	for c in troupe.shown.text[t.from:][:t.n] {
+	for i in 0 ..< len(s) {
+		c := s[i]
 		r := rune(c)
 		switch c {
 		case 0x5b:
@@ -298,44 +304,38 @@ ink_of :: proc(clut: u16) -> [3]f32 {
 	return EM_CREAM
 }
 
-// The game's own picture for t, pixel by pixel, its corner at x, y.
+// The game's picture for t, its corner at x, y and each of its pixels `size`
+// units: from the packs when they have it, else as it is in VRAM.
 @(private = "file")
 picture :: proc(t: Cast_Thing, x, y, size, a: f32) {
-	hash := u64(14695981039346656037)
 	cx, cy := i32(t.clut & 0x3f) * 16, i32(t.clut >> 6)
 	w, h := i32(t.sw), i32(t.sh)
-	px: [48 * 50][4]u8
-	if w * h > len(px) || w == 0 || h == 0 {
-		return
+	tex: ^sdl.Texture
+	if art, ok := render.hd_art_at(i32(t.tx), i32(t.ty), i32(t.u), i32(t.v), w, h, cx, cy); ok {
+		tex = em_art(art)
 	}
-	for j in 0 ..< h {
-		for i in 0 ..< w {
-			u, v := i32(t.u) + i, i32(t.v) + j
-			k := render.vram_at(i32(t.tx) + u >> 2, i32(t.ty) + v)^ >> u32(u & 3 * 4) & 15
-			c := render.vram_at(cx + i32(k), cy)^
-			hash = (hash ~ u64(c)) * 1099511628211
-			px[j * w + i] = {u8(c & 31 << 3), u8(c >> 5 & 31 << 3), u8(c >> 10 & 31 << 3), c == 0 ? 0 : 255}
-		}
-	}
-	hash = hash ~ u64(w) << 32
-	tex := pages.icons[hash]
+	k := size * em.u
 	if tex == nil {
-		if len(pages.icons) > 256 {
-			for _, old in pages.icons {
-				sdl.DestroyTexture(old)
-			}
-			clear(&pages.icons)
-		}
-		tex = sdl.CreateTexture(em.r, .ABGR8888, .STATIC, w, h)
-		if tex == nil {
+		k = max(math.round(k), 1)
+		hash := u64(14695981039346656037)
+		px: [48 * 50][4]u8
+		if w * h > len(px) || w == 0 || h == 0 {
 			return
 		}
-		sdl.UpdateTexture(tex, nil, &px, w * 4)
-		sdl.SetTextureScaleMode(tex, .Nearest)
-		sdl.SetTextureBlendMode(tex, .BLEND)
-		pages.icons[hash] = tex
+		for j in 0 ..< h {
+			for i in 0 ..< w {
+				u, v := i32(t.u) + i, i32(t.v) + j
+				k := render.vram_at(i32(t.tx) + u >> 2, i32(t.ty) + v)^ >> u32(u & 3 * 4) & 15
+				c := render.vram_at(cx + i32(k), cy)^
+				hash = (hash ~ u64(c)) * 1099511628211
+				px[j * w + i] = {u8(c & 31 << 3), u8(c >> 5 & 31 << 3), u8(c >> 10 & 31 << 3), c == 0 ? 0 : 255}
+			}
+		}
+		tex = em_picture(hash ~ u64(w) << 32, px[:w * h], w, h, false)
 	}
-	k := max(math.round(size * em.u), 1)
+	if tex == nil {
+		return
+	}
 	sdl.SetTextureAlphaMod(tex, em_byte(a))
 	d := sdl.FRect{math.round(x), math.round(y), f32(w) * k, f32(h) * k}
 	sdl.RenderCopyF(em.r, tex, nil, &d)
@@ -370,7 +370,7 @@ heading :: proc(s: string, x, y, a: f32) -> f32 {
 @(private)
 pages_draw :: proc() {
 	c, on := command()
-	on = on && !hub_open()
+	on = on && !hub_open() && !book_on()
 	was := pages.shown
 	em_toward(&pages.shown, on ? 1 : 0, on ? 11 : 22)
 	if pages.shown <= 0 {
@@ -831,9 +831,17 @@ status_page_draw :: proc(x, a: f32) {
 			records_draw(exp, bx, 384 * u, wide2, a)
 		}
 		if rec := pane(85, 177); rec != nil {
-			heading(say("Em batalha", "In battle"), bx, 640 * u, a)
-			rule(bx, bx + wide2, 662 * u, a)
-			records_draw(rec, bx, 734 * u, wide2, a)
+			if who == 0 || who == CHAR_COUNT - 1 {
+				// Ryu's and Fou-Lu's own: their dragons.
+				heading(say("Dragões", "Dragons"), bx, 540 * u, a)
+				rule(bx, bx + wide2, 562 * u, a)
+				dragons_draw(rec, bx, 584 * u, wide2, a)
+				records_line(x, y + 960 * u, a)
+			} else {
+				heading(say("Marcas do grupo", "Party records"), bx, 640 * u, a)
+				rule(bx, bx + wide2, 662 * u, a)
+				records_draw(rec, bx, 734 * u, wide2, a)
+			}
 		}
 		if gear := pane(121, 53); gear != nil {
 			heading(say("Equipado", "Equipped"), bx, 960 * u, a)
@@ -843,6 +851,80 @@ status_page_draw :: proc(x, a: f32) {
 		return
 	}
 	change_draw(x, 330 * u, a)
+}
+
+// The dragons a signature in their pane stands for.
+@(private = "file")
+DRAGONS := [?]struct {
+	u, v: u8,
+	name: string,
+}{{0, 240, "Aura"}, {48, 240, "Kaiser"}, {96, 240, "Astral"}, {144, 240, "Tyrant"}, {192, 240, "Wyvern"}, {0, 248, "Weyr"}, {48, 248, "Myrmidon"}, {96, 248, "Knight"}, {144, 248, "Serpent"}, {192, 248, "Peist"}, {96, 120, "Behemoth"}, {144, 120, "Mammoth"}, {192, 96, "Mutant"}, {192, 104, "Punk"}}
+// Six records of 6 bytes, Fou-Lu's after Ryu's: +0 bit 0 there, +2 and +4 u16
+// strength left and at most.
+@(private = "file")
+DRAGON_RECORDS :: 0x8011b8d8
+
+@(private = "file")
+dragons_draw :: proc(p: ^Pane, x, y, wide, a: f32) {
+	u := em.u
+	base := u32(DRAGON_RECORDS)
+	if pages.who != 0 {
+		base += 36
+	}
+	half := (wide - 30 * u) / 2
+	n := 0
+	for i in u32(0) ..< 6 {
+		at := base + i * 6
+		if cpu.lbu(at) & 1 == 0 {
+			continue
+		}
+		// Its line in the pane: 28 apart.
+		name, face := "", Maybe(Cast_Thing)(nil)
+		for t in p.things {
+			if t.kind != .Sign || t.tx != 832 || t.y < p.y || (t.y - p.y - 4) / 28 != i32(i) {
+				continue
+			}
+			if t.sw == 24 && t.sh == 24 {
+				face = t
+			}
+			for d in DRAGONS {
+				if d.u == t.u && d.v == t.v {
+					name = d.name
+				}
+			}
+		}
+		cx, cy := x + f32(n & 1) * (half + 30 * u), y + f32(n >> 1) * 112 * u
+		n += 1
+		if t, ok := face.?; ok {
+			picture(t, cx, cy, 4, a)
+		}
+		tx := cx + max(math.round(4 * u), 1) * 24 + 18 * u
+		have, most := int(cpu.lhu(at + 2)), int(cpu.lhu(at + 4))
+		fitted(name, .Bold, tx, cy + 38 * u, 38, cx + half - tx, EM_CREAM, a)
+		em_text("HP", .Bold, tx, cy + 78 * u, 26, EM_DULL, a)
+		em_text_right(fmt.tprintf("%d", have), .Black, cx + half, cy + 78 * u, 34, EM_CREAM, a)
+		k := most > 0 ? clamp(f32(have) / f32(most), 0, 1) : 0
+		em_fill(tx, cy + 88 * u, cx + half, cy + 94 * u, {0.02, 0.01, 0.02}, 0.75 * a)
+		em_fill(tx, cy + 88 * u, tx + (cx + half - tx) * k, cy + 94 * u, {0.50, 0.78, 0.34}, a)
+	}
+	if n == 0 {
+		em_paragraph(say("Nenhum dragão ainda. Eles acordam ao longo da jornada.", "No dragons yet. They wake along the journey."), .Plain, x, y + 60 * u, wide, 38, 52, EM_DULL, 0.9 * a)
+	}
+}
+
+// The party's records along one line, where the pane has the dragons.
+@(private = "file")
+records_line :: proc(x, y, a: f32) {
+	u := em.u
+	pen := x
+	put :: proc(pen: ^f32, name: string, v: u32, y, a: f32) {
+		pen^ += em_text(name, .Plain, pen^, y, 34, EM_DULL, a) + 14 * em.u
+		pen^ += em_text(fmt.tprintf("%d", v), .Black, pen^, y, 40, EM_CREAM, a) + 44 * em.u
+	}
+	put(&pen, say("Encontros", "Encounters"), cpu.lw(0x8011b67c), y, a)
+	put(&pen, say("Máximo de hits", "Most hits"), cpu.lbu(0x8011b694), y, a)
+	put(&pen, say("Maior dano", "Most damage"), cpu.lw(0x8011b734), y, a)
+	_ = u
 }
 
 // Lines of small words, each with its figure under it.

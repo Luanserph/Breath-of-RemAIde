@@ -207,6 +207,13 @@ drag_turn :: proc(drag: f64) {
 	}
 }
 
+// Once a vblank: whether the mouse turns the camera by itself, on the field
+// while nothing lies over it.
+@(private)
+camera_look_vblank :: proc() {
+	host.mouse_look(config.camera_mouse && config.camera_mouse_look && cpu.lw(SLOT_ENGINE) == FLD_MAIN_ID && cpu.lhu(GAME_MODE) == MODE_FIELD_ID && !hub_open() && !host.osd_panel_shown && !debug_draws() && !map_editor.on)
+}
+
 @(private = "file")
 map_rotation :: proc() -> u32 {
 	table := cpu.lw(cpu.lw(MAP_HEADER) + 0x30)

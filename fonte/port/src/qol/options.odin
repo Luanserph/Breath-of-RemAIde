@@ -119,7 +119,7 @@ OPTIONS_PAGE_MAX :: 10
 
 // Options in all; checked against the table as it is built.
 @(private)
-OPTION_COUNT :: 94
+OPTION_COUNT :: 96
 
 @(private)
 options: [OPTION_COUNT]Option
@@ -187,6 +187,7 @@ options_init :: proc() {
 		{page = .Hd2d, section = "window", key = "hd_sprites", label = "HD sprites", help = "People and monsters redrawn finer", value = &config.window_hd_sprites, apply = apply_effects},
 		{page = .Hd2d, section = "window", key = "sprite_style", label = "Sprite style", help = "The game's pixels, finer ones, or smooth", value = &config.window_sprite_style, apply = apply_effects},
 		{page = .Hd2d, section = "window", key = "sprite_depth", label = "Sprite depth", help = "Light and shade that give people and monsters volume", value = &config.window_sprite_depth, lo = 0, hi = 1, step = 0.1, format = "%.0f%%", percent = true, apply = apply_effects},
+		{page = .Hd2d, section = "window", key = "letters", label = "Letters", help = "Size of the HD text and numbers", value = &config.window_letters, lo = 0.7, hi = 1.1, step = 0.04, format = "%.2f"},
 		{page = .Hd2d, section = "window", key = "sprite_ink", label = "Sprite lines", help = "HD sprites with their lines drawn in", value = &config.window_sprite_ink, apply = apply_effects},
 		{page = .Hd2d, section = "window", key = "hd_movie", label = "HD movie", help = "The opening movie in high resolution", value = &config.window_hd_movie, apply = apply_effects},
 		{page = .Air, section = "window", key = "particles", label = "Particles", help = "Leaves, sand, embers: each place its own", value = &config.window_particles, apply = apply_effects},
@@ -217,6 +218,7 @@ options_init :: proc() {
 		{page = .Options, section = "camera", key = "stick_speed", label = "R speed", help = "Degrees per second at full tilt", value = &config.camera_stick_speed, lo = 1, hi = MAX_STICK_SPEED, step = 10, format = "%.0f/s"},
 		{page = .Options, section = "camera", key = "stick_all_maps", label = "All maps", help = "Free turning on fixed-angle maps too", value = &config.camera_stick_all_maps},
 		{page = .Options, section = "camera", key = "mouse", label = "Mouse", help = "Right-button drag turns the camera", value = &config.camera_mouse, apply = apply_mouse},
+		{page = .Options, section = "camera", key = "mouse_look", label = "M look", help = "The mouse turns it with no button held", value = &config.camera_mouse_look},
 		{page = .Options, section = "camera", key = "mouse_speed", label = "M speed", help = "Degrees per pixel of drag", value = &config.camera_mouse_speed, lo = 0.01, hi = MAX_MOUSE_SPEED, step = 0.05, format = "%.2f"},
 		{page = .Options, section = "mouse", key = "menus", label = "M menus", help = "Pointer picks menu rows", value = &config.mouse_menus},
 		{page = .Options, section = "camera", key = "screen_shake", label = "Shake", help = "Camera shake of attacks and events", value = &config.camera_screen_shake},

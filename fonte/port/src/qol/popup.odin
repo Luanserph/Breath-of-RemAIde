@@ -80,7 +80,7 @@ ACTOR_SPOT_SIZE :: 24
 
 // How much larger a figure is drawn, by the frames since it sprang out.
 @(private = "file")
-BURST := [?]f32{0.75, 1.55, 1.46, 1.32, 1.20, 1.11, 1.04, 1.0}
+BURST := [?]f32{0.75, 1.36, 1.30, 1.21, 1.13, 1.07, 1.03, 1.0}
 
 @(private = "file")
 popup: struct {
@@ -98,6 +98,12 @@ popup_init :: proc() -> bool {
 	}
 	popup.tick = original
 	return true
+}
+
+// The size of the HD letters, a little smaller in battle.
+@(private)
+letters_vblank :: proc() {
+	render.hd_text = f32(config.window_letters) * (cpu.lhu(GAME_MODE) == MODE_BATTLE ? 0.95 : 1)
 }
 
 // Animate a number popup without drawing it; anything else runs as usual.
@@ -160,7 +166,7 @@ popup_burst :: proc(lo, hi: u32, age: int, number, party: bool, value: i32, gold
 	tint := [3]f32{1, 1, 1}
 	if number {
 		worth := abs(value)
-		scale *= worth >= 1000 ? 1.08 : worth >= 100 ? 0.99 : 0.90
+		scale *= worth >= 1000 ? 1.04 : worth >= 100 ? 0.97 : 0.90
 		if party && value > 0 {
 			tint = {1, 0.56, 0.50}
 		} else if gold {

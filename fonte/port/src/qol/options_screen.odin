@@ -123,6 +123,7 @@ LAYOUT := [?]Layout_Row {
 	{section = "camera", key = "stick_speed"},
 	{section = "camera", key = "stick_all_maps"},
 	{section = "camera", key = "mouse"},
+	{section = "camera", key = "mouse_look"},
 	{section = "camera", key = "mouse_speed"},
 	{section = "mouse", key = "menus"},
 	{section = "camera", key = "screen_shake"},

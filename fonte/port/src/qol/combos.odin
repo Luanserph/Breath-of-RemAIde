@@ -133,6 +133,11 @@ combos_add :: proc(bits: int) {
 }
 
 @(private)
+combos_at :: proc() -> ^int {
+	return &combos.top
+}
+
+@(private)
 combos_draws :: proc() -> bool {
 	return host.osd_panel_shown && host.osd_panel_page == PANEL_COMBOS
 }
@@ -151,8 +156,39 @@ combos_select :: proc(pressed: u16) {
 	}
 }
 
+// The page's words for the new menu (ember_book.odin).
+@(private)
+combos_book :: proc() -> []Book_Line {
+	out := make([dynamic]Book_Line, context.temp_allocator)
+	seen := config.battle_combos
+	append(&out, Book_Line{.Text, plain(tr(COMBOS_INTRO))})
+	put :: proc(out: ^[dynamic]Book_Line, shown: bool, name: string, note := "") {
+		append(out, Book_Line{shown ? .Lead : .Dull, shown ? plain(name) : "???"})
+		if note != "" {
+			append(out, Book_Line{.Note, plain(note)})
+		}
+	}
+	families := FAMILIES
+	for family, f in families {
+		append(&out, Book_Line{.Head, plain(fmt.tprintf(tr("%s, then %s"), tr(family[0]), tr(family[1])))})
+		for level in 0 ..< FAMILY_LEVELS {
+			put(&out, seen & (1 << uint(FAMILY_LEVELS * f + level)) != 0, combo_name(FAMILY_LEVELS * f + level))
+		}
+	}
+	append(&out, Book_Line{.Head, plain(tr("Skills right after a combo"))})
+	specials := SPECIALS
+	for _, i in specials {
+		name, r, _ := special(i)
+		put(&out, seen & (1 << uint(SPECIALS_BIT + i)) != 0, name, fmt.tprintf(tr("%s, after %s then %s"), r.who, tr(r.first), tr(r.second)))
+	}
+	return out[:]
+}
+
 @(private)
 combos_draw :: proc() {
+	if book_on() {
+		return
+	}
 	lines: [COMBOS_LINES]Combos_Line
 	n := 0
 	add := proc(lines: []Combos_Line, n: ^int, text: string, colour, indent: int) {

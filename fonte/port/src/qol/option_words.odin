@@ -19,14 +19,14 @@ Option_Chapter :: struct {
 
 @(private, rodata)
 OPTION_CHAPTERS := [?]Option_Chapter {
-	{.Image, "Imagem", "Image", "Como o jogo aparece para você.", "The picture itself: pixels, textures and windows.", 0, 10},
-	{.Light, "Luz e clima", "Light and weather", "O clima de cada lugar.", "Sun, shade, water and the air of each place.", 10, 16},
-	{.Screen, "Tela", "Screen", "Tamanho, nitidez e fluidez.", "Resolution, shape and smoothness.", 26, 9},
-	{.Pad, "Câmera e controles", "Camera and controls", "Do jeito da sua mão.", "How you walk and look around.", 35, 14},
-	{.Equip, "Batalha", "Battle", "O ritmo das lutas e umas ajudinhas.", "Pace and help in a fight.", 49, 14},
-	{.Scale, "Dificuldade", "Difficulty", "Para relaxar ou para sofrer. Você decide.", "Make it lighter, harder, or as the original.", 63, 11},
-	{.Compass, "Exploração", "Exploring", "Menos espera, e coisas que tinham ficado de fora.", "Map, travel, saving and what was restored.", 74, 14},
-	{.Text, "Texto e som", "Text and sound", "Como o jogo fala com você.", "Reading, language and audio.", 88, 6},
+	{.Image, "Imagem", "Image", "Como o jogo aparece para você.", "The picture itself: pixels, textures and windows.", 0, 11},
+	{.Light, "Luz e clima", "Light and weather", "O clima de cada lugar.", "Sun, shade, water and the air of each place.", 11, 16},
+	{.Screen, "Tela", "Screen", "Tamanho, nitidez e fluidez.", "Resolution, shape and smoothness.", 27, 9},
+	{.Pad, "Câmera e controles", "Camera and controls", "Do jeito da sua mão.", "How you walk and look around.", 36, 15},
+	{.Equip, "Batalha", "Battle", "O ritmo das lutas e umas ajudinhas.", "Pace and help in a fight.", 51, 14},
+	{.Scale, "Dificuldade", "Difficulty", "Para relaxar ou para sofrer. Você decide.", "Make it lighter, harder, or as the original.", 65, 11},
+	{.Compass, "Exploração", "Exploring", "Menos espera, e coisas que tinham ficado de fora.", "Map, travel, saving and what was restored.", 76, 14},
+	{.Text, "Texto e som", "Text and sound", "Como o jogo fala com você.", "Reading, language and audio.", 90, 6},
 }
 
 @(private, rodata)
@@ -34,6 +34,7 @@ OPTION_WORDS := [?]Option_Words {
 	{"window.new_menu", "Menu novo", "New menu", "Troca os menus do acampamento pelos novos, com esta cara. Desligado, ficam os do jogo. F1 traz você de volta para esta tela a qualquer hora.", "The camp menus redesigned like this one. Off, they are the game's own. F1 brings you back to this screen at any time."},
 	{"window.skin", "Estilo das janelas", "Window style", "A roupa das janelas do jogo: falas, batalha, listas. Brasa combina com este menu. Clássico é o papel que você conheceu no PS1.", "Changes the look of speech, battle and list windows. Ember goes with the new menu; Classic is the original's paper and brass."},
 	{"window.hd_art", "Letras e ícones em HD", "HD text and icons", "Deixa letras, números e ícones nítidos na sua tela. Sem isso, eles ficam em pixels, como em 2000.", "Redraws text, numbers, icons and portraits at your screen's resolution. Off, you see the pixels of 2000."},
+	{"window.letters", "Tamanho das letras", "Text size", "O tamanho das letras e dos números em HD, no menu e na batalha. 0,88 fica perto do original.", "How large the HD letters and numbers are, in menus and battle. 0.88 is about the original's size."},
 	{"window.hd_sprites", "Personagens em HD", "HD characters", "Todo mundo fica mais nítido, mas continua sendo o mesmo desenho e a mesma animação. Ninguém foi redesenhado.", "Refines the outline of people and monsters with the original drawing's own colours. The animation is the same, frame by frame."},
 	{"window.sprite_style", "Tipo de pixel", "Pixel type", "Quer o pixel puro? Pixel perfeito. Quer o mesmo desenho mais fininho? Pixel definido. Liso tira os degraus de vez.", "Pixel is the original sprite. Fine halves each step. Smooth rounds everything."},
 	{"window.sprite_depth", "Volume dos personagens", "Character volume", "Um lado do corpo pega a luz e o outro fica na sombra, conforme o sol do lugar. Em 0 todo mundo fica chapado, como no original.", "Light on one side and shade on the other, in pixel steps, following the place's sun. At 0 the drawing is flat, as in the original."},
@@ -74,6 +75,7 @@ OPTION_WORDS := [?]Option_Words {
 	{"camera.rotate_speed", "Giro com L1 e R1", "L1 and R1 turn", "A velocidade do giro nos botões de ombro.", "Speed of the shoulder buttons' turn."},
 	{"camera.hold_to_spin", "Segurar para girar", "Hold to keep turning", "Segure e a câmera continua girando. Sem isso, ela para a cada quarto de volta.", "Holding L1 or R1 keeps turning, instead of stopping each quarter turn."},
 	{"camera.mouse", "Girar com o mouse", "Turn with the mouse", "Segure o botão direito do mouse e arraste para olhar em volta.", "Drag with the right button to turn the camera."},
+	{"camera.mouse_look", "Câmera livre no mouse", "Free mouse look", "É só mexer o mouse e a câmera acompanha, sem segurar botão. Nos menus o ponteiro volta.", "Move the mouse and the camera follows, no button held. The pointer is back in the menus."},
 	{"camera.mouse_speed", "Sensibilidade do mouse", "Mouse sensitivity", "O quanto a câmera anda quando você arrasta o mouse.", "How far the camera turns for each pixel dragged."},
 	{"mouse.menus", "Mouse nos menus", "Mouse in menus", "Escolha as coisas dos menus apontando com o mouse.", "The pointer picks the rows of the game's lists."},
 	{"move.stick", "Andar com o analógico", "Walk with the stick", "Ande para onde o analógico aponta, em qualquer direção. No original eram só oito.", "Walks at the stick's exact angle. Off, only the original's eight ways."},

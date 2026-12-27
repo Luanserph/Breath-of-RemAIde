@@ -240,6 +240,11 @@ journal: struct {
 }
 
 @(private)
+journal_at :: proc() -> ^int {
+	return &journal.top
+}
+
+@(private)
 journal_draws :: proc() -> bool {
 	return host.osd_panel_shown && host.osd_panel_page == PANEL_JOURNAL
 }
@@ -258,8 +263,35 @@ journal_select :: proc(pressed: u16) {
 	}
 }
 
+// The journal's words for the new menu (ember_book.odin).
+@(private)
+journal_book :: proc() -> []Book_Line {
+	out := make([dynamic]Book_Line, context.temp_allocator)
+	objectives := OBJECTIVES
+	next := objective_next()
+	append(&out, Book_Line{.Head, say("Agora", "Now")})
+	if next < len(objectives) {
+		append(&out, Book_Line{.Lead, say(objectives[next].pt, objectives[next].en)})
+	} else {
+		append(&out, Book_Line{.Dull, say("Nenhum objetivo anotado aqui ainda.", "No objective noted here yet.")})
+	}
+	if config.field_teacher {
+		append(&out, Book_Line{.Head, say("Cão dos combos", "Combo dog")}, Book_Line{.Text, plain(teacher_journal())})
+	}
+	if next > 0 {
+		append(&out, Book_Line{.Head, say("Feito", "Done")})
+		for i := next - 1; i >= 0; i -= 1 {
+			append(&out, Book_Line{.Done, say(objectives[i].pt, objectives[i].en)})
+		}
+	}
+	return out[:]
+}
+
 @(private)
 journal_draw :: proc() {
+	if book_on() {
+		return
+	}
 	lines: [JOURNAL_LINES]Journal_Line
 	n := 0
 	add := proc(lines: []Journal_Line, n: ^int, text: string, colour, indent: int) {

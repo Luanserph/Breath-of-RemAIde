@@ -113,6 +113,15 @@ hd_back_at: u64
 hd_back_light: f32
 hd_back_white: f32
 
+// How large the letters and figures of the menus are drawn, of the art's own
+// size.
+hd_text: f32 = 1
+
+@(private)
+hd_digit :: #force_inline proc(e: ^Hd_Entry) -> bool {
+	return e.v == 64 && e.u >= 128 && e.u < 208
+}
+
 // What a backdrop's entry has for a page, and the colour the game's
 // rectangle has when it is all there and when it is white yet.
 @(private)
@@ -383,6 +392,54 @@ hd_find :: proc(m: ^Prim_Mode, u, v, w, h: i32) -> i32 {
 	return -1
 }
 
+// A picture of the packs, for what draws in the window itself.
+Hd_Art :: struct {
+	texels: []u32, // premultiplied, a << 24 | r << 16 | g << 8 | b
+	w, h:   i32,
+	at:     int, // tells pictures apart
+}
+
+@(private = "file")
+hd_art_of :: proc(e: ^Hd_Entry) -> Hd_Art {
+	return {hd.texels[e.base:][:int(e.sw) * int(e.sh)], i32(e.sw), i32(e.sh), int(e.base)}
+}
+
+// The one for the w x h texels at u, v of a 4-bit page, in VRAM now, with
+// that palette.
+hd_art_at :: proc(tx, ty, u, v, w, h, clut_x, clut_y: i32) -> (art: Hd_Art, ok: bool) {
+	if !hd.on {
+		return
+	}
+	i := hd.first[hd_key(tx, ty, 0, u, v)] or_else -1
+	for ; i >= 0; i = hd.next[i] {
+		e := &hd.entries[i]
+		if .Ink not_in e.flags && e.under < 0 && e.sw > 0 && i32(e.w) == w && i32(e.h) == h && i32(e.clut_x) == clut_x && i32(e.clut_y) == clut_y && hd_holds(i) {
+			return hd_art_of(e), true
+		}
+	}
+	return
+}
+
+// The one for a picture not in VRAM, by its texels (indices) and palette.
+hd_art_like :: proc(texels: []u8, clut: []u16, w, h: i32) -> (art: Hd_Art, ok: bool) {
+	if !hd.on {
+		return
+	}
+	k := u32(2166136261)
+	for t in texels {
+		k = (k ~ u32(t)) * 16777619
+	}
+	for c in clut {
+		k = (k ~ u32(c)) * 16777619
+	}
+	for &e in hd.entries {
+		if e.hash == k && i32(e.w) == w && i32(e.h) == h && e.sw > 0 && e.clut_x >= 0 {
+			return hd_art_of(&e), true
+		}
+	}
+	return
+}
+
 // Draw the backdrop in the place of a plain rectangle of colour r, g, b that
 // covers a 640 x 480 screen; false if it is not its screen.
 @(private)
@@ -459,9 +516,14 @@ hd_draw :: proc(t: ^Target, env: ^Plot_Env, m: ^Prim_Mode, i: i32, x, y, w, h: i
 		if flip.x {q.x0, q.sx = q.x2 + f32(p[0]) * kx, -q.sx}
 		if flip.y {q.y0, q.sy = q.y2 + f32(p[1]) * ky, -q.sy}
 	} else if .Glyph in e.flags {
-		q.x0, q.y0 = pen + e.ox, f32(y - i32(e.drop)) + e.oy
-		q.sx, q.sy = e.scale, e.scale
-		q.x1, q.y1, q.x2, q.y2 = q.x0, q.y0, q.x0 + f32(e.sw) / e.scale, q.y0 + f32(e.sh) / e.scale
+		// About the line they stand on; a figure keeps its column.
+		k, line := hd_text, f32(y - i32(e.drop)) + 10
+		q.x0, q.y0 = pen + e.ox * k, line + (e.oy - 10) * k
+		if hd_digit(e) {
+			q.x0 += e.advance * (1 - k) / 2
+		}
+		q.sx, q.sy = e.scale / k, e.scale / k
+		q.x1, q.y1, q.x2, q.y2 = q.x0, q.y0, q.x0 + f32(e.sw) / q.sx, q.y0 + f32(e.sh) / q.sy
 	} else {
 		// The rectangle takes the entry's, stretched, but along an axis it
 		// repeats on.
@@ -472,6 +534,14 @@ hd_draw :: proc(t: ^Target, env: ^Plot_Env, m: ^Prim_Mode, i: i32, x, y, w, h: i
 		q.x1, q.y1, q.x2, q.y2 = q.x0, q.y0, q.x0 + f32(e.sw) / q.sx, q.y0 + f32(e.sh) / q.sy
 		if .Wrap_X in e.flags {q.x1, q.x2 = f32(x), f32(x + w)}
 		if .Wrap_Y in e.flags {q.y1, q.y2 = f32(y), f32(y + h)}
+		if hd_text != 1 && e.h <= 12 && (e.tx == 832 || e.tx == 960) && e.under < 0 && (.Ink in e.flags || e.tx == 960 && e.v == 208 && e.h == 10) {
+			// Words from their left, figures about their middle.
+			at := [2]f32{e.w > 24 ? f32(x) : f32(x) + f32(w) / 2, f32(y) + f32(h) / 2}
+			k := hd_text
+			q.x0, q.x1, q.x2 = at.x + (q.x0 - at.x) * k, at.x + (q.x1 - at.x) * k, at.x + (q.x2 - at.x) * k
+			q.y0, q.y1, q.y2 = at.y + (q.y0 - at.y) * k, at.y + (q.y1 - at.y) * k, at.y + (q.y2 - at.y) * k
+			q.sx, q.sy = q.sx / k, q.sy / k
+		}
 		if flip.x {q.x0, q.sx = q.x2, -q.sx}
 		if flip.y {q.y0, q.sy = q.y2, -q.sy}
 	}
@@ -520,12 +590,12 @@ hd_set :: proc(e: ^Hd_Entry, x, y, w: i32) -> f32 {
 	switch {
 	case row == p.y && gap == 0:
 	case row == p.y && gap == 8:
-		p.at += hd.space
+		p.at += hd.space * hd_text
 	case:
 		p.at = f32(x)
 	}
 	at := p.at
-	p.at += e.advance
+	p.at += hd_digit(e) ? e.advance : e.advance * hd_text
 	p.y, p.next = row, x + w
 	return at
 }

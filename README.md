@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="docs/img/capa.jpg" alt="Capa de Breath of Embers: o grupo reunido numa clareira da floresta" width="560">
+  <img src="docs/img/remaide.png" alt="Breath of Fire IV RemAIde, em inglês e português do Brasil. Visual HD-2D, tela larga, luz e sombra em tempo real, câmera em terceira pessoa. Projeto de fã, sem ligação com a Capcom" width="720">
 </p>
 
 <p align="center"><b>Um remake HD-2D de fã, feito em cima de Breath of Fire IV.</b></p>
 
 <p align="center">
-  Versão 0.31 · em desenvolvimento · <a href="README.en.md">English</a> · <a href="docs/INSTALAR.md">Instalar</a> · <a href="MUDANCAS.md">Diário de mudanças</a>
+  Versão 0.32 · em desenvolvimento · <a href="README.en.md">English</a> · <a href="docs/INSTALAR.md">Instalar</a> · <a href="MUDANCAS.md">Diário de mudanças</a>
 </p>
 
 <p align="center"><img src="docs/img/dragao.webp" alt="O dragão de fogo do Ryu nasce do círculo mágico, passa na frente da lua e solta a GigaFlama" width="100%"></p>
@@ -14,7 +14,7 @@ Breath of Fire IV fez parte da minha infância. Foi nele que me apaixonei por pi
 
 É uma pena que a franquia tenha sido esquecida. Para matar essa vontade de ver algo novo, decidi embarcar nesta jornada junto com o Claude, e está sendo uma experiência muito boa. Eu só queria fazer, em cima do BoF IV, algo que tivesse a minha cara.
 
-O nome vem daí. O fogo ficou esquecido, mas a brasa continua acesa.
+O nome do repositório, Breath of Embers, vem daí. O fogo ficou esquecido, mas a brasa continua acesa.
 
 ## O mesmo lugar, camada por camada
 
@@ -98,9 +98,9 @@ Por dentro, janelas, letras, números e ícones foram refeitos um por um, no mes
 
 <p align="center"><img src="docs/img/menu.png" alt="Menu do acampamento, antes e depois" width="100%"></p>
 
-<p align="center"><img src="docs/img/menu-novo.webp" alt="O menu de acampamento novo e o menu de opções por cima do jogo" width="100%"></p>
+<p align="center"><img src="docs/img/menu-novo.webp" alt="O menu de acampamento novo, com Equipar e Status, e o menu de opções por cima do jogo" width="100%"></p>
 
-O jogo começa com os menus clássicos. Para quem quiser, há uma versão nova do menu de acampamento inteiro: itens, magias, equipamento, status e grupo. As opções abrem por cima do jogo (F1), cada uma com a sua explicação, e segurando um botão a imagem volta à do PlayStation.
+O jogo começa com os menus clássicos. Para quem quiser, há uma versão nova do menu de acampamento inteiro: itens, magias, equipamento, status, grupo, mestres e diário. As opções abrem por cima do jogo (F1), cada uma com a sua explicação, e segurando um botão a imagem volta à do PlayStation.
 
 <p align="center"><img src="docs/img/hud.jpg" alt="O menu de batalha nos três estilos: Clássico, Noturno e Limpo" width="100%"></p>
 
@@ -139,7 +139,17 @@ Os pacotes em HD criados no seu próprio PC, a partir do seu disco. Depois as ma
 
 Baixe o repositório, extraia a pasta e abra o **Breath of Embers.exe**. Ele pede o seu disco de Breath of Fire IV de PS1 (versão americana, em `.bin`), baixa o que falta, monta o jogo e abre. O passo a passo está em [`docs/INSTALAR.md`](docs/INSTALAR.md).
 
-Este repositório **não tem o jogo**, nem música, filme ou texturas. Também ficam de fora os pacotes em HD de cenário, molduras, retratos e filme que aparecem nas imagens, porque são feitos em cima da arte da Capcom. Sem eles o jogo funciona, e continuam valendo sprites, luz, clima, água, partículas, efeitos, letras em alta resolução e os menus novos. O próximo passo é o próprio launcher criar esses pacotes no seu PC, a partir do seu disco, para quem quiser.
+Este repositório **não tem o jogo**, nem música, filme ou texturas. Também ficam de fora os pacotes em HD de cenário, molduras, retratos, filme e tela de título que aparecem nas imagens, porque são feitos em cima da arte da Capcom. Sem eles o jogo funciona, e continuam valendo sprites, luz, clima, água, partículas, efeitos, letras em alta resolução e os menus novos. O próximo passo é o próprio launcher criar esses pacotes no seu PC, a partir do seu disco, para quem quiser.
+
+## Um recado
+
+A ideia deste projeto era usar a IA para saber até onde eu chegaria, e como seria a minha direção para levar ela até o meu objetivo. É algo que eu fiz de coração, para um jogo que eu amo, e também uma forma de estudo, até porque sou programador.
+
+Nem tudo aqui neste RemAIde deve ser considerado o ideal. Eu fui o diretor da IA e fomos trabalhando juntos, mas isso não quer dizer que não existam opções melhores, ainda mais quando a gente leva em consideração a criatividade humana, que para mim é fantástica. Gostei do resultado, e para mim sempre pode melhorar. Fiquem à vontade para se arriscar a fazer o mesmo ou para contribuir com o meu trabalho.
+
+Estou jogando conforme faço as modificações. Em muitos dos textos daqui eu usei IA, e tento corrigir ao máximo eu mesmo, porque essa pressa dela de explicar tudo com palavras soltas e enganchadas me irrita um pouco, hahaha. Sempre que for possível eu vou lançar alguns fixes, e vou tentar dar atenção a uma coisa de cada vez, para fazer o melhor que der.
+
+E eu acho que é isso. Quem for jogar, aproveite. Quem não for e gostar, deixe uma estrelinha aí, ou me envie um pull request me mandando trabalhar, hahaha. Mas se divirtam. É isso, até mais! =)
 
 ## Obrigado
 
@@ -147,6 +157,8 @@ Este repositório **não tem o jogo**, nem música, filme ou texturas. Também f
 
 Ao [plaught-armor](https://github.com/plaught-armor), autor do [bof4-recomp](https://github.com/plaught-armor/bof4-recomp) e do [ps-recomp](https://github.com/plaught-armor/ps-recomp). Sem esse trabalho, nada disto existiria.
 
+Ao nhojunior, autor da tradução de Breath of Fire IV para o português do Brasil.
+
 ---
 
-<sub>Código sob a [GPL-3.0](LICENSE), a mesma do projeto de origem. Projeto de fã, sem fins lucrativos, sem ligação com a Capcom nem aprovação dela. *Breath of Fire* e os personagens da capa e das capturas são da Capcom; as imagens do jogo aparecem aqui só para mostrar o trabalho feito.</sub>
+<sub>Código sob a [GPL-3.0](LICENSE), a mesma do projeto de origem. Projeto de fã, sem fins lucrativos, sem ligação com a Capcom nem aprovação dela. *Breath of Fire* e o logotipo, os personagens e as capturas são da Capcom; as imagens do jogo aparecem aqui só para mostrar o trabalho feito.</sub>

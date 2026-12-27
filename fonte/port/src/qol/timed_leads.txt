@@ -7,6 +7,12 @@
 865cc2e754381ec0 24 # Mago Noz
 8903655740d43118 39 # Arqu.Noz
 8966515d1bf28dd8 21 # ToxicFly
+9311744d7f25430a 16 # BicGelo
+966e5741d991515a 16 # BicGelo
+97261cbf99cf8cf7 22 # Bilboa
+99004bf745a5c14d 25 # Lagartão
+9bc8671716eb23a7 20 # Gonger
+a9353ecab0afc172 33 # Zombie
 a9e45256e90e5432 25 # Cap
 ac57bd0d03246c52 28 # Rafresia
 b7e1ce2a961acd9e 34 # OlhoGoo
@@ -14,12 +20,22 @@ ba7a92451b56f6ef 38 # Rato
 babe9fa407a9beea 28 # Satan
 be796b5ef2d70529 24 # BruxaRai
 c64869f60615a7bf 57 # Sandclaw
+c6dcac20b1292129 29 # Smasher
 cc00a385c31f0422 15 # Morph
 d0fa79fcb0f4d199 30 # Saruga
 d23e5fd34b6cb3d9 39 # Kyo
+d59c3f3a573a511e 39 # Lancero
 d6cf6e0e42b06df0 39 # Bokta
+dcff88574de3c82f 21 # Porvinha
+df7b0a5d7330f58f 73 # Krabby
 e706424d9670b294 39 # Arqu.Noz
+e7eba4d32c74447f 25 # MaskCrab
 eaf9fcd44fbf3b1d 30 # Yaen
+f3aa2de54305e408 21 # Wyd
 f3e5e5fb941046b0 23 # TropaNoz
+f64bb9142646dd39 35 # Rãzinha
+f7ead6c4a8bdf1fa 40 # Tar Baby
+f86a3be4704790ce 32 # Generatr
 fa02a0d8d9fa6dae 34 # Goo Cano
 fbb0314081bdc18f 22 # Bilbul
+ffaed125d40a8086 52 # Arkero

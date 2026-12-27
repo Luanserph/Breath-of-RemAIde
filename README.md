@@ -90,7 +90,7 @@ Aqui quase estragamos uma coisa do jogo. Eu mandei um print de umas colunas colo
 
 ## Menus e título
 
-<p align="center"><img src="docs/img/titulo.jpg" alt="Tela de título: um dragão de folhas sobre um campo, em aquarela" width="100%"></p>
+<p align="center"><img src="docs/img/titulo.jpg" alt="Tela de título: Ch'o Ryong (Grass Dragon) sobre um campo, em aquarela" width="100%"></p>
 
 A tela de título ganhou uma aquarela com um dragão de folhas. Por dentro, janelas, letras, números e ícones foram refeitos um por um, no mesmo lugar e com as mesmas cores. Quem jogou deve achar tudo sem procurar.
 

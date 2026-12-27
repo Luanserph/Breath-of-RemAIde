@@ -18,8 +18,8 @@
 // earlier it misses. With no learned cue the window is the same, the press
 // just has no square to follow.
 //
-//   timed_attacks  the party's plain attacks on enemies: perfect x1.5,
-//                  good x1.2
+//   timed_attacks  the party's plain attacks on enemies: perfect x1.2,
+//                  good x1.1
 //   timed_parry    enemies' plain attacks on the party: a perfect parry
 //                  takes no damage, a good one half (as Guard)
 //
@@ -53,9 +53,9 @@ TIMED_PERFECT :: 3
 TIMED_GOOD :: 3
 
 @(private = "file")
-ATTACK_PERFECT :: 1.5
+ATTACK_PERFECT :: 1.2
 @(private = "file")
-ATTACK_GOOD :: 1.2
+ATTACK_GOOD :: 1.1
 @(private = "file")
 PARRY_PERFECT :: 0.0
 @(private = "file")
@@ -252,6 +252,12 @@ timed_rate :: proc(target: u32) -> f64 {
 	case .Miss:
 	}
 	return 1
+}
+
+// Whether the blow that just landed was a perfect attack, for its number.
+@(private)
+timed_perfect_now :: proc() -> bool {
+	return timed.acting && timed.hits > 0 && timed.last_grade == .Perfect && cpu.lw(GAME_FRAME) - timed.last_hit <= 1 && cpu.lbu(ACTION) < ENEMY_IDS && config.battle_timed_attacks
 }
 
 // The first press in from..hit grades the hit; also returns how many frames

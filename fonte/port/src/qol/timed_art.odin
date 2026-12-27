@@ -1,12 +1,11 @@
 // The timed hits' picture (timed.odin), drawn in the window over the game's
-// (host.cover_hook) at its full size: a small box like the game's own, a sword
-// or a shield on it, and four corners that close on it. They dock as the blow
-// lands. Press then and the box bursts; a little early, it nods; too early or
-// not at all, it breaks in two and falls. What is written springs out letter
-// by letter, as the damage does.
+// (host.cover_hook) at its full size: a thin square with a blade or a shield
+// in it, and another that closes on it and meets it as the blow lands. It
+// turns gold when a press is good and full when it is perfect. The word, in
+// the menus' letters, springs out as the damage does (popup.odin).
 //
-// timed_art.png is ours (tools/timed_art.py); its letters are Almendra's
-// (SIL OFL). With the HD art off timed.odin draws the plain squares.
+// timed_art.png is drawn by tools/timed_art.py. With the HD art off timed.odin
+// draws the plain squares.
 package qol
 
 import "core:bytes"
@@ -21,34 +20,25 @@ import host "ps:psx/host"
 @(private = "file", rodata)
 ART := #load("timed_art.png")
 @(private = "file")
-ART_W :: 2176
+ART_W :: 1024
 @(private = "file")
-ART_H :: 712
+ART_H :: 512
 // Pieces of it: x, y, w, h.
 @(private = "file")
-BOX :: [4]f32{0, 0, 224, 224} // the parry's lies to its right
+BLADE :: [4]f32{0, 384, 128, 128}
 @(private = "file")
-CORNER :: [4]f32{450, 2, 102, 102} // of the top left, its point at 6, 6
-@(private = "file")
-GLOW :: [4]f32{576, 0, 128, 128}
-@(private = "file")
-RAY :: [4]f32{704, 0, 64, 128}
-@(private = "file")
-LETTERS :: "PerfitocBmGdEuMs!"
+SHIELD :: [4]f32{128, 384, 128, 128}
 @(private = "file", rodata)
-ADVANCE := [17]f32{65.4, 53.6, 48.5, 40.7, 36.7, 41.8, 57.3, 46.7, 69.2, 97.3, 62.4, 61.2, 58.9, 67.2, 94.9, 46.9, 29.1}
-@(private = "file")
-CELL :: [2]f32{128, 156}
-@(private = "file")
-CELL_Y :: 232
-@(private = "file")
-CELL_STEP :: 158
+WORDS := [2][Timed_Grade][4]f32 {
+	{.Perfect = {0, 0, 457, 128}, .Good = {0, 128, 240, 128}, .Miss = {0, 256, 294, 128}},
+	{.Perfect = {465, 0, 419, 128}, .Good = {248, 128, 278, 128}, .Miss = {302, 256, 358, 128}},
+}
 
 // Sizes in the game's pixels, 240 to the window's height.
 @(private = "file")
-BOX_HALF :: 15.5
+BOX_HALF :: 9
 @(private = "file")
-CLOSE_STEP :: 3.4 // how far a corner comes in a game frame
+CLOSE_STEP :: 2.6 // how far the square comes in a game frame
 @(private = "file")
 SPOT :: [2]f32{0, -22} // from the window's middle
 
@@ -111,12 +101,9 @@ timed_art_cue :: proc(left: int, attack: bool, frame: u32) {
 	}
 }
 
+// Seconds a result shows.
 @(private = "file")
-RESULT_S := [Timed_Grade]f32 {
-	.Miss    = 0.95,
-	.Good    = 1.05,
-	.Perfect = 1.15,
-}
+RESULT_S :: 1.05
 
 @(private = "file")
 art_draw :: proc(r: ^sdl.Renderer, w, h: i32) {
@@ -128,7 +115,7 @@ art_draw :: proc(r: ^sdl.Renderer, w, h: i32) {
 	}
 	t := now()
 	s := f32(t - art.at)
-	if s < 0 || s > RESULT_S[art.grade] {
+	if s < 0 || s > RESULT_S {
 		art.shown = false
 	}
 	// A cue whose frames stopped coming is over.
@@ -140,14 +127,7 @@ art_draw :: proc(r: ^sdl.Renderer, w, h: i32) {
 	art.u = f32(h) / 240
 	art.mid = {f32(w) / 2, f32(h) / 2} + SPOT * art.u
 	if art.shown {
-		switch art.grade {
-		case .Perfect:
-			perfect_draw(s)
-		case .Good:
-			good_draw(s)
-		case .Miss:
-			miss_draw(s)
-		}
+		result_draw(s)
 	}
 	if cue {
 		cue_draw(f32(art.left) - clamp(f32(t - art.left_at) * 30, 0, 1))
@@ -181,240 +161,116 @@ art_load :: proc(r: ^sdl.Renderer) -> bool {
 // ---------------------------------------------------------------- drawing
 
 @(private = "file")
-tinted :: proc(c: [3]f32, a: f32) -> sdl.Color {
-	return {u8(clamp(c.r, 0, 1) * 255), u8(clamp(c.g, 0, 1) * 255), u8(clamp(c.b, 0, 1) * 255), u8(clamp(a, 0, 1) * 255)}
+CREAM :: [3]f32{0.97, 0.94, 0.86}
+@(private = "file")
+GOLD :: [3]f32{0.95, 0.74, 0.34}
+@(private = "file")
+DULL :: [3]f32{0.69, 0.63, 0.60}
+@(private = "file")
+DARK :: [3]f32{0.13, 0.09, 0.10}
+
+@(private = "file")
+byte_of :: proc(v: f32) -> u8 {
+	return u8(clamp(v, 0, 1) * 255 + 0.5)
+}
+
+// Piece `src` in the middle of `at` (window pixels), h game pixels high.
+@(private = "file")
+piece :: proc(src: [4]f32, at: [2]f32, h: f32, col: [3]f32, a: f32) {
+	s := sdl.Rect{i32(src.x), i32(src.y), i32(src.z), i32(src.w)}
+	k := h * art.u / src.w
+	d := sdl.FRect{at.x - src.z * k / 2, at.y - src.w * k / 2, src.z * k, src.w * k}
+	sdl.SetTextureBlendMode(art.tex, .BLEND)
+	sdl.SetTextureColorMod(art.tex, byte_of(col.r), byte_of(col.g), byte_of(col.b))
+	sdl.SetTextureAlphaMod(art.tex, byte_of(a))
+	sdl.RenderCopyF(art.r, art.tex, &s, &d)
 }
 
 @(private = "file")
-turned :: proc(d: [2]f32, angle: f32) -> [2]f32 {
-	s, c := math.sincos(angle)
-	return {d.x * c - d.y * s, d.x * s + d.y * c}
+fill :: proc(x0, y0, x1, y1: f32, col: [3]f32, a: f32) {
+	sdl.SetRenderDrawBlendMode(art.r, .BLEND)
+	sdl.SetRenderDrawColor(art.r, byte_of(col.r), byte_of(col.g), byte_of(col.b), byte_of(a))
+	d := sdl.FRect{x0, y0, x1 - x0, y1 - y0}
+	sdl.RenderFillRectF(art.r, &d)
 }
 
-// Piece `src` with its point `pin` (of its size, 0 .. 1) at `at`, `size` game
-// pixels, turned about the pin.
+// The outline of a square on whole pixels, `half` to its middle line, `wide`
+// thick.
 @(private = "file")
-piece :: proc(src: [4]f32, at: [2]f32, size: [2]f32, angle: f32, col: [3]f32, a: f32, light := false, pin := [2]f32{0.5, 0.5}) {
-	if a <= 0.004 {
-		return
-	}
-	v: [4]host.Shape_Vertex
-	for &p, i in v {
-		k := [2]f32{f32(i & 1), f32(i >> 1)}
-		d := turned((k - pin) * size * art.u, angle)
-		p = {at = {at.x + d.x, at.y + d.y}, color = tinted(col, a), tex = {(src.x + src.z * k.x) / ART_W, (src.y + src.w * k.y) / ART_H}}
-	}
-	idx := [6]i32{0, 1, 2, 2, 1, 3}
-	sdl.SetTextureBlendMode(art.tex, light ? .ADD : .BLEND)
-	host.draw_shape(art.r, art.tex, raw_data(v[:]), 4, raw_data(idx[:]), 6)
+outline :: proc(at: [2]f32, half, wide: f32, col: [3]f32, a: f32) {
+	x, y := math.round(at.x), math.round(at.y)
+	o, i := math.round(half + wide / 2), math.round(half - wide / 2)
+	fill(x - o, y - o, x + o, y - i, col, a)
+	fill(x - o, y + i, x + o, y + o, col, a)
+	fill(x - o, y - i, x - i, y + i, col, a)
+	fill(x + i, y - i, x + o, y + i, col, a)
 }
 
+// A thin square, `half` game pixels to its side, on a dark edge.
 @(private = "file")
-eased :: proc(t: f32) -> f32 {
-	k := 1 - clamp(t, 0, 1)
-	return 1 - k * k * k
-}
-
-@(private = "file")
-box_src :: proc() -> [4]f32 {
-	b := BOX
-	b.x = art.attack ? 0 : BOX.z
-	return b
+square :: proc(at: [2]f32, half: f32, col: [3]f32, a: f32) {
+	thin := max(math.round(0.8 * art.u), 1)
+	edge := max(math.round(0.35 * art.u), 1)
+	outline(at, half * art.u, thin + 2 * edge, DARK, a * 0.75)
+	outline(at, half * art.u, thin, col, a)
 }
 
 @(private = "file")
-BOX_SIZE :: [2]f32{BOX_HALF * 2 * 224 / 188, BOX_HALF * 2 * 224 / 188}
-
-@(private = "file")
-glow :: proc(at: [2]f32, radius: f32, col: [3]f32, a: f32) {
-	piece(GLOW, at, {radius * 2, radius * 2}, 0, col, a, true)
+box :: proc(at: [2]f32, half: f32, col: [3]f32, full, a: f32) {
+	x, y, h := math.round(at.x), math.round(at.y), math.round(half * art.u)
+	fill(x - h, y - h, x + h, y + h, DARK + (GOLD - DARK) * full, a * (0.42 + 0.58 * full))
+	square(at, half, col, a)
+	piece(art.attack ? BLADE : SHIELD, at, half * 1.75, col + (DARK - col) * full, a)
 }
-
-// The four corners, `out` game pixels off the box, each turned by `spin`
-// more and fallen by `fall`.
-@(private = "file")
-corners :: proc(out, spin: f32, col: [3]f32, a: f32, fall: f32 = 0) {
-	for k in 0 ..< 4 {
-		way := turned({-1, -1}, f32(k) * math.PI / 2)
-		at := art.mid + (way * (BOX_HALF + 3 + out) + {0, fall * (1 + 0.35 * f32(k & 1))}) * art.u
-		piece(CORNER, at, {15, 15}, f32(k) * math.PI / 2 + spin * (k & 1 == 0 ? 1 : -1), col, a, pin = {0.06, 0.06})
-	}
-}
-
-@(private = "file")
-PALE :: [3]f32{1, 0.95, 0.84}
-@(private = "file")
-GOLD :: [3]f32{1, 0.78, 0.30}
-@(private = "file")
-EMBER :: [3]f32{1, 0.46, 0.16}
 
 @(private = "file")
 cue_draw :: proc(left: f32) {
 	come := clamp((f32(TIMED_CUE) - left) / 3, 0, 1)
 	near := clamp(1 - (left - TIMED_PERFECT) / TIMED_GOOD, 0, 1) // the good frames
-	hot := clamp(1 - (left - 0.5) / TIMED_PERFECT, 0, 1) // the perfect ones
-	if near > 0 {
-		glow(art.mid, 34 + 10 * hot, EMBER, 0.35 * near + 0.45 * hot)
-	}
-	grow := 0.86 + 0.14 * eased(come) + 0.05 * hot
-	piece(box_src(), art.mid, BOX_SIZE * grow, 0, 1, come)
-	col := PALE + (GOLD - PALE) * near
-	col += (EMBER - col) * hot
-	corners(left * CLOSE_STEP, 0, col, come)
-}
-
-// A number 0 .. 1 that is always the same for n.
-@(private = "file")
-luck :: proc(n: int) -> f32 {
-	h := u32(n) * 374761393 + 668265263
-	h = (h ~ (h >> 13)) * 1274126177
-	return f32((h ~ (h >> 16)) & 0xffffff) / 16777216
-}
-
-@(private = "file")
-sparks :: proc(s: f32, n: int, col: [3]f32, force: f32) {
-	for i in 0 ..< n {
-		life := 0.35 + 0.45 * luck(i * 3)
-		if s >= life {
-			continue
-		}
-		angle := (f32(i) + luck(i * 3 + 1)) / f32(n) * math.TAU
-		drag := (1 - math.exp(-5 * s)) / 5
-		far := (70 + 190 * luck(i * 3 + 2)) * force * drag
-		at := art.mid + ([2]f32{math.cos(angle), math.sin(angle)} * (12 + far) + {0, 70 * s * s}) * art.u
-		k := 1 - s / life
-		glow(at, 4.2 * k + 1, col, k)
-		glow(at, 1.6 * k + 0.5, 1, k)
+	full := left <= TIMED_PERFECT - 0.5 ? f32(1) : 0 // the perfect ones
+	col := CREAM + (GOLD - CREAM) * near
+	box(art.mid, BOX_HALF, col, full, come)
+	if left > 0.2 {
+		square(art.mid, BOX_HALF + left * CLOSE_STEP, col, come)
 	}
 }
 
-// A word under the box: letter after letter springs up and lands. In its
-// last moments it goes up and out; with `sink`, it drops.
-@(private = "file")
-word :: proc(s: string, row: int, t, all, hop: f32, sink := false) {
-	SIZE :: 0.235 // game pixels a pixel of the letters
-	letter :: proc(c: rune) -> int {
-		for k, i in LETTERS {
-			if k == c {
-				return i
-			}
-		}
-		return -1
-	}
-	wide, n := f32(0), 0
-	for c in s {
-		if i := letter(c); i >= 0 {
-			wide += ADVANCE[i]
-			n += 1
-		}
-	}
-	x := -wide * SIZE / 2
-	at := 0
-	for c in s {
-		i := letter(c)
-		if i < 0 {
-			continue
-		}
-		q := t - f32(at) * 0.036
-		at += 1
-		w := ADVANCE[i] * SIZE
-		if q > 0 {
-			// Two bounces and a rest.
-			up := abs(math.sin(q * 9.5)) * math.exp(-4.6 * q) * hop
-			if q * 9.5 > 3 * math.PI {
-				up = 0
-			}
-			grow := 1 + 0.75 * math.exp(-16 * q)
-			a := clamp(q / 0.05, 0, 1)
-			gone := clamp((t - (all - 0.24)) / 0.24, 0, 1)
-			y := 33 - up
-			turn := f32(0)
-			if sink {
-				drop := clamp((q - 0.30) / 0.45, 0, 1)
-				y += drop * drop * 26
-				turn = (luck(at) - 0.5) * 1.6 * drop
-				a *= 1 - drop
-			} else {
-				y -= gone * gone * 7
-				a *= 1 - gone
-			}
-			size := CELL * SIZE * grow
-			mid := art.mid + {x + w / 2, y - 6} * art.u
-			// The letter's own middle in its cell: 14 in, its height over 112.
-			pin := [2]f32{(14 + ADVANCE[i] / 2) / CELL.x, 82.0 / CELL.y}
-			piece({f32(i) * CELL.x, CELL_Y + f32(row) * CELL_STEP, CELL.x, CELL.y}, mid, size, turn, 1, a, pin = pin)
-		}
-		x += w
-	}
-}
-
-@(private = "file")
-perfect_draw :: proc(s: f32) {
-	k := eased(s / 0.45)
-	fade := 1 - clamp((s - 0.12) / 0.38, 0, 1)
-	glow(art.mid, 46 + 40 * k, EMBER, 0.95 * fade)
-	for i in 0 ..< 12 {
-		angle := f32(i) * math.TAU / 12 + 0.5 * k + (i & 1 == 0 ? 0 : 0.12)
-		long := (i & 1 == 0 ? f32(74) : 50) * (0.35 + 0.65 * k)
-		way := turned({0, 1}, angle)
-		piece(RAY, art.mid + way * (6 + 14 * k) * art.u, {15 * (1 - 0.4 * k), long}, angle, GOLD, fade, true, {0.5, 0})
-	}
-	corners(46 * k, 1.4 * k, GOLD, 1 - clamp(s / 0.36, 0, 1))
-	size := BOX_SIZE * (1.05 + 0.42 * k)
-	piece(box_src(), art.mid, size, 0, 1, fade)
-	white := 1 - clamp(s / 0.16, 0, 1)
-	piece(box_src(), art.mid, size, 0, {1, 0.9, 0.7}, white, true)
-	glow(art.mid, 30, 1, white)
-	sparks(s, 26, EMBER, 1)
-	glow(art.mid + {0, 28 * art.u}, 44, EMBER, 0.30 * clamp(s / 0.1, 0, 1) * (1 - clamp((s - 0.7) / 0.4, 0, 1)))
-	word(tr("Perfect!"), 0, s - 0.04, RESULT_S[.Perfect] - 0.04, 27)
-}
-
-@(private = "file")
-good_draw :: proc(s: f32) {
-	nod := 1 + 0.16 * math.sin(clamp(s / 0.22, 0, 1) * math.PI)
-	fade := 1 - clamp((s - 0.34) / 0.26, 0, 1)
-	COLD :: [3]f32{0.55, 0.76, 1}
-	glow(art.mid, 40, COLD, 0.55 * (1 - clamp(s / 0.4, 0, 1)))
-	piece(box_src(), art.mid, BOX_SIZE * nod, 0, 1, fade)
-	corners(3 * (nod - 1) * 6, 0, {0.86, 0.93, 1}, fade)
-	sparks(s, 10, COLD, 0.6)
-	word(tr("Good"), 1, s - 0.03, RESULT_S[.Good] - 0.03, 16)
-}
-
-// Where the box cracks: how far across, down its height.
+// Where a number is after each game frame from where it comes to rest, as the
+// game throws them: up, down, and one bounce.
 @(private = "file", rodata)
-CRACK := [7][2]f32{{0.44, 0}, {0.52, 0.17}, {0.41, 0.33}, {0.57, 0.52}, {0.46, 0.68}, {0.55, 0.84}, {0.48, 1}}
+THROW := [?]f32{-21, -26, -30, -33, -35, -36, -36, -35, -33, -30, -26, -21, -15, -8, 0, -4, -7, -10, -12, -13, -13, -12, -10, -7, -4, 0}
+// And how much larger it is drawn.
+@(private = "file", rodata)
+SWELL := [?]f32{0.75, 1.55, 1.46, 1.32, 1.20, 1.11, 1.04, 1}
 
 @(private = "file")
-miss_draw :: proc(s: f32) {
-	jolt := math.sin(s * 70) * 2.2 * (1 - clamp(s / 0.16, 0, 1))
-	q := max(s - 0.10, 0)
-	fade := 1 - clamp((s - 0.30) / 0.36, 0, 1)
-	grey := [3]f32{0.72, 0.66, 0.64}
-	src := box_src()
-	sdl.SetTextureBlendMode(art.tex, .BLEND)
-	for side in 0 ..< 2 {
-		way := side == 0 ? f32(-1) : 1
-		off := [2]f32{jolt + way * (1.2 + 26 * q), 150 * q * q - 14 * q}
-		angle := way * q * 1.5
-		v: [14]host.Shape_Vertex
-		idx: [36]i32
-		for c, i in CRACK {
-			for e in 0 ..< 2 {
-				p := [2]f32{e == 0 ? c.x : f32(side), c.y}
-				d := turned((p - 0.5) * BOX_SIZE, angle) + off
-				v[i * 2 + e] = {at = {art.mid.x + d.x * art.u, art.mid.y + d.y * art.u}, color = tinted(grey, fade), tex = {(src.x + src.z * p.x) / ART_W, (src.y + src.w * p.y) / ART_H}}
-			}
-			if i < 6 {
-				b := i32(i * 2)
-				copy(idx[i * 6:], []i32{b, b + 1, b + 2, b + 2, b + 1, b + 3})
-			}
+along :: proc(v: []f32, at: f32) -> f32 {
+	at := clamp(at, 0, f32(len(v) - 1))
+	i := min(int(at), len(v) - 2)
+	return v[i] + (v[i + 1] - v[i]) * (at - f32(i))
+}
+
+@(private = "file")
+result_draw :: proc(s: f32) {
+	switch art.grade {
+	case .Perfect:
+		k := clamp(s / 0.30, 0, 1)
+		k = 1 - (1 - k) * (1 - k)
+		box(art.mid, BOX_HALF, GOLD, 1, 1 - clamp((s - 0.08) / 0.16, 0, 1))
+		square(art.mid, BOX_HALF * (1 + 1.1 * k), GOLD, 1 - k)
+	case .Good:
+		k := clamp(s / 0.24, 0, 1)
+		box(art.mid, BOX_HALF, CREAM, 0, 1 - clamp((s - 0.08) / 0.16, 0, 1))
+		square(art.mid, BOX_HALF * (1 + 0.4 * k), CREAM, 1 - k)
+	case .Miss:
+		shake := math.sin(s * 75) * 2 * max(1 - s / 0.18, 0) * art.u
+		box(art.mid + {shake, 0}, BOX_HALF, DULL, 0, 1 - clamp((s - 0.12) / 0.20, 0, 1))
+		if !art.pressed {
+			return
 		}
-		host.draw_shape(art.r, art.tex, raw_data(v[:]), 14, raw_data(idx[:]), 36)
 	}
-	corners(2 + 20 * q, 2.2 * q, {0.62, 0.56, 0.54}, fade, 130 * q * q)
-	if art.pressed {
-		word(tr("Missed"), 2, s - 0.03, RESULT_S[.Miss] - 0.03, 7, true)
-	}
+	HIGH :: 15.0 // of a word's piece; its capitals are two thirds of it
+	src := WORDS[say("pt", "en") == "en" ? 1 : 0][art.grade]
+	at := art.mid + {0, 21 + along(THROW[:], s * 30)} * art.u
+	piece(src, at, HIGH * along(SWELL[:], s * 30), 1, 1 - clamp((s - RESULT_S + 0.16) / 0.16, 0, 1))
 }

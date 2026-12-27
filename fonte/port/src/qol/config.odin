@@ -156,8 +156,8 @@
 //                          ; tenth of max HP (up to 5 times) until an inn;
 //                          ; camp: opening the camp menu gives it back too;
 //                          ; off: no loss, and what was lost comes back
-//   timed_attacks = false  ; a press as a plain attack lands: x1.5 perfect,
-//                          ; x1.2 good (a square cues it once seen)
+//   timed_attacks = false  ; a press as a plain attack lands: x1.2 perfect,
+//                          ; x1.1 good (a square cues it once seen)
 //   timed_parry = false    ; a press as an enemy's plain attack lands:
 //                          ; no damage perfect, half good
 //   seen = 0               ; the cinematics played so far (bit per file,

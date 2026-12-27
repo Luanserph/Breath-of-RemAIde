@@ -2,6 +2,13 @@
 
 O que o Breath of Embers foi acrescentando ao [bof4-recomp](https://github.com/plaught-armor/bof4-recomp), da versão mais nova para a mais antiga. O detalhe técnico fica em [`fonte/docs/port-changes.md`](fonte/docs/port-changes.md).
 
+## 0.28
+
+- A caixa do golpe no tempo certo ficou simples: um quadrado fino com uma espada ou um escudo em traço, e outro quadrado que se fecha sobre ele. Fica dourado quando o tempo é bom e cheio quando é perfeito.
+- "Perfeito!", "Bom" e "Errou" usam a letra dos menus e saltam do mesmo jeito que os números de dano.
+- O ataque perfeito agora tira 1,2x e o bom 1,1x. Antes eram 1,5x e 1,2x. O número do ataque perfeito sai dourado.
+- Os números de dano e de cura ficaram uns 20% menores.
+
 ## 0.27
 
 - Lava, fogo e tochas agora iluminam as pedras, o chão e as paredes em volta deles. Quanto mais escuro o lugar, mais a luz aparece.

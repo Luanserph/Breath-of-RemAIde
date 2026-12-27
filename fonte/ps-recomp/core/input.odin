@@ -179,6 +179,8 @@ input: struct {
 	pad_device: Input_Device,
 	// Set from the DEVICE setting: device and pad_device stay as set.
 	device_fixed: bool,
+	// Nintendo pads by where the face buttons are, not by their letters.
+	by_place:   bool,
 } = {
 	rumble_strength = 1,
 }
@@ -348,7 +350,7 @@ pad_source :: proc(b: Buttons) -> (c: Pad_Control, ok: bool) {
 	#assert(int(Pad_Control.Right) == int(sdl.GameControllerButton.DPAD_RIGHT))
 	for pc in Pad_Control.A ..= Pad_Control.Right {
 		if input.buttons[sdl.GameControllerButton(pc)] & b != {} {
-			return pc, true
+			return face_of(pc, input.by_place && input.pad_device == .Nintendo), true
 		}
 	}
 	if input.triggers[.Left] & b != {} {
@@ -596,8 +598,9 @@ input_poll :: proc(now: u64) -> (ps: [MAX_PLAYERS]Player_Input) {
 
 @(private = "file")
 gamepad_held :: proc(p: ^sdl.GameController) -> (held: Buttons) {
+	nintendo := input.by_place && device_of_pad(p) == .Nintendo
 	for b, c in input.buttons {
-		if b != {} && sdl.GameControllerGetButton(p, sdl.GameControllerButton(c)) != 0 {
+		if b != {} && sdl.GameControllerGetButton(p, sdl.GameControllerButton(face_of(Pad_Control(c), nintendo))) != 0 {
 			held += b
 		}
 	}
@@ -608,6 +611,24 @@ gamepad_held :: proc(p: ^sdl.GameController) -> (held: Buttons) {
 		held += input.triggers[.Right]
 	}
 	return
+}
+
+// The face button across from c, whose letter a Nintendo pad has there.
+@(private = "file")
+face_of :: proc(c: Pad_Control, cross: bool) -> Pad_Control {
+	if cross {
+		#partial switch c {
+		case .A:
+			return .B
+		case .B:
+			return .A
+		case .X:
+			return .Y
+		case .Y:
+			return .X
+		}
+	}
+	return c
 }
 
 @(private = "file")

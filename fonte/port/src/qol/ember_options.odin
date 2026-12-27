@@ -141,14 +141,14 @@ top_wanted :: proc() -> int {
 @(private)
 hub_pad :: proc(fresh, held: u16) -> u16 {
 	if hub.compare {
-		if held & host.PAD_TRIANGLE == 0 {
+		if held & COMPARE == 0 {
 			compare_end()
 		}
 		return 0
 	}
 	row := &hub.row[hub.chapter]
 	switch {
-	case fresh & host.PAD_TRIANGLE != 0:
+	case fresh & COMPARE != 0:
 		compare_begin()
 	case fresh & (host.PAD_L1 | host.PAD_R1) != 0:
 		n := len(OPTION_CHAPTERS)
@@ -162,9 +162,9 @@ hub_pad :: proc(fresh, held: u16) -> u16 {
 		title_sound(.Move)
 	case fresh & (host.PAD_LEFT | host.PAD_RIGHT) != 0:
 		change(fresh & host.PAD_RIGHT != 0 ? 1 : -1)
-	case fresh & host.PAD_SQUARE != 0:
+	case fresh & host.PAD_SELECT != 0:
 		back_to_first()
-	case fresh & cancel_button() != 0:
+	case fresh & (action_mask(.Cancel) | action_mask(.Menu) | host.PAD_CIRCLE) &~ confirm_button() != 0:
 		title_sound(.Move)
 		hub_close()
 	case fresh & (confirm_button() | host.PAD_START) != 0:
@@ -179,10 +179,9 @@ hub_pad :: proc(fresh, held: u16) -> u16 {
 	return 0
 }
 
+// Held to see it as it was: neither of these does anything else here.
 @(private = "file")
-cancel_button :: proc() -> u16 {
-	return confirm_button() == host.PAD_CROSS ? host.PAD_CIRCLE : host.PAD_CROSS
-}
+COMPARE :: host.PAD_L2 | host.PAD_R2
 
 // The next value; `round` begins again after the last.
 @(private = "file")
@@ -344,8 +343,8 @@ hub_draw :: proc() {
 		}
 		em_mark(c.mark, px, 104 * u, on ? 62 : 50, on ? EM_EMBER : EM_DULL, (on ? 1 : 0.62) * a)
 	}
-	key(say("L1", "L1"), cx - 78 * u, 104 * u, a)
-	key(say("R1", "R1"), right - 12 * u, 104 * u, a)
+	em_button(host.PAD_L1, cx - 102 * u, 104 * u, 40, a)
+	em_button(host.PAD_R1, right - 36 * u, 104 * u, 40, a)
 	em_fill(x, 176 * u, right, 176 * u + max(2 * u, 1), EM_EMBER, 0.55 * a)
 
 	p := em_ease(hub.page) * a
@@ -403,26 +402,11 @@ hub_draw :: proc() {
 	}
 
 	// The buttons.
-	bx := x
-	hint :: proc(m: Ember_Mark, s: string, x: ^f32, a: f32) {
-		y := 1372 * em.u
-		em_mark(m, x^ + 20 * em.u, y, 44, EM_CREAM, 0.9 * a)
-		x^ += 54 * em.u
-		x^ += em_text(s, .Bold, x^, y + 12 * em.u, 32, EM_DULL, a) + 40 * em.u
-	}
-	cross := confirm_button() == host.PAD_CROSS
-	hint(cross ? .Cross : .Circle, say("Mudar", "Change"), &bx, a)
-	hint(cross ? .Circle : .Cross, say("Voltar", "Back"), &bx, a)
-	hint(.Square, say("Usar o padrão", "Use the default"), &bx, a)
-	hint(.Triangle, say("Segure para ver como era", "Hold to see it as it was"), &bx, a)
-}
-
-// A small key's name.
-@(private = "file")
-key :: proc(s: string, x, y, a: f32) {
-	u := em.u
-	em_fill(x - 24 * u, y - 19 * u, x + 24 * u, y + 19 * u, EM_CREAM, 0.16 * a)
-	em_text(s, .Bold, x - em_width(s, .Bold, 28) / 2, y + 10 * u, 28, EM_CREAM, 0.9 * a, false)
+	bx, by := x, 1372 * u
+	bx = em_hint(confirm_button(), say("Mudar", "Change"), bx, by, a)
+	bx = em_hint(back_button(), say("Voltar", "Back"), bx, by, a)
+	bx = em_hint(host.PAD_SELECT, say("Valor padrão", "Default"), bx, by, a)
+	em_hint(host.PAD_R2, say("Segure: como era no PS1", "Hold: as on the PS1"), bx, by, a)
 }
 
 @(private = "file")

@@ -93,6 +93,8 @@ hd: struct {
 	part:    []u32,
 	// Changes when the texels do, for the GPU's copy.
 	loads:   int,
+	// Texels changed on their own since: a picture's, from part_base.
+	part_base, part_n: int,
 	space:   f32,
 	// The sheets' entries, and the piece last found: its corner in the
 	// sheet and its size, in texels.

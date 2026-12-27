@@ -1054,19 +1054,27 @@ vk_texs :: proc() -> vk.DeviceAddress {
 @(private = "file")
 vk_hd :: proc() -> vk.DeviceAddress {
 	g := &gpu_vk
+	base, count := 0, 0
 	if g.hd_loads != hd.loads && len(hd.texels) > 0 {
 		g.hd_loads = hd.loads
+		count = len(hd.texels)
 		vk_settle()
 		if g.hd.buf != 0 {
 			vk_buf_free(&g.hd)
 		}
-		n := len(hd.texels) * 4
-		g.hd = core.vk_buf_create(n, {.STORAGE_BUFFER, .TRANSFER_DST}, {.DEVICE_LOCAL})
+		g.hd = core.vk_buf_create(count * 4, {.STORAGE_BUFFER, .TRANSFER_DST}, {.DEVICE_LOCAL})
+	} else if hd.part_n > 0 && g.hd.buf != 0 {
+		vk_settle()
+		base, count = hd.part_base, hd.part_n
+	}
+	hd.part_n = 0
+	if count > 0 {
+		n := count * 4
 		from := core.vk_buf_create(n, {.TRANSFER_SRC}, HOST)
-		mem.copy(from.ptr, raw_data(hd.texels), n)
+		mem.copy(from.ptr, raw_data(hd.texels[base:]), n)
 		cmd := g.cmd
 		core.vk_begin(cmd, g.fence)
-		area := vk.BufferCopy{0, 0, vk.DeviceSize(n)}
+		area := vk.BufferCopy{0, vk.DeviceSize(base * 4), vk.DeviceSize(n)}
 		vk.CmdCopyBuffer(cmd, from.buf, g.hd.buf, 1, &area)
 		core.vk_barrier(cmd)
 		core.vk_submit(cmd, g.fence, 0, 0)

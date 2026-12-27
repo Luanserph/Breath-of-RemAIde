@@ -458,3 +458,97 @@ em_face :: proc(i: int, x, y, size, light, a: f32, flip := false) {
 	d := sdl.FRect{math.round(x), math.round(y), 40 * size, 48 * size}
 	sdl.RenderCopyExF(em.r, em.faces[i], nil, &d, 0, nil, flip ? .HORIZONTAL : .NONE)
 }
+
+// What is pressed for a console button on the device in use: its sign, the
+// letter or the key, from x with its middle at y, `size` high. Returns where
+// it ends.
+@(private)
+em_button :: proc(bit: u16, x, y, size: f32, a: f32) -> f32 {
+	u := em.u
+	bit := bit & (~bit + 1)
+	face := ""
+	switch device := host.input_device(); device {
+	case .Keyboard:
+		names: [1]string
+		if host.key_sources(bit, names[:]) > 0 {
+			face = names[0]
+			switch face {
+			case "Return":
+				face = "Enter"
+			case "Left Shift", "Right Shift":
+				face = "Shift"
+			case "Left Ctrl", "Right Ctrl":
+				face = "Ctrl"
+			case "Backspace":
+				face = "Back"
+			}
+		}
+	case .Xbox, .Nintendo, .PlayStation:
+		if c, ok := host.pad_source(bit); ok {
+			if device == .PlayStation && c <= .Y {
+				SIGNS := [4]Ember_Mark{.Cross, .Circle, .Square, .Triangle}
+				em_mark(SIGNS[int(c)], x + size / 2 * u, y, size, EM_CREAM, 0.9 * a)
+				return x + size * u
+			}
+			face = PAD_CONTROL_NAMES[device][c]
+			switch face {
+			case "Minus":
+				face = "-"
+			case "Plus":
+				face = "+"
+			}
+		}
+	}
+	if face == "" {
+		switch bit {
+		case host.PAD_CROSS, host.PAD_CIRCLE, host.PAD_SQUARE, host.PAD_TRIANGLE:
+			m := bit == host.PAD_CROSS ? Ember_Mark.Cross : bit == host.PAD_CIRCLE ? .Circle : bit == host.PAD_SQUARE ? .Square : .Triangle
+			em_mark(m, x + size / 2 * u, y, size, EM_CREAM, 0.9 * a)
+			return x + size * u
+		case host.PAD_L1:
+			face = "L1"
+		case host.PAD_R1:
+			face = "R1"
+		case host.PAD_L2:
+			face = "L2"
+		case host.PAD_R2:
+			face = "R2"
+		case:
+			face = "Select"
+		}
+	}
+	letter := size * 0.66
+	tw := em_width(face, .Bold, letter)
+	if len(face) == 1 {
+		em_mark(.Dot, x + size / 2 * u, y, size * 1.12, EM_CREAM, 0.92 * a)
+		em_text(face, .Bold, x + (size * u - tw) / 2, y + letter * 0.36 * u, letter, EM_DARK, a, false)
+		return x + size * u
+	}
+	w := tw + size * 0.55 * u
+	em_fill(x, y - size * 0.46 * u, x + w, y + size * 0.46 * u, EM_CREAM, 0.92 * a)
+	em_text(face, .Bold, x + (w - tw) / 2, y + letter * 0.36 * u, letter, EM_DARK, a, false)
+	return x + w
+}
+
+// A button and what it does, along a line; where the next goes.
+@(private)
+em_hint :: proc(bit: u16, s: string, x, y, a: f32) -> f32 {
+	x := em_button(bit, x, y, 42, a) + 14 * em.u
+	return x + em_text(s, .Bold, x, y + 11 * em.u, 32, EM_DULL, a) + 42 * em.u
+}
+
+// The kept field behind the game's own pages.
+@(private)
+em_wall :: proc() {
+	W, H :: 320, 180
+	if !em.back_ok || em.back[3] == nil {
+		return
+	}
+	px := make([][4]u8, W * H, context.temp_allocator)
+	sdl.SetRenderTarget(em.r, em.back[3])
+	ok := sdl.RenderReadPixels(em.r, nil, u32(sdl.PixelFormatEnum.ABGR8888), raw_data(px), W * 4) == 0
+	sdl.SetRenderTarget(em.r, nil)
+	if ok {
+		render.hd_wall_put(px, W, H, 0.42)
+	}
+}

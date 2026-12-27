@@ -64,6 +64,8 @@ camp: struct {
 	art_of:  int,
 	press:   u16,
 	press_n: int,
+	page:    Camp_Command, // last chosen
+	paged:   f32,
 }
 
 // The front page runs this vblank (camp_menu.odin).
@@ -98,7 +100,21 @@ camp_pad :: proc(held: u16) -> u16 {
 		camp.press_n -= 1
 		return camp.press_n > 3 ? action_mask(.Menu) : 0
 	}
+	// Backing out with the button that runs, where no one runs.
+	switch cpu.lhu(GAME_MODE) {
+	case MODE_CAMP, 5, 7:
+		if run := action_mask(.Dash); held & run != 0 && run & (action_mask(.Confirm) | action_mask(.Cancel)) == 0 {
+			return held &~ run | action_mask(.Cancel)
+		}
+	}
 	return held
+}
+
+// The button that goes back.
+@(private)
+back_button :: proc() -> u16 {
+	circle := u16(host.PAD_CIRCLE)
+	return action_mask(.Dash) == circle && confirm_button() != circle ? circle : action_mask(.Cancel)
 }
 
 @(private)
@@ -114,10 +130,12 @@ camp_draw :: proc() {
 		em_shade(0, 0, em.w * 0.80, em.h, EM_INK, 0.92 * camp.cover, 0)
 		em_shade(0, em.h * 0.72, em.w, em.h, EM_INK, 0, 0.72 * camp.cover, true)
 	}
+	page_draw(!on && !hub_open() && camp_mode() && cpu.lbu(COMMAND_SCREEN) != 0)
 	if camp.shown <= 0 {
 		return
 	}
 	if was == 0 {
+		em_wall()
 		camp.cards = 0
 	}
 	em_toward(&camp.cards, 1, 7)
@@ -153,6 +171,7 @@ camp_draw :: proc() {
 		em_text(say(WORDS[c].pt, WORDS[c].en), .Black, px + 90 * u, y + 68 * u, 62, col, late * a, lit < 0.5)
 	}
 	about := WORDS[rows[cursor]]
+	camp.page = rows[cursor]
 	em_text(say(about.about_pt, about.about_en), .Plain, x, (top + f32(count) * STEP + 66) * u, 38, EM_CREAM, 0.92 * a)
 
 	// Time and money.
@@ -195,6 +214,23 @@ camp_draw :: proc() {
 			j += 1
 		}
 	}
+}
+
+// Over one of the game's own pages: which it is, and the buttons.
+@(private = "file")
+page_draw :: proc(on: bool) {
+	em_toward(&camp.paged, on ? 1 : 0, on ? 12 : 24)
+	if camp.paged <= 0 {
+		return
+	}
+	a, u := em_ease(camp.paged), em.u
+	x := (em.w - em.h * 4 / 3) / 2 + 60 * u
+	w := WORDS[camp.page]
+	em_mark(w.mark, x + 28 * u, 46 * u, 52, EM_EMBER, a)
+	em_text(say(w.pt, w.en), .Black, x + 74 * u, 64 * u, 54, EM_CREAM, a)
+	y := 1396 * u
+	x = em_hint(confirm_button(), say("Escolher", "Choose"), x, y, a)
+	em_hint(back_button(), say("Voltar", "Back"), x, y, a)
 }
 
 @(private = "file")

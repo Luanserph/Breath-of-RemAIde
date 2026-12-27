@@ -59,7 +59,7 @@
 //   hit_effects = true     ; with hd2d: sparks, a flash and a shake at a blow
 //   vignette = false       ; third-person field: darkened corners
 //   new_menu = true        ; the port's own options and camp menus (ember.odin)
-//   hud = classic          ; the menus' windows: classic (paper and brass),
+//   skin = ember           ; the menus' windows: classic (paper and brass),
 //                          ; night (dark) or clear (no frame, see-through)
 //   hd_art = true          ; the menus' windows, text and pictures redrawn in
 //                          ; high resolution (hd/ui.hd), at detail 2 and 4
@@ -269,6 +269,7 @@ Config :: struct {
 	window_sprite_style:   render.Sprite_Style,
 	window_new_menu:       bool,
 	window_hud:            render.Hd_Skin,
+	controller_by_place:   bool,
 	window_scanlines:      f64,
 	window_hd_movie:       bool,
 	window_hd_maps:        bool,
@@ -359,6 +360,7 @@ config := Config {
 	window_sprite_ink      = true,
 	window_sprite_depth    = 0.8,
 	window_sprite_style    = .Fine,
+	window_hud             = .Ember,
 	window_water           = true,
 	window_hit_effects     = true,
 	window_hd_movie        = true,
@@ -472,6 +474,7 @@ init :: proc() -> bool {
 	render.sprite_depth = config.window_sprite_depth
 	render.sprite_style = config.window_sprite_style
 	render.hd_skin = config.window_hud
+	core.input.by_place = config.controller_by_place
 	render.scanlines = config.window_scanlines
 	host.movie_hd = config.window_hd_movie
 	render.tex_hd = config.window_hd_maps
@@ -543,6 +546,8 @@ apply_setting :: proc(section, key, value: string) -> bool {
 	switch {
 	case section == "keys" || section == "pad":
 		return parse_binding(section, key, value)
+	case section == "controller" && key == "by_place":
+		return parse_bool(value, &config.controller_by_place)
 	case section == "controller" && key == "custom":
 		return parse_controller_custom(value)
 	case section == "window" && key == "smooth_motion":
@@ -595,7 +600,9 @@ apply_setting :: proc(section, key, value: string) -> bool {
 			}
 		}
 		return false
-	case section == "window" && key == "hud":
+	case section == "window" && key == "hud": // its name before the new menu, when another look was the first
+		return true
+	case section == "window" && key == "skin":
 		for name, style in HUD_KEYS {
 			if value == name {
 				config.window_hud = style

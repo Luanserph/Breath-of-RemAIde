@@ -27,13 +27,16 @@ Part :: enum {
 	Mark, // dark signs on paper
 	Button, // a word on its plate, dull or chosen
 	Wall, // what lies behind the menus
+	Choice, // the bar on what is chosen
+	Card, // the back of a card where no one is
+	Plate, // light letters on a small plate
 }
 
 // What of an entry the looks change, by where it lies in the UI's sheets.
 @(private = "file")
 part_of :: proc(e: ^Hd_Entry) -> Part {
 	if e.tx == max(u16) {
-		return .Wrap_X in e.flags && .Wrap_Y in e.flags ? .Paper : .Scene in e.flags ? .Wall : .None
+		return .Wrap_X in e.flags && .Wrap_Y in e.flags ? .Paper : e.flags == {} && e.scale == 4 ? .Wall : .None
 	}
 	if e.tp != 0 || e.ty != 0 || .Ink in e.flags {
 		return .None
@@ -47,6 +50,12 @@ part_of :: proc(e: ^Hd_Entry) -> Part {
 		switch at {
 		case {144, 0, 48, 13}, {144, 16, 48, 13}, {144, 32, 48, 13}, {144, 48, 48, 13}, {96, 0, 48, 35}:
 			return .Button
+		case {0, 128, 7, 8}, {8, 128, 8, 8}, {16, 128, 8, 7}, {24, 128, 8, 8}, {32, 128, 7, 7}:
+			return .Choice
+		case {208, 0, 42, 50}:
+			return .Card
+		case {16, 136, 16, 8}, {32, 136, 16, 8}, {48, 16, 12, 8}, {64, 16, 12, 8}, {80, 16, 16, 8}, {96, 16, 16, 8}, {88, 24, 24, 8}:
+			return .Plate
 		case {48, 0, 44, 82}, {96, 42, 48, 46}, {192, 88, 63, 30}:
 			return .Box
 		}
@@ -103,7 +112,7 @@ hd_skin_apply :: proc() {
 @(private = "file")
 dye :: proc(c: u32, part: Part, skin: Hd_Skin) -> u32 {
 	a := f32(c >> 24) / 255
-	if skin == .Classic || a == 0 || skin != .Ember && (part == .Button || part == .Wall) {
+	if skin == .Classic || a == 0 || skin != .Ember && part >= .Button {
 		return c
 	}
 	v := [3]f32{f32(c >> 16 & 255), f32(c >> 8 & 255), f32(c & 255)} / (255 * a)
@@ -136,13 +145,26 @@ dye :: proc(c: u32, part: Part, skin: Hd_Skin) -> u32 {
 		switch part {
 		case .None:
 		case .Paper:
-			v = ink
-			a *= 0.90
+			v = {0.100, 0.064, 0.070}
+			a *= 0.74
 		case .Mark:
 			v = {0.95, 0.89, 0.77}
 			a *= 1 - smooth(0.25, 0.5, light)
 		case .Frame:
-			v = [3]f32{0.16, 0.10, 0.09} + [3]f32{0.62, 0.42, 0.20} * smooth(0.42, 0.72, light)
+			// A thin line, no more.
+			line := smooth(0.42, 0.72, light)
+			v = {0.94, 0.62, 0.23}
+			a *= 0.42 * line
+		case .Choice:
+			// Its edge whole; within it the words show through.
+			edge := smooth(0.55, 0.85, a)
+			v = {0.94, 0.56, 0.18}
+			a = 0.30 + 0.62 * edge
+		case .Card:
+			a = 0
+		case .Plate:
+			v = {0.94, 0.70, 0.36}
+			a *= smooth(0.50, 0.72, light)
 		case .Wall:
 			v = [3]f32{0.055, 0.032, 0.036} + v * 0.22
 		case .Box:
@@ -159,6 +181,45 @@ dye :: proc(c: u32, part: Part, skin: Hd_Skin) -> u32 {
 	}
 	q := [4]u32{u32(clamp(v.r, 0, 1) * a * 255 + 0.5), u32(clamp(v.g, 0, 1) * a * 255 + 0.5), u32(clamp(v.b, 0, 1) * a * 255 + 0.5), u32(a * 255 + 0.5)}
 	return q.a << 24 | q.r << 16 | q.g << 8 | q.b
+}
+
+// Put a picture (RGBA, w x h) in the place of what lies behind the menus, as
+// `light` as said: the field, for the new menu's pages.
+hd_wall_put :: proc(px: [][4]u8, w, h: int, light: f32) {
+	if hd_skin != .Ember || dyed != .Ember {
+		return
+	}
+	for &e in hd.entries {
+		if part_of(&e) != .Wall {
+			continue
+		}
+		sw, sh := int(e.sw), int(e.sh)
+		to := hd.texels[e.base:][:sw * sh]
+		cols := make([][2]i32, sw, context.temp_allocator)
+		for &c, x in cols {
+			at := clamp((f32(x) + 0.5) / f32(sw) * f32(w) - 0.5, 0, f32(w - 1) - 0.01)
+			c = {i32(at), i32((at - f32(int(at))) * 256)}
+		}
+		for y in 0 ..< sh {
+			at := clamp((f32(y) + 0.5) / f32(sh) * f32(h) - 0.5, 0, f32(h - 1) - 0.01)
+			row, fy := int(at), i32((at - f32(int(at))) * 256)
+			// Darker toward its foot and its head.
+			q := f32(y) / f32(sh) * 2 - 1
+			k := i32(light * (1 - 0.35 * q * q) * 256)
+			a, b := px[row * w:][:w], px[(row + 1) * w:][:w]
+			for c, x in cols {
+				v: [3]i32
+				for i in 0 ..< 3 {
+					p := i32(a[c.x][i]) * (256 - c.y) + i32(a[c.x + 1][i]) * c.y
+					n := i32(b[c.x][i]) * (256 - c.y) + i32(b[c.x + 1][i]) * c.y
+					v[i] = ((p * (256 - fy) + n * fy) >> 16) * k >> 8
+				}
+				to[y * sw + x] = 255 << 24 | u32(v.r + 5) << 16 | u32(v.g * 15 / 16 + 3) << 8 | u32(v.b * 15 / 16 + 4)
+			}
+		}
+		hd.part_base, hd.part_n = int(e.base), sw * sh
+		return
+	}
 }
 
 @(private = "file")

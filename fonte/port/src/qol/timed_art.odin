@@ -38,14 +38,6 @@ PLATES := [Plate][4]f32{.Wait = {0, 0, 520, 176}, .Gold = {520, 0, 520, 176}, .S
 @(private = "file")
 BODY :: [4]f32{26, 24, 468, 122}
 @(private = "file")
-GEM_GOLD :: [4]f32{1048, 0, 120, 62}
-@(private = "file")
-GEM_BLUE :: [4]f32{1168, 0, 120, 62}
-@(private = "file")
-GEM_GREEN :: [4]f32{1288, 0, 120, 62}
-@(private = "file")
-WING :: [4]f32{1044, 62, 100, 130} // the right one, its root at 12, 106
-@(private = "file")
 GLOW :: [4]f32{1200, 80, 128, 128}
 @(private = "file")
 STAR :: [4]f32{1336, 80, 128, 128}
@@ -63,7 +55,10 @@ WORDS := [2][Timed_Grade][4]f32 {
 @(private = "file")
 SCALE :: 80.0 / 468
 @(private = "file")
-SPOT :: [2]f32{0, -46} // from the window's middle
+SPOT :: [2]f32{0, -104} // from the window's middle: over the fight
+// The whole, small enough to leave the fight in sight.
+@(private = "file")
+SMALL :: 0.52
 
 @(private = "file")
 art: struct {
@@ -147,8 +142,8 @@ art_draw :: proc(r: ^sdl.Renderer, w, h: i32) {
 		return
 	}
 	art.r = r
-	art.u = f32(h) / 240
-	art.mid = {f32(w) / 2, f32(h) / 2} + SPOT * art.u
+	art.u = f32(h) / 240 * SMALL
+	art.mid = {f32(w) / 2, f32(h) / 2} + SPOT * f32(h) / 240
 	if art.shown {
 		result_draw(s)
 	}
@@ -245,7 +240,7 @@ AMBER :: [3]f32{1, 0.62, 0.20}
 // of the plate, and on past it.
 @(private = "file")
 flight :: proc(p: f32) -> [2]f32 {
-	from, over := [2]f32{104, 66}, [2]f32{66, -34}
+	from, over := [2]f32{112, 14}, [2]f32{54, -9}
 	if !art.attack {
 		from.x, over.x = -from.x, -over.x
 	}
@@ -311,7 +306,7 @@ fall_draw :: proc(q, a: f32) {
 		mid := [2]f32{(l[1] + r[1]) / 2, 0.5}
 		way := f32(i) - 2
 		late := max(q - 0.03 * abs(way), 0)
-		off := [2]f32{way * 34 * late, 190 * late * late - 16 * late} * art.u
+		off := [2]f32{way * 34 * late, 110 * late * late - 16 * late} * art.u
 		s, c := math.sincos((way * 1.3 + (i & 1 == 0 ? 0.6 : -0.6)) * late)
 		v: [6]host.Shape_Vertex
 		for &p, k in v {
@@ -360,16 +355,7 @@ result_draw :: proc(s: f32) {
 	case .Perfect:
 		beat := 1 + 0.12 * math.sin(clamp(s / 0.20, 0, 1) * math.PI)
 		glow(rise, 62, AMBER, 0.60 * a * (1 - 0.5 * smoothed(s / 0.6)))
-		open := sprung((s - 0.03) / 0.24)
-		if s > 0.03 {
-			// The wings unfold behind it.
-			for side in 0 ..< 2 {
-				way: f32 = side == 0 ? 1 : -1
-				piece(WING, rise + {way * 37, 6}, 0.95 * open, a, flip = side == 1, pin = {0.12, 0.82}, turn = way * 34 * (1 - open))
-			}
-		}
 		piece(PLATES[.Gold], rise, beat, a)
-		piece(GEM_GOLD, rise + {0, -13.5}, 0.9 * open, a)
 		word_draw(s, a, rise.y)
 		if white := 1 - clamp(s / 0.16, 0, 1); white > 0 {
 			piece(PLATES[.Gold], rise, beat, white, {1, 0.95, 0.8}, true)
@@ -391,7 +377,6 @@ result_draw :: proc(s: f32) {
 		beat := 1 + 0.07 * math.sin(clamp(s / 0.20, 0, 1) * math.PI)
 		glow(rise, 48, {0.55, 0.75, 1}, 0.45 * a * (1 - smoothed(s / 0.5)))
 		piece(PLATES[.Silver], rise, beat, a)
-		piece(art.attack ? GEM_GREEN : GEM_BLUE, rise + {0, -13.5}, 0.82 * sprung((s - 0.03) / 0.22), a * clamp(s / 0.05, 0, 1))
 		word_draw(s, a, rise.y)
 	case .Miss:
 		// The light goes on by, and the plate to stone.

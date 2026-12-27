@@ -245,6 +245,8 @@ TEXT_PT := [?][2]string {
 	{"Shake", "Tremor"},
 	{"Camera shake of attacks and events", "Tremor da câmera em golpes e cenas"},
 	{"3rd cam", "3a pes."},
+	{"By place", "Posição"},
+	{"Nintendo pads: buttons by place, not letter", "Controle Nintendo: vale o lugar, não a letra"},
 	{"Camera follows behind the leader on the field", "A câmera segue atrás do líder"},
 	// Buttons screen.
 	{"Device", "Aparelho"},

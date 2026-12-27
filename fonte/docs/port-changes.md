@@ -297,7 +297,7 @@ up, fix or open up what it already does.
   and its sound keep their speed (`vsync_owed`, `host/window.odin`).
 - The port's own menus and lines read in Portuguese beside a Portuguese disc
   (`qol/text_pt.odin`); skills keep the disc's names.
-- The windows have three looks (`[window] hud`, `render/hd_skin.odin`), dyed from
+- The windows have three looks (`[window] skin`, `render/hd_skin.odin`), dyed from
   one set of art.
 - A texture page known under another palette takes its colours from the game and
   its lines from the art (`map_tinted` in `shaders/hi_draw.glsl`): what glows and
@@ -324,7 +324,9 @@ up, fix or open up what it already does.
   (`qol/ember*.odin`, with `ember_art.png` made by `tools/ember_art.py`; what
   each option does is in `qol/option_words.odin`). The options lie over the game
   as it runs (F1). `[window] new_menu = false` gives the game's own back, and
-  `hud = ember` is the windows' look that goes with them.
+  `skin = ember` (the default) is the windows' look that goes with them. The field as last seen, blurred, lies behind
+  the game's own camp pages (`hd_wall_put`). `[controller] by_place` reads a
+  Nintendo pad's face buttons by where they are, not by their letters.
 - `registro.txt` (`host/record_log.odin`): each run's pace, slow pictures, where
   their time went, and what the game was doing if it stopped or fell.
 - `BOF4_DEBUG_DIR` input recording and F12 snapshots (picture, RAM, VRAM);

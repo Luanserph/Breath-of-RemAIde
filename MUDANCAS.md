@@ -2,6 +2,14 @@
 
 O que o Breath of Embers foi acrescentando ao [bof4-recomp](https://github.com/plaught-armor/bof4-recomp), da versão mais nova para a mais antiga. O detalhe técnico fica em [`fonte/docs/port-changes.md`](fonte/docs/port-changes.md).
 
+## 0.30
+
+- Itens, Magias, Equipar, Status, Alterar e os outros menus agora acompanham o menu novo: o lugar onde você está desfocado ao fundo, painéis escuros com um fio de latão e a escolha em laranja. As falas e a batalha usam o mesmo estilo. Quem prefere o papel do original troca em Opções > Imagem > Estilo das janelas.
+- Os botões estavam bagunçados: no menu de opções o que voltava era um, no resto do jogo era outro, e X restaurava o valor padrão sem avisar. Agora o botão que confirma e o que volta são os mesmos em todos os menus, e a tela mostra as letras do controle que você está usando.
+- Quem usa controle no estilo Nintendo pode escolher se vale a letra do botão ou o lugar dele, em Opções > Câmera e controles.
+- A plaquinha do golpe no tempo certo ficou com metade do tamanho e foi para o alto da tela. Ela cobria os personagens e a animação do golpe.
+- As explicações das opções foram reescritas.
+
 ## 0.29
 
 - Menu de opções novo, por cima do jogo rodando. São 93 opções em oito páginas, cada uma explicada, e o que você muda aparece na hora. Segurando triângulo o jogo volta à cara do PS1 enquanto você segura. Abre pelo menu, pela tela de título ou com F1.

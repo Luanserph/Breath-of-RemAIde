@@ -116,6 +116,7 @@ LAYOUT := [?]Layout_Row {
 	{section = "move", key = "run_tilt"},
 	{game = .Camera},
 	{section = "camera", key = "third_person"},
+	{section = "controller", key = "by_place"},
 	{section = "camera", key = "rotate_speed"},
 	{section = "camera", key = "hold_to_spin"},
 	{section = "camera", key = "stick"},

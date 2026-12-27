@@ -119,7 +119,7 @@ OPTIONS_PAGE_MAX :: 10
 
 // Options in all; checked against the table as it is built.
 @(private)
-OPTION_COUNT :: 93
+OPTION_COUNT :: 94
 
 @(private)
 options: [OPTION_COUNT]Option
@@ -171,7 +171,7 @@ options_init :: proc() {
 		{page = .System, section = "text", key = "language", label = "Language", help = "Language of the debug menu (F10) and the port's notices", value = &config.text_language, apply = language_reset},
 		{page = .System, section = "text", key = "descriptions", label = "Gear text", help = "Gear descriptions show hidden effects", value = &config.text_descriptions},
 		{page = .System, section = "window", key = "new_menu", label = "New menu", help = "Options and camp menus redesigned", value = &config.window_new_menu},
-		{page = .System, section = "window", key = "hud", label = "Windows", help = "Look of the menus: classic, night, clear or ember", value = &config.window_hud, apply = apply_effects},
+		{page = .System, section = "window", key = "skin", label = "Windows", help = "Look of the menus: classic, night, clear or ember", value = &config.window_hud, apply = apply_effects},
 		{page = .Look, section = "window", key = "widescreen", label = "Widescreen", help = "16:9, showing more at the sides", value = &config.window.widescreen, apply = apply_window},
 		{page = .Look, section = "window", key = "depth_of_field", label = "Focus", help = "Soften what stands far from the leader", value = &config.window_depth_of_field, apply = apply_effects},
 		{page = .Look, section = "window", key = "color_grade", label = "Grade", help = "Colour each town as its light", value = &config.window_color_grade, apply = apply_effects},
@@ -221,6 +221,7 @@ options_init :: proc() {
 		{page = .Options, section = "mouse", key = "menus", label = "M menus", help = "Pointer picks menu rows", value = &config.mouse_menus},
 		{page = .Options, section = "camera", key = "screen_shake", label = "Shake", help = "Camera shake of attacks and events", value = &config.camera_screen_shake},
 		{page = .Options, section = "camera", key = "third_person", label = "3rd cam", help = "Camera follows behind the leader on the field", value = &config.camera_third_person},
+		{page = .Options, section = "controller", key = "by_place", label = "By place", help = "Nintendo pads: buttons by place, not letter", value = &config.controller_by_place, apply = apply_effects},
 	}
 	#assert(len(table) == OPTION_COUNT)
 	options = table
@@ -443,6 +444,7 @@ apply_disc :: proc() {
 
 @(private = "file")
 apply_effects :: proc() {
+	core.input.by_place = config.controller_by_place
 	render.smooth_effects = config.window_smooth_effects
 	render.smooth_textures = config.window_smooth_textures
 	render.bloom_effects = config.window_bloom_effects

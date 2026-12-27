@@ -320,6 +320,11 @@ up, fix or open up what it already does.
   by `tools/timed_art.py`), drawn in the window over the game's.
 - A fighter's shadow is told from the blacks of its drawing patch by patch
   (`shade_only` in `render/sprite_hd.odin`).
+- The options and the camp menu's front page are redrawn in the window
+  (`qol/ember*.odin`, with `ember_art.png` made by `tools/ember_art.py`; what
+  each option does is in `qol/option_words.odin`). The options lie over the game
+  as it runs (F1). `[window] new_menu = false` gives the game's own back, and
+  `hud = ember` is the windows' look that goes with them.
 - `registro.txt` (`host/record_log.odin`): each run's pace, slow pictures, where
   their time went, and what the game was doing if it stopped or fell.
 - `BOF4_DEBUG_DIR` input recording and F12 snapshots (picture, RAM, VRAM);

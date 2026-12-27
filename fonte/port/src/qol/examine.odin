@@ -15,6 +15,7 @@
 package qol
 
 import cpu "ps:psx/cpu"
+import render "ps:psx/render"
 
 @(private = "file")
 COMMAND_ID :: 0x33
@@ -44,7 +45,7 @@ SKILL_NAMES :: 0x80022a00
 SKILL_NAME_MAX :: 16
 
 @(private = "file")
-BOX_X :: 8
+BOX_X :: 8 // in a wide view, out in its margin, clear of whose turn it is
 @(private = "file")
 BOX_Y :: 8
 @(private = "file")
@@ -143,10 +144,15 @@ examine_gather :: proc() {
 	}
 }
 
+@(private = "file")
+box_x :: proc() -> int {
+	return render.wide.on ? BOX_X - 52 : BOX_X
+}
+
 @(private)
 examine_draw :: proc() {
 	rows, width := examine_layout(false)
-	menu_window(BOX_X, BOX_Y, width + 2 * BOX_PAD, 2 * BOX_PAD + rows * MENU_LINE_H)
+	menu_window(box_x(), BOX_Y, width + 2 * BOX_PAD, 2 * BOX_PAD + rows * MENU_LINE_H)
 	examine_layout(true)
 }
 
@@ -159,12 +165,12 @@ examine_layout :: proc(draw: bool) -> (rows, width: int) {
 	for &l in examine.lines[:examine.count] {
 		name_w = max(name_w, menu_text_width(enemy_name(&l)))
 	}
-	left := BOX_X + BOX_PAD + name_w + NAME_GAP
-	right := BOX_X + BOX_W - BOX_PAD
+	left := box_x() + BOX_PAD + name_w + NAME_GAP
+	right := box_x() + BOX_W - BOX_PAD
 	for &l in examine.lines[:examine.count] {
 		y := BOX_Y + BOX_PAD + rows * MENU_LINE_H
 		if draw {
-			menu_text(BOX_X + BOX_PAD, y, enemy_name(&l))
+			menu_text(box_x() + BOX_PAD, y, enemy_name(&l))
 		}
 		x := left
 		for skill in l.skills[:l.count] {
@@ -186,7 +192,7 @@ examine_layout :: proc(draw: bool) -> (rows, width: int) {
 				menu_text(x, y, name, MENU_GREY if skill_known(skill) else MENU_GREEN)
 			}
 			x += menu_text_width(name)
-			width = max(width, x - BOX_X - BOX_PAD)
+			width = max(width, x - box_x() - BOX_PAD)
 		}
 		rows += 1
 	}

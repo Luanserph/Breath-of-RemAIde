@@ -55,7 +55,7 @@ partial class Motor {
 			Chave("window", "detail", "Resolução da cena", "Scene resolution", "2", new[] { "1", "2", "4" }, new[] { "Do PS1", "2 vezes", "4 vezes" }, new[] { "PS1", "2 times", "4 times" }),
 			Chave("window", "smooth_motion", "Movimento em 60 fps", "60 fps motion", "false", null, ligadosPt),
 			Chave("window", "hd2d", "Efeitos HD-2D", "HD-2D effects", "true", null, ligadosPl),
-			Chave("window", "hud", "Janelas e menus", "Windows and menus", "classic", new[] { "classic", "night", "clear" }, new[] { "Clássico", "Noturno", "Limpo" }, new[] { "Classic", "Night", "Clear" }),
+			Chave("window", "hud", "Janelas e menus", "Windows and menus", "classic", new[] { "classic", "night", "clear", "ember" }, new[] { "Clássico", "Noturno", "Limpo", "Brasa" }, new[] { "Classic", "Night", "Clear", "Ember" }),
 			Chave("camera", "third_person", "Câmera em 3ª pessoa", "Third-person camera", "true"),
 			Chave("text", "language", "Textos do remake", "Remake's own texts", "auto", new[] { "auto", "pt", "en" }, new[] { "Do Windows", "Português", "Inglês" }, new[] { "Windows'", "Portuguese", "English" }),
 		};

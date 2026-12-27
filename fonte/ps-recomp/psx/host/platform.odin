@@ -252,12 +252,23 @@ platform_init :: proc(title: cstring) -> bool {
 	}
 	input_init()
 	view_w = render.wide.on ? WIDE_W : WINDOW_W
+	open_w, open_h := view_w * 2, i32(WINDOW_H * 2)
+	// WINDOW=<w>x<h>: how large it opens (clips).
+	if size := core.env("WINDOW"); size != "" {
+		if x := strings.index_byte(size, 'x'); x > 0 {
+			ww, _ := strconv.parse_int(size[:x])
+			hh, _ := strconv.parse_int(size[x + 1:])
+			if ww >= 320 && hh >= 240 {
+				open_w, open_h = i32(ww), i32(hh)
+			}
+		}
+	}
 	host.window = sdl.CreateWindow(
 		title,
 		sdl.WINDOWPOS_CENTERED,
 		sdl.WINDOWPOS_CENTERED,
-		view_w * 2,
-		WINDOW_H * 2,
+		open_w,
+		open_h,
 		core.headless ? {.RESIZABLE, .HIDDEN} : {.RESIZABLE},
 	)
 	if host.window == nil {

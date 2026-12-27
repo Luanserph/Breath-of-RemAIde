@@ -66,11 +66,11 @@ OPTIONS_PAGE_NAMES := [Options_Page]string {
 }
 
 @(private)
-HUD_KEYS := [render.Hd_Skin]string{.Classic = "classic", .Night = "night", .Clear = "clear"}
+HUD_KEYS := [render.Hd_Skin]string{.Classic = "classic", .Night = "night", .Clear = "clear", .Ember = "ember"}
 @(private)
-HUD_TEXT := [render.Hd_Skin]string{.Classic = "Classic", .Night = "Night", .Clear = "Clear"}
+HUD_TEXT := [render.Hd_Skin]string{.Classic = "Classic", .Night = "Night", .Clear = "Clear", .Ember = "Ember"}
 @(private)
-HUD_PT := [render.Hd_Skin]string{.Classic = "Clássico", .Night = "Noturno", .Clear = "Limpo"}
+HUD_PT := [render.Hd_Skin]string{.Classic = "Clássico", .Night = "Noturno", .Clear = "Limpo", .Ember = "Brasa"}
 
 @(private)
 SPRITE_STYLE_KEYS := [render.Sprite_Style]string{.Pixel = "pixel", .Fine = "fine", .Smooth = "smooth"}
@@ -119,7 +119,7 @@ OPTIONS_PAGE_MAX :: 10
 
 // Options in all; checked against the table as it is built.
 @(private)
-OPTION_COUNT :: 92
+OPTION_COUNT :: 93
 
 @(private)
 options: [OPTION_COUNT]Option
@@ -170,7 +170,8 @@ options_init :: proc() {
 		{page = .System, section = "masters", key = "alerts", label = "Master alerts", help = "Notice when a master can teach", value = &config.masters_alerts},
 		{page = .System, section = "text", key = "language", label = "Language", help = "Language of the debug menu (F10) and the port's notices", value = &config.text_language, apply = language_reset},
 		{page = .System, section = "text", key = "descriptions", label = "Gear text", help = "Gear descriptions show hidden effects", value = &config.text_descriptions},
-		{page = .System, section = "window", key = "hud", label = "Windows", help = "Look of the menus: classic, night or clear", value = &config.window_hud, apply = apply_effects},
+		{page = .System, section = "window", key = "new_menu", label = "New menu", help = "Options and camp menus redesigned", value = &config.window_new_menu},
+		{page = .System, section = "window", key = "hud", label = "Windows", help = "Look of the menus: classic, night, clear or ember", value = &config.window_hud, apply = apply_effects},
 		{page = .Look, section = "window", key = "widescreen", label = "Widescreen", help = "16:9, showing more at the sides", value = &config.window.widescreen, apply = apply_window},
 		{page = .Look, section = "window", key = "depth_of_field", label = "Focus", help = "Soften what stands far from the leader", value = &config.window_depth_of_field, apply = apply_effects},
 		{page = .Look, section = "window", key = "color_grade", label = "Grade", help = "Colour each town as its light", value = &config.window_color_grade, apply = apply_effects},
@@ -229,6 +230,10 @@ options_init :: proc() {
 // The config as it was at start, for options that wait for a restart.
 @(private)
 config_boot: Config
+
+// The config before any file is read.
+@(private)
+config_default: Config
 
 // Rows of options on a page: the first index and the count.
 @(private)

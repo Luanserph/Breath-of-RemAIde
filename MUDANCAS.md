@@ -2,6 +2,15 @@
 
 O que o Breath of Embers foi acrescentando ao [bof4-recomp](https://github.com/plaught-armor/bof4-recomp), da versão mais nova para a mais antiga. O detalhe técnico fica em [`fonte/docs/port-changes.md`](fonte/docs/port-changes.md).
 
+## 0.29
+
+- Menu de opções novo, por cima do jogo rodando. São 93 opções em oito páginas, cada uma explicada, e o que você muda aparece na hora. Segurando triângulo o jogo volta à cara do PS1 enquanto você segura. Abre pelo menu, pela tela de título ou com F1.
+- Menu de acampamento novo, com os retratos do jogo pixel a pixel, o líder de corpo inteiro e o lugar onde você está desfocado ao fundo.
+- Quarto estilo de janela, Brasa, para as falas, as listas e a batalha.
+- Tudo isso é opcional. Em Opções > Imagem dá para voltar ao menu do jogo e ao estilo Clássico.
+- A caixa do golpe no tempo certo virou uma plaquinha. Uma luz sai de quem ataca e voa até ela, e a plaquinha vai dourando conforme a luz chega perto. Se passa do ponto, ela vira pedra, racha e cai.
+- Em tela larga, a lista de golpes a aprender não cobre mais o nome de quem vai jogar.
+
 ## 0.28
 
 - A caixa do golpe no tempo certo ficou simples: um quadrado fino com uma espada ou um escudo em traço, e outro quadrado que se fecha sobre ele. Fica dourado quando o tempo é bom e cheio quando é perfeito.

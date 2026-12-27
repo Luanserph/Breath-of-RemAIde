@@ -4,6 +4,9 @@
 // frozen frame), the one before is repeated for the time it stayed up, so the
 // video plays at the pace the window showed. Run paced (without FAST).
 // Matroska survives the process being killed; ffmpeg must be on the PATH.
+//
+// capture_roll starts and ends clips from a script, a picture every so many
+// presents whatever the clock says: for a machine too slow to play.
 package core
 
 import "core:fmt"
@@ -22,6 +25,7 @@ capture: struct {
 	sent: i64, // video frames written
 	last: []u8, // the picture sent before
 	dead: bool, // the pipe failed: capture no more
+	step: u64, // presents a picture of a clip; 0 the wall clock
 }
 
 capture_init :: proc() {
@@ -35,7 +39,7 @@ capture_init :: proc() {
 // Whether capture_frame would take the picture of this present: the console
 // reads the window back only then.
 capture_wanted :: proc(present: u64) -> bool {
-	return capture.path != "" && !capture.dead && present >= capture.from
+	return capture.path != "" && !capture.dead && present >= capture.from && (capture.step == 0 || (present - capture.from) % capture.step == 0)
 }
 
 // Send the window's back buffer (w x h RGB, rows top first), called just
@@ -47,7 +51,7 @@ capture_frame :: proc(pix: []u8, w, h: i32, present: u64) {
 	if capture.pipe == nil {
 		cmd := []string{
 			"ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pixel_format", "rgb24",
-			"-video_size", fmt.tprintf("%dx%d", w, h), "-framerate", fmt.tprint(CAPTURE_FPS),
+			"-video_size", fmt.tprintf("%dx%d", w, h), "-framerate", fmt.tprint(capture.step == 0 ? CAPTURE_FPS : CAPTURE_FPS / int(capture.step)),
 			"-i", "-", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "18", capture.path,
 		}
 		r, pw, pipe_err := os.pipe()
@@ -73,6 +77,10 @@ capture_frame :: proc(pix: []u8, w, h: i32, present: u64) {
 	if capture.size != {w, h} {
 		return // the window was resized: ffmpeg takes one size
 	}
+	if capture.step != 0 {
+		capture_write(pix)
+		return
+	}
 	// The frame the wall clock is at; the picture before stays up until it.
 	due := i64(time.tick_since(capture.start)) * CAPTURE_FPS / i64(time.Second)
 	for capture.sent > 0 && capture.sent < due {
@@ -80,6 +88,18 @@ capture_frame :: proc(pix: []u8, w, h: i32, present: u64) {
 	}
 	capture_write(pix)
 	copy(capture.last, pix)
+}
+
+// Begin a clip at the present after `present`, or with no path end the one
+// begun.
+capture_roll :: proc(path: string, step: u64, present: u64) {
+	capture_close()
+	delete(capture.last)
+	capture = {}
+	if path != "" {
+		capture.path = fmt.aprintf("%s", path)
+		capture.from, capture.step = present + 1, step
+	}
 }
 
 @(private = "file")

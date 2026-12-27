@@ -8,6 +8,7 @@ Hd_Skin :: enum u8 {
 	Classic, // paper and brass, as the game has them
 	Night, // dark, with the brass kept
 	Clear, // no frame, and what is behind shows through
+	Ember, // warm ink and thin brass, with the choice in ember: the new menu's
 }
 
 hd_skin := Hd_Skin.Classic
@@ -24,13 +25,15 @@ Part :: enum {
 	Frame,
 	Box, // paper with other things drawn on it
 	Mark, // dark signs on paper
+	Button, // a word on its plate, dull or chosen
+	Wall, // what lies behind the menus
 }
 
 // What of an entry the looks change, by where it lies in the UI's sheets.
 @(private = "file")
 part_of :: proc(e: ^Hd_Entry) -> Part {
 	if e.tx == max(u16) {
-		return .Wrap_X in e.flags && .Wrap_Y in e.flags ? .Paper : .None
+		return .Wrap_X in e.flags && .Wrap_Y in e.flags ? .Paper : .Scene in e.flags ? .Wall : .None
 	}
 	if e.tp != 0 || e.ty != 0 || .Ink in e.flags {
 		return .None
@@ -42,6 +45,8 @@ part_of :: proc(e: ^Hd_Entry) -> Part {
 			return .Frame
 		}
 		switch at {
+		case {144, 0, 48, 13}, {144, 16, 48, 13}, {144, 32, 48, 13}, {144, 48, 48, 13}, {96, 0, 48, 35}:
+			return .Button
 		case {48, 0, 44, 82}, {96, 42, 48, 46}, {192, 88, 63, 30}:
 			return .Box
 		}
@@ -98,7 +103,7 @@ hd_skin_apply :: proc() {
 @(private = "file")
 dye :: proc(c: u32, part: Part, skin: Hd_Skin) -> u32 {
 	a := f32(c >> 24) / 255
-	if skin == .Classic || a == 0 {
+	if skin == .Classic || a == 0 || skin != .Ember && (part == .Button || part == .Wall) {
 		return c
 	}
 	v := [3]f32{f32(c >> 16 & 255), f32(c >> 8 & 255), f32(c & 255)} / (255 * a)
@@ -125,6 +130,31 @@ dye :: proc(c: u32, part: Part, skin: Hd_Skin) -> u32 {
 		} else {
 			v += ([3]f32{0.05, 0.045, 0.07} - v) * paper
 			a *= 1 - 0.24 * paper
+		}
+	case .Ember:
+		ink := [3]f32{0.080, 0.052, 0.060} + [3]f32{0.050, 0.036, 0.034} * clamp((light - 0.55) * 1.6 + 0.4, 0, 1)
+		switch part {
+		case .None:
+		case .Paper:
+			v = ink
+			a *= 0.90
+		case .Mark:
+			v = {0.95, 0.89, 0.77}
+			a *= 1 - smooth(0.25, 0.5, light)
+		case .Frame:
+			v = [3]f32{0.16, 0.10, 0.09} + [3]f32{0.62, 0.42, 0.20} * smooth(0.42, 0.72, light)
+		case .Wall:
+			v = [3]f32{0.055, 0.032, 0.036} + v * 0.22
+		case .Box:
+			// Paper to ink; the plate round it, a dull violet, to a warmer dark.
+			v += (ink - v) * paper
+			dull := smooth(0.06, 0.16, light) * (1 - smooth(0.34, 0.46, light)) * (1 - smooth(0.16, 0.26, yellow))
+			v += ([3]f32{0.115, 0.070, 0.072} - v) * dull * (1 - paper)
+		case .Button:
+			chosen := smooth(0.18, 0.30, v.r - v.b) * smooth(0.40, 0.55, v.r)
+			dull := smooth(0.20, 0.28, light) * (1 - smooth(0.66, 0.78, light)) * (1 - chosen)
+			v += ([3]f32{0.93, 0.56, 0.20} * (0.62 + 0.62 * light) - v) * chosen
+			v += ([3]f32{0.125, 0.080, 0.080} * (0.7 + 0.9 * light) - v) * dull
 		}
 	}
 	q := [4]u32{u32(clamp(v.r, 0, 1) * a * 255 + 0.5), u32(clamp(v.g, 0, 1) * a * 255 + 0.5), u32(clamp(v.b, 0, 1) * a * 255 + 0.5), u32(a * 255 + 0.5)}

@@ -138,8 +138,8 @@ SOUND_CANCEL :: 0x204
 @(private)
 SOUND_REFUSE :: 0x205
 
-@(private = "file")
-Command :: enum i8 {
+@(private)
+Camp_Command :: enum i8 {
 	Item,
 	Special,
 	Equip,
@@ -212,7 +212,7 @@ SHEET_X :: 832 // texture page 13
 @(private = "file")
 Added_Icon :: struct {
 	u, v:     int,
-	fallback: Command,
+	fallback: Camp_Command,
 	pixels:   [ICON_SIZE]string,
 }
 @(private = "file")
@@ -286,6 +286,7 @@ camp_menu_init :: proc() -> bool {
 @(private = "file")
 camp_tick :: proc() {
 	ko_loss_camp()
+	camp_seen()
 	menu := cpu.state.r[4]
 	cpu.sh(menu + 8, 0)
 	if cpu.lbu(MENU_LOCK) == 0 {
@@ -327,9 +328,19 @@ command_tick :: proc(menu: u32) {
 	} else if repeat & host.PAD_UP != 0 {
 		cursor -= 1
 	}
-	rows, n := command_rows()
+	rows, n := camp_rows()
 	cursor %%= i32(n)
 	cpu.sb(COMMAND_WIN + WIN_CURSOR, u32(cursor))
+	if hub_wanting_game() {
+		// On from the port's options to the game's.
+		for r, i in rows[:n] {
+			if r == .Setting {
+				cpu.sb(COMMAND_WIN + WIN_CURSOR, u32(i))
+			}
+		}
+		command_confirm(menu, .Setting)
+		return
+	}
 	command := rows[cursor]
 	cpu.sh(INFO_TEXT, command > .Save ? INFO_NONE : INFO_COMMAND + u32(command))
 	pressed := cpu.lhu(PAD_PRESSED)
@@ -348,10 +359,18 @@ command_tick :: proc(menu: u32) {
 
 // Open the command's screen; Save only where the party may save.
 @(private = "file")
-command_confirm :: proc(menu: u32, command: Command) {
+command_confirm :: proc(menu: u32, command: Camp_Command) {
 	if command > .Save {
 		game_routine(SOUND, {SOUND_CONFIRM, 0, 0, 0, 0})
 		panel_open(command == .Masters ? PANEL_MASTERS : PANEL_JOURNAL)
+		return
+	}
+	if command == .Setting && ember_on() && !hub_wants_game() {
+		// The port's options, over the field: out of the menu and into them.
+		game_routine(SOUND, {SOUND_CONFIRM, 0, 0, 0, 0})
+		cpu.sb(menu, PAGE_LEAVE)
+		game_routine(MENU_FADE, {2, 0, 0, 0, 0})
+		hub_show()
 		return
 	}
 	if command == .Save && !save_allowed() {
@@ -393,7 +412,7 @@ command_draw :: proc() {
 		camp.command_draw()
 		return
 	}
-	rows, n := command_rows()
+	rows, n := camp_rows()
 	frame := FRAME
 	game_routine(WINDOW_DRAW, {frame.x, frame.y, frame.z + WIDEN, frame.w + u32(rows_added_dy()), 0})
 	cpu.sb(MENU_DRAWN, 1)
@@ -435,9 +454,9 @@ command_draw :: proc() {
 
 // The commands listed, in order: the game's seven keep their rows, the
 // added ones follow.
-@(private = "file")
-command_rows :: proc() -> (rows: [len(Command)]Command, n: int) {
-	for command in Command {
+@(private)
+camp_rows :: proc() -> (rows: [len(Camp_Command)]Camp_Command, n: int) {
+	for command in Camp_Command {
 		if command == .Masters && !config.masters_tracker {
 			continue
 		}
@@ -451,7 +470,7 @@ command_rows :: proc() -> (rows: [len(Command)]Command, n: int) {
 // under the Command window.
 @(private = "file")
 rows_added_dy :: proc() -> int {
-	_, n := command_rows()
+	_, n := camp_rows()
 	return (n - 8) * ROW_STEP
 }
 
@@ -462,7 +481,7 @@ row_at :: proc(row: int) -> (x, y: int) {
 
 // The command's icon left of its label, on `row`.
 @(private = "file")
-command_icon :: proc(command: Command, row: int) {
+command_icon :: proc(command: Camp_Command, row: int) {
 	x, y := row_at(row)
 	u, v := ICON_U + ICON_SIZE * int(command), ICON_V
 	if command > .Save {

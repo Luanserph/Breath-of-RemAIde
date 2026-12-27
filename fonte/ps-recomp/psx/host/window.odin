@@ -399,6 +399,29 @@ window_read_due :: proc() -> bool {
 	)
 }
 
+// The game's picture drawn into `at` of the renderer's target, cut to fill it
+// (for cover_hook). False when there is none.
+picture_put :: proc(at: sdl.Rect) -> bool {
+	if host.holding || !gpu.display.enabled || gpu.display.w <= 0 || gpu.display.h <= 0 || at.h <= 0 {
+		return false
+	}
+	fw, fh := frame_size()
+	src := sdl.Rect{0, 0, fw, fh}
+	// Its pixels need not be square: a wide picture is 16:9, any other 4:3.
+	have := frame_wide() ? f32(16) / 9 : f32(4) / 3
+	want := f32(at.w) / f32(at.h)
+	if want > have {
+		h := i32(f32(fh) * have / want)
+		src.y, src.h = (fh - h) / 2, h
+	} else {
+		w := i32(f32(fw) * want / have)
+		src.x, src.w = (fw - w) / 2, w
+	}
+	d := at
+	sdl.SetTextureAlphaMod(host.texture, 255)
+	return sdl.RenderCopy(host.renderer, host.texture, &src, &d) == 0
+}
+
 // Draws over the whole window, the game's picture under it (the port's own
 // title screen), given the renderer in window pixels and their number.
 cover_hook: proc(r: ^sdl.Renderer, w, h: i32)

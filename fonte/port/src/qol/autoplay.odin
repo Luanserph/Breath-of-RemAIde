@@ -36,6 +36,8 @@
 //                     '/' stairs, '@' the leader), to plan routes, then
 //                     the raw attributes of the cells around the leader
 //   snap              take a snapshot (BOF4_DEBUG_DIR)
+//   roll [NAME [N]]   begin the clip NAME.mkv (BOF4_DEBUG_DIR), a picture every
+//                     N presents (default 2); with no name end it
 //   edit              start or leave the map editor, as F4 (map_editor.odin)
 //   boss N            the next battle loads BWORLD/BOSS<N>.EMI (1..32) in
 //                     place of its area's enemies (BATTLE_AREA, BATTLE_BOSS),
@@ -184,6 +186,7 @@ Op :: enum u8 {
 	Press,
 	Stick,
 	Film,
+	Roll,
 	Goto,
 	Until_Map,
 	Until_Field,
@@ -509,6 +512,17 @@ parse_step :: proc(line: string) -> (s: Step, ok: bool) {
 		if len(words) > 2 {
 			s.b = num(words, 2) or_return
 		}
+	case "roll":
+		// Begin the clip NAME.mkv in BOF4_DEBUG_DIR, a picture every STEP
+		// presents; with no name, end it.
+		s.op = .Roll
+		if len(words) > 1 {
+			s.text = strings.clone(words[1])
+			s.a = 2
+			if len(words) > 2 {
+				s.a = num(words, 2) or_return
+			}
+		}
 	case "film":
 		// Walk ANG for N vblanks with a snapshot every STEP of them, the
 		// stick held all along.
@@ -832,6 +846,9 @@ run_step :: proc(s: ^Step) -> bool {
 		return settle(has_control())
 	case .Until_World:
 		return settle(on_world_map())
+	case .Roll:
+		core.capture_roll(s.text == "" ? "" : fmt.tprintf("%s/%s.mkv", os.get_env("BOF4_DEBUG_DIR", context.temp_allocator), s.text), u64(s.a), cpu.presents)
+		return true
 	case .Log:
 		pos := leader_obj() + OBJ_POS
 		x, z := (i32(cpu.lw(pos)) + 0x8000) >> 16, (i32(cpu.lw(pos + 8)) + 0x8000) >> 16

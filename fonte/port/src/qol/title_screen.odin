@@ -406,7 +406,11 @@ title_pad :: proc(held: u16) -> u16 {
 		if t.press_for > 0 {
 			return t.press
 		}
-		if t.now - t.since > 0.25 && title_state() == 2 {
+		if hub_wanting_game() {
+			hub_wants_game()
+			cpu.sb(TITLE_CURSOR, 2)
+			tap(confirm_button())
+		} else if t.now - t.since > 0.25 && title_state() == 2 {
 			menu_pressed(pressed)
 		}
 		return t.press_for > 0 ? t.press : 0
@@ -470,6 +474,10 @@ menu_pressed :: proc(pressed: u16) {
 		cpu.sb(TITLE_CURSOR, 0)
 		tap(confirm_button())
 	case .Options:
+		if ember_on() {
+			hub_show()
+			return
+		}
 		cpu.sb(TITLE_CURSOR, 2)
 		tap(confirm_button())
 	case .Quit:
@@ -477,7 +485,29 @@ menu_pressed :: proc(pressed: u16) {
 	}
 }
 
+@(private)
+title_shows :: proc() -> bool {
+	return title.phase != .Off
+}
+
+// The title's menu is up: the options open over it.
+@(private)
+title_menu_up :: proc() -> bool {
+	return title.phase == .Menu
+}
+
 // ------------------------------------------------------------------ sound
+
+@(private)
+Menu_Sound :: enum u8 {
+	Move,
+	Pick,
+}
+
+@(private)
+title_sound :: proc(s: Menu_Sound) {
+	sound_play(s == .Pick ? &pick : &move)
+}
 
 @(private = "file")
 SOUND_HZ :: 22050

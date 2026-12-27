@@ -1,8 +1,9 @@
 // The timed hits' picture (timed.odin), drawn in the window over the game's
-// (host.cover_hook) at its full size: a thin square with a blade or a shield
-// in it, and another that closes on it and meets it as the blow lands. It
-// turns gold when a press is good and full when it is perfect. The word, in
-// the menus' letters, springs out as the damage does (popup.odin).
+// (host.cover_hook) at its full size: a small plate with a sword or a shield,
+// and a light that flies to its middle and gets there as the blow lands. The
+// nearer the light, the more golden the plate. Pressed in time, it turns gold
+// or silver and the word springs up in it; let by, the light goes on past and
+// the plate goes to stone, cracks and falls apart.
 //
 // timed_art.png is drawn by tools/timed_art.py. With the HD art off timed.odin
 // draws the plain squares.
@@ -20,27 +21,49 @@ import host "ps:psx/host"
 @(private = "file", rodata)
 ART := #load("timed_art.png")
 @(private = "file")
-ART_W :: 1024
+ART_W :: 1600
 @(private = "file")
-ART_H :: 512
+ART_H :: 600
 // Pieces of it: x, y, w, h.
 @(private = "file")
-BLADE :: [4]f32{0, 384, 128, 128}
+Plate :: enum u8 {
+	Wait,
+	Gold,
+	Silver,
+	Stone,
+}
+@(private = "file", rodata)
+PLATES := [Plate][4]f32{.Wait = {0, 0, 520, 176}, .Gold = {520, 0, 520, 176}, .Silver = {0, 176, 520, 176}, .Stone = {520, 176, 520, 176}}
+// The plate itself within its piece, without its shade.
 @(private = "file")
-SHIELD :: [4]f32{128, 384, 128, 128}
+BODY :: [4]f32{26, 24, 468, 122}
+@(private = "file")
+GEM_GOLD :: [4]f32{1048, 0, 120, 62}
+@(private = "file")
+GEM_BLUE :: [4]f32{1168, 0, 120, 62}
+@(private = "file")
+GEM_GREEN :: [4]f32{1288, 0, 120, 62}
+@(private = "file")
+WING :: [4]f32{1044, 62, 100, 130} // the right one, its root at 12, 106
+@(private = "file")
+GLOW :: [4]f32{1200, 80, 128, 128}
+@(private = "file")
+STAR :: [4]f32{1336, 80, 128, 128}
+@(private = "file")
+SWORD :: [4]f32{1050, 208, 124, 124}
+@(private = "file")
+SHIELD :: [4]f32{1178, 206, 124, 124}
 @(private = "file", rodata)
 WORDS := [2][Timed_Grade][4]f32 {
-	{.Perfect = {0, 0, 457, 128}, .Good = {0, 128, 240, 128}, .Miss = {0, 256, 294, 128}},
-	{.Perfect = {465, 0, 419, 128}, .Good = {248, 128, 278, 128}, .Miss = {302, 256, 358, 128}},
+	{.Perfect = {0, 360, 348, 112}, .Good = {680, 360, 186, 112}, .Miss = {0, 480, 226, 112}},
+	{.Perfect = {354, 360, 320, 112}, .Good = {872, 360, 215, 112}, .Miss = {232, 480, 274, 112}},
 }
 
-// Sizes in the game's pixels, 240 to the window's height.
+// Game pixels (240 to the window's height) a pixel of the art.
 @(private = "file")
-BOX_HALF :: 9
+SCALE :: 80.0 / 468
 @(private = "file")
-CLOSE_STEP :: 2.6 // how far the square comes in a game frame
-@(private = "file")
-SPOT :: [2]f32{0, -22} // from the window's middle
+SPOT :: [2]f32{0, -46} // from the window's middle
 
 @(private = "file")
 art: struct {
@@ -103,7 +126,7 @@ timed_art_cue :: proc(left: int, attack: bool, frame: u32) {
 
 // Seconds a result shows.
 @(private = "file")
-RESULT_S :: 1.05
+RESULT_S :: 1.2
 
 @(private = "file")
 art_draw :: proc(r: ^sdl.Renderer, w, h: i32) {
@@ -161,87 +184,153 @@ art_load :: proc(r: ^sdl.Renderer) -> bool {
 // ---------------------------------------------------------------- drawing
 
 @(private = "file")
-CREAM :: [3]f32{0.97, 0.94, 0.86}
-@(private = "file")
-GOLD :: [3]f32{0.95, 0.74, 0.34}
-@(private = "file")
-DULL :: [3]f32{0.69, 0.63, 0.60}
-@(private = "file")
-DARK :: [3]f32{0.13, 0.09, 0.10}
-
-@(private = "file")
 byte_of :: proc(v: f32) -> u8 {
 	return u8(clamp(v, 0, 1) * 255 + 0.5)
 }
 
-// Piece `src` in the middle of `at` (window pixels), h game pixels high.
+// Piece `src` with its point `pin` (0 .. 1 of it) at `at`, game pixels from the
+// plate's middle, `grow` times its size, turned about the pin.
 @(private = "file")
-piece :: proc(src: [4]f32, at: [2]f32, h: f32, col: [3]f32, a: f32) {
+piece :: proc(src: [4]f32, at: [2]f32, grow: f32, a: f32, col := [3]f32{1, 1, 1}, light := false, flip := false, pin := [2]f32{0.5, 0.5}, turn: f32 = 0) {
+	if a <= 0.004 {
+		return
+	}
 	s := sdl.Rect{i32(src.x), i32(src.y), i32(src.z), i32(src.w)}
-	k := h * art.u / src.w
-	d := sdl.FRect{at.x - src.z * k / 2, at.y - src.w * k / 2, src.z * k, src.w * k}
-	sdl.SetTextureBlendMode(art.tex, .BLEND)
+	w, h := src.z * SCALE * grow * art.u, src.w * SCALE * grow * art.u
+	p := art.mid + at * art.u
+	px := flip ? 1 - pin.x : pin.x
+	d := sdl.FRect{p.x - w * px, p.y - h * pin.y, w, h}
+	about := sdl.FPoint{w * px, h * pin.y}
+	sdl.SetTextureBlendMode(art.tex, light ? .ADD : .BLEND)
 	sdl.SetTextureColorMod(art.tex, byte_of(col.r), byte_of(col.g), byte_of(col.b))
 	sdl.SetTextureAlphaMod(art.tex, byte_of(a))
-	sdl.RenderCopyF(art.r, art.tex, &s, &d)
+	sdl.RenderCopyExF(art.r, art.tex, &s, &d, f64(turn), &about, flip ? .HORIZONTAL : .NONE)
 }
 
 @(private = "file")
-fill :: proc(x0, y0, x1, y1: f32, col: [3]f32, a: f32) {
-	sdl.SetRenderDrawBlendMode(art.r, .BLEND)
-	sdl.SetRenderDrawColor(art.r, byte_of(col.r), byte_of(col.g), byte_of(col.b), byte_of(a))
-	d := sdl.FRect{x0, y0, x1 - x0, y1 - y0}
-	sdl.RenderFillRectF(art.r, &d)
-}
-
-// The outline of a square on whole pixels, `half` to its middle line, `wide`
-// thick.
-@(private = "file")
-outline :: proc(at: [2]f32, half, wide: f32, col: [3]f32, a: f32) {
-	x, y := math.round(at.x), math.round(at.y)
-	o, i := math.round(half + wide / 2), math.round(half - wide / 2)
-	fill(x - o, y - o, x + o, y - i, col, a)
-	fill(x - o, y + i, x + o, y + o, col, a)
-	fill(x - o, y - i, x - i, y + i, col, a)
-	fill(x + i, y - i, x + o, y + i, col, a)
-}
-
-// A thin square, `half` game pixels to its side, on a dark edge.
-@(private = "file")
-square :: proc(at: [2]f32, half: f32, col: [3]f32, a: f32) {
-	thin := max(math.round(0.8 * art.u), 1)
-	edge := max(math.round(0.35 * art.u), 1)
-	outline(at, half * art.u, thin + 2 * edge, DARK, a * 0.75)
-	outline(at, half * art.u, thin, col, a)
+glow :: proc(at: [2]f32, radius: f32, col: [3]f32, a: f32) {
+	piece(GLOW, at, radius * 2 / (128 * SCALE), a, col, true)
 }
 
 @(private = "file")
-box :: proc(at: [2]f32, half: f32, col: [3]f32, full, a: f32) {
-	x, y, h := math.round(at.x), math.round(at.y), math.round(half * art.u)
-	fill(x - h, y - h, x + h, y + h, DARK + (GOLD - DARK) * full, a * (0.42 + 0.58 * full))
-	square(at, half, col, a)
-	piece(art.attack ? BLADE : SHIELD, at, half * 1.75, col + (DARK - col) * full, a)
+star :: proc(at: [2]f32, radius: f32, col: [3]f32, a: f32) {
+	piece(STAR, at, radius * 2 / (128 * SCALE), a, col, true)
+}
+
+@(private = "file")
+eased :: proc(t: f32) -> f32 {
+	k := 1 - clamp(t, 0, 1)
+	return 1 - k * k * k
+}
+
+@(private = "file")
+smoothed :: proc(t: f32) -> f32 {
+	t := clamp(t, 0, 1)
+	return t * t * (3 - 2 * t)
+}
+
+// Past its end and back.
+@(private = "file")
+sprung :: proc(t: f32) -> f32 {
+	t := clamp(t, 0, 1) - 1
+	return 1 + 2.7 * t * t * t + 1.7 * t * t
+}
+
+@(private = "file")
+WARM :: [3]f32{1, 0.90, 0.62}
+@(private = "file")
+AMBER :: [3]f32{1, 0.62, 0.20}
+
+// Where the light is at p: 0 where it starts, by the attacker, 1 in the middle
+// of the plate, and on past it.
+@(private = "file")
+flight :: proc(p: f32) -> [2]f32 {
+	from, over := [2]f32{104, 66}, [2]f32{66, -34}
+	if !art.attack {
+		from.x, over.x = -from.x, -over.x
+	}
+	if p <= 1 {
+		q := 1 - p
+		return from * q * q + over * 2 * q * p
+	}
+	return -over * 2 * (p - 1) + [2]f32{0, 30} * (p - 1) * (p - 1)
+}
+
+// The light at p with what trails behind it.
+@(private = "file")
+light_draw :: proc(p, a: f32) {
+	TAIL :: 30
+	for i := TAIL; i > 0; i -= 1 {
+		q := p - f32(i) * 0.014
+		if q < 0 {
+			continue
+		}
+		k := 1 - f32(i) / TAIL
+		at := flight(q)
+		glow(at, 1.2 + 5.2 * k * k, AMBER, 0.42 * k * a)
+		glow(at, 0.6 + 2.2 * k * k, WARM, 0.75 * k * a)
+	}
+	at := flight(p)
+	t := f32(now())
+	glow(at, 15, AMBER, 0.55 * a)
+	glow(at, 6, {1, 1, 0.92}, a)
+	star(at, 13 + 2.5 * math.sin(t * 24), WARM, 0.95 * a)
+}
+
+@(private = "file")
+mark :: proc(at: [2]f32, grow, a: f32, col := [3]f32{1, 1, 1}) {
+	piece(art.attack ? SWORD : SHIELD, at, grow, a, col)
 }
 
 @(private = "file")
 cue_draw :: proc(left: f32) {
 	come := clamp((f32(TIMED_CUE) - left) / 3, 0, 1)
-	near := clamp(1 - (left - TIMED_PERFECT) / TIMED_GOOD, 0, 1) // the good frames
-	full := left <= TIMED_PERFECT - 0.5 ? f32(1) : 0 // the perfect ones
-	col := CREAM + (GOLD - CREAM) * near
-	box(art.mid, BOX_HALF, col, full, come)
-	if left > 0.2 {
-		square(art.mid, BOX_HALF + left * CLOSE_STEP, col, come)
+	p := clamp(1 - left / f32(TIMED_CUE), 0, 1)
+	near := smoothed(1 - (left - TIMED_PERFECT + 0.5) / 7)
+	grow := 0.8 + 0.2 * sprung(come) + 0.05 * near
+	glow({0, 0}, 52, AMBER, 0.40 * near)
+	piece(PLATES[.Wait], {0, 0}, grow, come)
+	piece(PLATES[.Gold], {0, 0}, grow, near)
+	mark({0, 0}, 0.78 * grow, come)
+	light_draw(p, come)
+}
+
+// The plate in five pieces: their edges across its top, middle and foot.
+@(private = "file", rodata)
+CRACKS := [6][3]f32{{0, 0, 0}, {0.24, 0.17, 0.22}, {0.38, 0.45, 0.40}, {0.63, 0.58, 0.66}, {0.80, 0.86, 0.78}, {1, 1, 1}}
+
+@(private = "file")
+fall_draw :: proc(q, a: f32) {
+	src := PLATES[.Stone]
+	size := [2]f32{src.z, src.w} * SCALE * art.u
+	sdl.SetTextureBlendMode(art.tex, .BLEND)
+	sdl.SetTextureColorMod(art.tex, 255, 255, 255)
+	sdl.SetTextureAlphaMod(art.tex, 255)
+	for i in 0 ..< 5 {
+		l, r := CRACKS[i], CRACKS[i + 1]
+		mid := [2]f32{(l[1] + r[1]) / 2, 0.5}
+		way := f32(i) - 2
+		late := max(q - 0.03 * abs(way), 0)
+		off := [2]f32{way * 34 * late, 190 * late * late - 16 * late} * art.u
+		s, c := math.sincos((way * 1.3 + (i & 1 == 0 ? 0.6 : -0.6)) * late)
+		v: [6]host.Shape_Vertex
+		for &p, k in v {
+			at := [2]f32{k & 1 == 0 ? l[k / 2] : r[k / 2], f32(k / 2) / 2}
+			d := (at - mid) * size
+			to := art.mid + (mid - 0.5) * size + {d.x * c - d.y * s, d.x * s + d.y * c} + off
+			p = {at = {to.x, to.y}, color = {255, 255, 255, byte_of(a)}, tex = {(src.x + src.z * at.x) / ART_W, (src.y + src.w * at.y) / ART_H}}
+		}
+		idx := [12]i32{0, 1, 2, 2, 1, 3, 2, 3, 4, 4, 3, 5}
+		host.draw_shape(art.r, art.tex, raw_data(v[:]), 6, raw_data(idx[:]), 12)
 	}
 }
 
-// Where a number is after each game frame from where it comes to rest, as the
-// game throws them: up, down, and one bounce.
+// How large what springs up is drawn after each game frame, as the damage is
+// (popup.odin), and how high it hops.
 @(private = "file", rodata)
-THROW := [?]f32{-21, -26, -30, -33, -35, -36, -36, -35, -33, -30, -26, -21, -15, -8, 0, -4, -7, -10, -12, -13, -13, -12, -10, -7, -4, 0}
-// And how much larger it is drawn.
+SWELL := [?]f32{0.6, 1.5, 1.42, 1.28, 1.16, 1.08, 1.03, 1}
 @(private = "file", rodata)
-SWELL := [?]f32{0.75, 1.55, 1.46, 1.32, 1.20, 1.11, 1.04, 1}
+HOP := [?]f32{0, -5, -8, -9, -9, -8, -5, 0, -2, -3, -3, -2, 0}
 
 @(private = "file")
 along :: proc(v: []f32, at: f32) -> f32 {
@@ -250,27 +339,84 @@ along :: proc(v: []f32, at: f32) -> f32 {
 	return v[i] + (v[i + 1] - v[i]) * (at - f32(i))
 }
 
+// The mark gives way to the left and the word springs up at its right.
+@(private = "file")
+word_draw :: proc(s, a: f32, down: f32 = 0) {
+	src := WORDS[say("pt", "en") == "en" ? 1 : 0][art.grade]
+	wide := (src.z - 24 + 96) * SCALE
+	x := -wide / 2
+	k := eased(s / 0.14)
+	mark({(x + 8) * k, down}, 0.78, a)
+	hop := along(HOP[:], (s - 0.05) * 30)
+	piece(src, {x + (96 + (src.z - 24) / 2) * SCALE, hop + down + 0.4}, along(SWELL[:], (s - 0.05) * 30), a * clamp(s / 0.05, 0, 1))
+}
+
 @(private = "file")
 result_draw :: proc(s: f32) {
+	gone := smoothed((s - RESULT_S + 0.22) / 0.22)
+	a := 1 - gone
+	rise := [2]f32{0, -5 * gone}
 	switch art.grade {
 	case .Perfect:
-		k := clamp(s / 0.30, 0, 1)
-		k = 1 - (1 - k) * (1 - k)
-		box(art.mid, BOX_HALF, GOLD, 1, 1 - clamp((s - 0.08) / 0.16, 0, 1))
-		square(art.mid, BOX_HALF * (1 + 1.1 * k), GOLD, 1 - k)
+		beat := 1 + 0.12 * math.sin(clamp(s / 0.20, 0, 1) * math.PI)
+		glow(rise, 62, AMBER, 0.60 * a * (1 - 0.5 * smoothed(s / 0.6)))
+		open := sprung((s - 0.03) / 0.24)
+		if s > 0.03 {
+			// The wings unfold behind it.
+			for side in 0 ..< 2 {
+				way: f32 = side == 0 ? 1 : -1
+				piece(WING, rise + {way * 37, 6}, 0.95 * open, a, flip = side == 1, pin = {0.12, 0.82}, turn = way * 34 * (1 - open))
+			}
+		}
+		piece(PLATES[.Gold], rise, beat, a)
+		piece(GEM_GOLD, rise + {0, -13.5}, 0.9 * open, a)
+		word_draw(s, a, rise.y)
+		if white := 1 - clamp(s / 0.16, 0, 1); white > 0 {
+			piece(PLATES[.Gold], rise, beat, white, {1, 0.95, 0.8}, true)
+			glow({0, 0}, 44, 1, white)
+			star({0, 0}, 40 + 40 * (1 - white), WARM, white)
+		}
+		// Glints round it.
+		for i in 0 ..< 9 {
+			begin := 0.08 + 0.085 * f32(i)
+			q := (s - begin) / 0.34
+			if q <= 0 || q >= 1 {
+				continue
+			}
+			n := f32(i)
+			at := [2]f32{math.sin(n * 2.4) * 47, math.cos(n * 3.9) * 13}
+			star(rise + at, 7 * math.sin(q * math.PI), WARM, a)
+		}
 	case .Good:
-		k := clamp(s / 0.24, 0, 1)
-		box(art.mid, BOX_HALF, CREAM, 0, 1 - clamp((s - 0.08) / 0.16, 0, 1))
-		square(art.mid, BOX_HALF * (1 + 0.4 * k), CREAM, 1 - k)
+		beat := 1 + 0.07 * math.sin(clamp(s / 0.20, 0, 1) * math.PI)
+		glow(rise, 48, {0.55, 0.75, 1}, 0.45 * a * (1 - smoothed(s / 0.5)))
+		piece(PLATES[.Silver], rise, beat, a)
+		piece(art.attack ? GEM_GREEN : GEM_BLUE, rise + {0, -13.5}, 0.82 * sprung((s - 0.03) / 0.22), a * clamp(s / 0.05, 0, 1))
+		word_draw(s, a, rise.y)
 	case .Miss:
-		shake := math.sin(s * 75) * 2 * max(1 - s / 0.18, 0) * art.u
-		box(art.mid + {shake, 0}, BOX_HALF, DULL, 0, 1 - clamp((s - 0.12) / 0.20, 0, 1))
-		if !art.pressed {
+		// The light goes on by, and the plate to stone.
+		p := 1 + s * 2
+		if past := 1 - s / 0.30; past > 0 {
+			light_draw(p, past)
+		}
+		stone := smoothed(s / 0.16)
+		BREAK :: 0.46
+		if s < BREAK {
+			shake := math.sin(s * 80) * 1.4 * max(1 - s / 0.2, 0)
+			piece(PLATES[.Gold], {shake, 0}, 1, 1 - stone)
+			piece(PLATES[.Stone], {shake, 0}, 1, stone)
+			if art.pressed {
+				word_draw(s, 1)
+			} else {
+				mark({shake, 0}, 0.78, 1, [3]f32{1, 1, 1} * (1 - 0.35 * stone))
+			}
 			return
 		}
+		q := s - BREAK
+		out := 1 - smoothed(q / 0.42)
+		fall_draw(q, out)
+		if art.pressed {
+			word_draw(s, 1 - smoothed(q / 0.25), 30 * q * q * 4)
+		}
 	}
-	HIGH :: 15.0 // of a word's piece; its capitals are two thirds of it
-	src := WORDS[say("pt", "en") == "en" ? 1 : 0][art.grade]
-	at := art.mid + {0, 21 + along(THROW[:], s * 30)} * art.u
-	piece(src, at, HIGH * along(SWELL[:], s * 30), 1, 1 - clamp((s - RESULT_S + 0.16) / 0.16, 0, 1))
 }

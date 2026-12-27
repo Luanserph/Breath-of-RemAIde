@@ -58,6 +58,7 @@
 //   water = true           ; with hd2d: water mirrors what stands over it
 //   hit_effects = true     ; with hd2d: sparks, a flash and a shake at a blow
 //   vignette = false       ; third-person field: darkened corners
+//   new_menu = true        ; the port's own options and camp menus (ember.odin)
 //   hud = classic          ; the menus' windows: classic (paper and brass),
 //                          ; night (dark) or clear (no frame, see-through)
 //   hd_art = true          ; the menus' windows, text and pictures redrawn in
@@ -266,6 +267,7 @@ Config :: struct {
 	window_sprite_ink:     bool,
 	window_sprite_depth:   f64,
 	window_sprite_style:   render.Sprite_Style,
+	window_new_menu:       bool,
 	window_hud:            render.Hd_Skin,
 	window_scanlines:      f64,
 	window_hd_movie:       bool,
@@ -347,6 +349,7 @@ config := Config {
 	window                 = {pause_unfocused = true, detail = .X2, widescreen = true},
 	window_hardware        = true,
 	window_hd_art          = true,
+	window_new_menu        = true,
 	window_cast_shadows    = true,
 	window_hd2d            = true,
 	window_particles       = true,
@@ -442,6 +445,7 @@ MAX_MOUSE_SPEED :: 4
 // Load the config file: before host.platform_init, which reads the renderer
 // choice.
 boot :: proc() -> bool {
+	config_default = config
 	if !load_config() {
 		return false
 	}
@@ -478,7 +482,7 @@ init :: proc() -> bool {
 	core.audio_apply(config.audio_latency_ms)
 	bios.pad_set_rumble(1)
 	host.mouse_drag = config.camera_mouse
-	return host.window_apply(config.window) && encounter_init() && text_init() && camera_init() && movement_init() && save_init() && tracker_init() && popup_init() && learning_init() && combo_menu_init() && guard_init() && rewards_init() && damage_init() && ai_init() && ko_loss_init() && status_init() && victory_init() && quick_battle_init() && shake_init() && warp_init() && menu_draw_init() && button_text_init() && identify_init() && balance_init() && camp_menu_init() && status_screen_init() && setting_menu_init() && map_geometry_init() && collision_init() && sections_init() && fade_init() && inbetween_init() && interiors_init() && map_mods_init() && map_editor_init() && photo_init() && debug_init() && fast_init() && light_init() && ambience_init() && mouse_menus_init() && dengeki_init() && restored_init() && teacher_init() && descriptions_init() && npc_swap_init() && cinematics_init() && autoplay_init() && title_screen_init() && timed_art_init()
+	return host.window_apply(config.window) && encounter_init() && text_init() && camera_init() && movement_init() && save_init() && tracker_init() && popup_init() && learning_init() && combo_menu_init() && guard_init() && rewards_init() && damage_init() && ai_init() && ko_loss_init() && status_init() && victory_init() && quick_battle_init() && shake_init() && warp_init() && menu_draw_init() && button_text_init() && identify_init() && balance_init() && camp_menu_init() && status_screen_init() && setting_menu_init() && map_geometry_init() && collision_init() && sections_init() && fade_init() && inbetween_init() && interiors_init() && map_mods_init() && map_editor_init() && photo_init() && debug_init() && fast_init() && light_init() && ambience_init() && mouse_menus_init() && dengeki_init() && restored_init() && teacher_init() && descriptions_init() && npc_swap_init() && cinematics_init() && autoplay_init() && title_screen_init() && timed_art_init() && ember_init()
 }
 
 // Follow the game's state once per emulated vblank.
@@ -613,6 +617,8 @@ apply_setting :: proc(section, key, value: string) -> bool {
 		return parse_bool(value, &config.window_ambient_occlusion)
 	case section == "window" && key == "vignette":
 		return parse_bool(value, &config.window_vignette)
+	case section == "window" && key == "new_menu":
+		return parse_bool(value, &config.window_new_menu)
 	case section == "window" && key == "hd_art":
 		return parse_bool(value, &config.window_hd_art)
 	case section == "window" && key == "cast_shadows":

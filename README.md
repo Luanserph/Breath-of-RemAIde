@@ -5,7 +5,7 @@
 <p align="center"><b>Um remake HD-2D de fã, feito em cima de Breath of Fire IV.</b></p>
 
 <p align="center">
-  Versão 0.28 · em desenvolvimento · <a href="README.en.md">English</a> · <a href="docs/INSTALAR.md">Instalar</a> · <a href="MUDANCAS.md">Diário de mudanças</a>
+  Versão 0.29 · em desenvolvimento · <a href="README.en.md">English</a> · <a href="docs/INSTALAR.md">Instalar</a> · <a href="MUDANCAS.md">Diário de mudanças</a>
 </p>
 
 <p align="center"><img src="docs/img/dragao.webp" alt="O dragão de fogo do Ryu nasce do círculo mágico, passa na frente da lua e solta a GigaFlama" width="100%"></p>
@@ -97,6 +97,10 @@ Na tela de título, o Fou-Lu espera ao lado do menu. Com o cursor em Continuar e
 Por dentro, janelas, letras, números e ícones foram refeitos um por um, no mesmo lugar e com as mesmas cores. Quem jogou deve achar tudo sem procurar.
 
 <p align="center"><img src="docs/img/menu.png" alt="Menu do acampamento, antes e depois" width="100%"></p>
+
+<p align="center"><img src="docs/img/menu-novo.webp" alt="O menu de acampamento novo e o menu de opções por cima do jogo" width="100%"></p>
+
+O menu de acampamento e o de opções também têm uma versão nova. As opções abrem por cima do jogo, cada uma com a sua explicação, e segurando um botão a imagem volta à do PlayStation. Quem prefere as telas originais desliga tudo ali mesmo.
 
 <p align="center"><img src="docs/img/hud.jpg" alt="O menu de batalha nos três estilos: Clássico, Noturno e Limpo" width="100%"></p>
 

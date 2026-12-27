@@ -5,7 +5,7 @@
 <p align="center"><b>A fan-made HD-2D remake, built on top of Breath of Fire IV.</b></p>
 
 <p align="center">
-  Version 0.28 · in development · <a href="README.md">Português</a> · <a href="docs/INSTALL.md">Install</a>
+  Version 0.29 · in development · <a href="README.md">Português</a> · <a href="docs/INSTALL.md">Install</a>
 </p>
 
 <p align="center"><img src="docs/img/dragao.webp" alt="The red dragon rises from the magic circle, passes in front of the moon and breathes fire" width="100%"></p>
@@ -97,6 +97,10 @@ On the title screen, Fou-Lu waits beside the menu. With the cursor on Continue h
 Inside, windows, letters, numbers and icons were redone one by one, in the same places and the same colours. If you have played it, you should find everything without looking.
 
 <p align="center"><img src="docs/img/menu.png" alt="The camp menu, before and after" width="100%"></p>
+
+<p align="center"><img src="docs/img/menu-novo.webp" alt="The new camp menu and the options over the game" width="100%"></p>
+
+The camp and options menus have a new version too. The options open over the game, each explained, and holding a button brings the PlayStation picture back. Whoever prefers the original screens can turn it all off right there.
 
 <p align="center"><img src="docs/img/hud.jpg" alt="The battle menu in its three looks: Classic, Night and Clear" width="100%"></p>
 

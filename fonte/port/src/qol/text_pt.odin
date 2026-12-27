@@ -30,6 +30,7 @@ TEXT_PT := [?][2]string {
 	{"Classic", "Clássico"},
 	{"Night", "Noite"},
 	{"Clear", "Limpo"},
+	{"Ember", "Brasa"},
 	{"Map's", "Do mapa"},
 	{"Dawn", "Amanhecer"},
 	{"Day", "Dia"},
@@ -142,7 +143,7 @@ TEXT_PT := [?][2]string {
 	{"Gear text", "Descrições"},
 	{"Gear descriptions show hidden effects", "Mostra os efeitos escondidos"},
 	{"Windows", "Janelas"},
-	{"Look of the menus: classic, night or clear", "O papel dos menus: três estilos"},
+	{"Look of the menus: classic, night, clear or ember", "O papel dos menus: quatro estilos"},
 	// Look.
 	{"Widescreen", "Tela larga"},
 	{"16:9, showing more at the sides", "16:9, com mais cenário dos lados"},
@@ -352,6 +353,19 @@ table: map[string]string // in the font's letters, filled on first use
 
 // A line of the port's own, in the language spoken and the font's letters;
 // one with no translation stays as it is.
+// The same as it is written, not in the letters of the disc's font.
+@(private)
+tr_plain :: proc(en: string) -> string {
+	if say("pt", "en") == "pt" {
+		for l in TEXT_PT {
+			if l[0] == en {
+				return l[1]
+			}
+		}
+	}
+	return en
+}
+
 @(private)
 tr :: proc(en: string) -> string {
 	if say("pt", "en") == "en" {

@@ -3,3 +3,6 @@
 *.gif binary
 *.png binary
 *.jpg binary
+*.odin linguist-language=Odin linguist-detectable
+*.comp linguist-language=GLSL linguist-detectable
+*.glsl linguist-language=GLSL linguist-detectable

@@ -1111,7 +1111,7 @@ Vk_Finish_Uni :: struct {
 	grade:                        [4][4]i32,
 	haze, drift, wet, flash:      [4]f32,
 	flash_col, mirror:            [4]f32,
-	shade, gust:                  [4]f32,
+	shade, gust, glow:            [4]f32,
 }
 
 // Bloom's halvings.
@@ -1131,7 +1131,7 @@ vk_finish_make :: proc(t: ^Target) {
 	f.acc = core.vk_buf_create(n * 16, {.STORAGE_BUFFER}, DEV)
 	f.hdr = core.vk_buf_create(n * 8, {.STORAGE_BUFFER}, DEV)
 	f.ao = core.vk_buf_create(n * 2, {.STORAGE_BUFFER}, DEV)
-	f.shaft = core.vk_buf_create(n, {.STORAGE_BUFFER}, DEV)
+	f.shaft = core.vk_buf_create(n * 3, {.STORAGE_BUFFER}, DEV)
 	f.half = core.vk_buf_create(n * 4, {.STORAGE_BUFFER}, DEV)
 	f.mips = core.vk_buf_create(n * 4, {.STORAGE_BUFFER}, DEV)
 	f.parts = core.vk_buf_create(FINISH_PARTS * size_of(Vk_Finish_Part), {.STORAGE_BUFFER}, HOST)
@@ -1251,6 +1251,7 @@ vk_finish_record :: proc(t: ^Target) {
 	}
 	u.shade.w = l.shade
 	u.gust = {l.leaf_wind.x, l.leaf_wind.y, l.leaves, 0}
+	u.glow = {l.fires, l.daylight, l.fire_reach, l.fire_least}
 	if grade.on && cpu.vblanks() - grade.stamp <= GRADE_VBLANKS {
 		for j in 0 ..< 3 {
 			u.grade[j] = {grade.m[0][j], grade.m[1][j], grade.m[2][j], 0}
@@ -1291,6 +1292,14 @@ vk_finish_record :: proc(t: ^Target) {
 	}
 	if l.shafts > 0 {
 		run(&push, 3, 0, w / 4, h / 4)
+	}
+	if l.fires > 0 {
+		for lv in i32(0) ..< 4 {
+			run(&push, 13, lv, w / 4 >> u32(lv) + 1, h / 4 >> u32(lv) + 1)
+		}
+		run(&push, 14, 0, w / 4, h / 4)
+		run(&push, 15, 0, w / 4, h / 4)
+		run(&push, 15, 1, w / 4, h / 4)
 	}
 	if n > 0 {
 		run(&push, 4, 0, i32(n) * 8, 8)

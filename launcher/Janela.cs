@@ -41,7 +41,7 @@ class Janela : Form {
 	float faixa, onda = -.3f, forca;
 	double fracao, antes; string texto = "", erro = "";
 	bool ocupado, temOdin, temVs, original;
-	double corte = -1; Bitmap cena;
+	double sai = -1;
 
 	static string T(string pt, string en) { return Idioma.T(pt, en); }
 
@@ -188,12 +188,10 @@ class Janela : Form {
 	}
 
 	void Joga() {
-		if (corte >= 0) return;
+		if (sai >= 0) return;
 		try { motor.Joga(); } catch (Exception e) { motor.AnotaErro(e); erro = T("O jogo não abriu. Clique em \"Ver registro\".", "The game did not open. Click \"Open log\"."); painel = Painel.Preparo; Confere(); return; }
-		// O corte: a janela se parte e some.
-		cena = new Bitmap(ClientSize.Width, ClientSize.Height, PixelFormat.Format32bppPArgb);
-		using (var g = Graphics.FromImage(cena)) Desenha(g, false);
-		corte = tempo.Elapsed.TotalSeconds;
+		// A forca que ele juntou se solta e ele vai embora, como quando vence uma luta.
+		sai = tempo.Elapsed.TotalSeconds;
 	}
 
 	void Para() { texto = T("Parando...", "Stopping..."); new Thread(motor.Pare) { IsBackground = true }.Start(); }
@@ -229,33 +227,40 @@ class Janela : Form {
 		if (q >= 0 && lugares[q].Linha >= 0) escolha = lugares[q].Linha;
 	}
 	protected override void OnMouseClick(MouseEventArgs e) {
-		int q = Qual(e.Location); if (q < 0 || corte >= 0) return;
+		int q = Qual(e.Location); if (q < 0 || sai >= 0) return;
 		if (e.Button == MouseButtons.Right && lugares[q].Volta != null) lugares[q].Volta();
 		else if (e.Button == MouseButtons.Left) { if (lugares[q].Volta != null && e.X / s < PX + PL * .72f && e.X / s > PX + PL * .5f) lugares[q].Volta(); else lugares[q].Faz(); }
 	}
 	protected override bool ProcessCmdKey(ref Message m, Keys k) {
-		if (corte >= 0) return true;
+		if (sai >= 0) return true;
 		if (k == Keys.Up || k == Keys.Down) { escolha = (escolha + (k == Keys.Down ? 1 : linhas - 1)) % linhas; return true; }
 		if (k == Keys.Enter || k == Keys.Space) { foreach (var l in lugares) if (l.Linha == escolha) { l.Faz(); break; } return true; }
 		if (k == Keys.Escape && painel != Painel.Nenhum && !ocupado) { painel = Painel.Nenhum; Confere(); return true; }
 		return base.ProcessCmdKey(ref m, k);
 	}
 
-	// ---- o Fou-Lu: com a espada em punho no Jogar, de joelhos longe dele
+	// ---- o Fou-Lu: juntando forca no Jogar e enquanto prepara, de joelhos longe dele
 
-	static readonly int[][] Sobe = { new[] { 6, 5, 4, 2, 1, 23 }, new[] { 23, 11 }, new[] { 24, 25, 26, 27, 28, 29, 30, 31 } };
-	static readonly int[][] Desce = { new[] { 1, 2, 3, 4, 5, 6 }, new[] { 23 }, new[] { 29, 27, 25, 24, 23 } };
-	static readonly int[][] Fica = { new[] { 7 }, new[] { 23 }, new[] { 11, 12, 13, 14, 15, 16, 17, 18, 19, 20 }, new[] { 32, 33, 34, 33 } };
-	int pose = 3, quadro = 32, naFila; int[] fila; double quando;
+	const float HX = 452, HY = A - 32, VIRA = .75f, SAIDA = 2.3f; // onde ele pisa; quando comeca a andar, quando a janela fecha
 
-	int Quer() { return ocupado ? 3 : Math.Max(0, 3 - escolha); }
+	static readonly int[][] Sobe = { new[] { 6, 5, 4, 2, 1, 23 }, new[] { 23, 11 } };
+	static readonly int[][] Desce = { new[] { 1, 2, 3, 4, 5, 6 }, new[] { 23 } };
+	static readonly int[][] Fica = { new[] { 7 }, new[] { 23 }, new[] { 11, 12, 13, 14, 15, 16, 17, 18, 19, 20 } };
+	static readonly int[] Vence = { 48, 49, 51, 52, 58, 59, 60, 61, 62, 63, 64 }, Anda_ = { 65, 66, 67, 68 };
+	int pose = 2, quadro = 11, naFila; int[] fila; double quando;
+
+	int Quer() { return ocupado ? 2 : Math.Max(0, 2 - escolha); }
+	void Vai(float t, float dt) {
+		quadro = t < VIRA ? Vence[(int)(t / VIRA * Vence.Length)] : Anda_[(int)((t - VIRA) / .13f) % Anda_.Length];
+		forca *= (float)Math.Exp(-9 * dt);
+	}
 
 	void Anda() {
 		double agora = tempo.Elapsed.TotalSeconds;
 		float dt = (float)Math.Min(agora - antes, .1); antes = agora;
-		if (corte >= 0) { if (agora - corte > .85) { corte = -1; relogio.Stop(); Close(); return; } Invalidate(); return; }
+		if (sai >= 0) { Vai((float)(agora - sai), dt); if (agora - sai > SAIDA) { relogio.Stop(); Close(); return; } Invalidate(); return; }
 		faixa += (escolha - faixa) * (1 - (float)Math.Exp(-18 * dt));
-		float alvo = ocupado ? (fracao >= 0 ? .5f + (float)fracao * .7f : .8f) : pose == 3 ? 1 : pose == 2 ? .35f : 0;
+		float alvo = ocupado ? (fracao >= 0 ? .5f + (float)fracao * .7f : .8f) : pose == 2 ? 1 : pose == 1 ? .25f : 0;
 		forca += (alvo - forca) * (1 - (float)Math.Exp(-4 * dt));
 		onda += dt * .45f; if (onda > 1.3f) onda = -.3f;
 		if (fila != null) {
@@ -322,9 +327,20 @@ class Janela : Form {
 
 	protected override void OnPaintBackground(PaintEventArgs e) { }
 	protected override void OnPaint(PaintEventArgs e) {
-		if (corte < 0 || cena == null) { Desenha(e.Graphics, true); return; }
-		Corta(e.Graphics, (float)(tempo.Elapsed.TotalSeconds - corte));
+		var g = e.Graphics;
+		Desenha(g, sai < 0);
+		if (sai < 0) return;
+		float t = (float)(tempo.Elapsed.TotalSeconds - sai);
+		Escurece(g, .9f * Suave((t - .25f) / .9f));
+		Heroi(g, HX - 46 * Math.Max(0, t - VIRA), HY + 9 * Math.Max(0, t - VIRA));
+		float k = 1 - Math.Min(1, t / .45f);
+		Brilho(g, HX, HY - 82, 130 + 420 * (1 - k * k), Color.FromArgb(150, 120, 255), .85f * k);
+		Brilho(g, HX, HY - 82, 60 + 160 * (1 - k * k), Color.White, k * k);
+		Escurece(g, Suave((t - SAIDA + .5f) / .42f));
 	}
+
+	static float Suave(float t) { t = Math.Max(0, Math.Min(1, t)); return t * t * (3 - 2 * t); }
+	void Escurece(Graphics g, float a) { if (a > 0) using (var b = new SolidBrush(Color.FromArgb((int)(a * 255), 6, 3, 6))) g.FillRectangle(b, ClientRectangle); }
 
 	void Desenha(Graphics g, bool comHeroi) {
 		g.InterpolationMode = InterpolationMode.NearestNeighbor;
@@ -337,7 +353,7 @@ class Janela : Form {
 			float a = (float)Math.Sin(k * Math.PI) * (.45f + .55f * (float)Math.Sin(t * (3 + 4 * Sorte(n + 4)) + i));
 			Brilho(g, Sorte(n) * L + k * 60, A * (1.04f - k * (.5f + .5f * Sorte(n + 2))), 2.5f + 3 * Sorte(n + 3), Color.FromArgb(255, 150, 60), a);
 		}
-		if (comHeroi) Heroi(g, 452, A - 32);
+		if (comHeroi) Heroi(g, HX, HY);
 		if (painel != Painel.Nenhum) {
 			var r = E(PX, PY, PL, PA);
 			Cheio(g, r, 16, Color.FromArgb(226, Tinta));
@@ -417,24 +433,6 @@ class Janela : Form {
 		}
 	}
 
-	void Corta(Graphics g, float t) {
-		g.Clear(Color.Black); g.SmoothingMode = SmoothingMode.AntiAlias; g.InterpolationMode = InterpolationMode.Bilinear;
-		float w = ClientSize.Width, h = ClientSize.Height, abre = Math.Max(0, (t - .36f) / .49f); abre *= abre;
-		var a = new PointF(0, h * .83f); var b = new PointF(w, h * .20f);
-		float nx = b.Y - a.Y, ny = -(b.X - a.X), m = (float)Math.Sqrt(nx * nx + ny * ny); nx /= m; ny /= m;
-		for (int lado = 1; lado >= -1; lado -= 2) {
-			float dx = nx * h * abre * lado, dy = ny * h * abre * lado;
-			using (var p = new GraphicsPath()) {
-				p.AddPolygon(lado > 0 ? new[] { new PointF(-w, -h), new PointF(2 * w, -h), new PointF(2 * w, b.Y + (b.Y - a.Y)), new PointF(-w, a.Y - (b.Y - a.Y)) } : new[] { new PointF(-w, a.Y - (b.Y - a.Y)), new PointF(2 * w, b.Y + (b.Y - a.Y)), new PointF(2 * w, 2 * h), new PointF(-w, 2 * h) });
-				g.TranslateTransform(dx, dy); g.SetClip(p); g.DrawImageUnscaled(cena, 0, 0); g.ResetClip(); g.ResetTransform();
-			}
-		}
-		float ponta = Math.Min(1, t / .13f), some = Math.Max(0, 1 - Math.Max(0, t - .13f) / .42f);
-		if (some > 0) foreach (float[] c in new[] { new[] { 26f, 150, 110, 255, 90 }, new[] { 10f, 210, 190, 255, 170 }, new[] { 3.5f, 255, 255, 255, 255 } })
-			using (var p = new Pen(Color.FromArgb((int)(c[4] * some), (int)c[1], (int)c[2], (int)c[3]), c[0] * s * some + .5f) { StartCap = LineCap.Triangle, EndCap = LineCap.Triangle })
-				g.DrawLine(p, a, new PointF(a.X + (b.X - a.X) * ponta, a.Y + (b.Y - a.Y) * ponta));
-	}
-
 	[DllImport("user32.dll")] static extern bool SetProcessDPIAware();
 
 	[STAThread]
@@ -459,7 +457,7 @@ class Janela : Form {
 			if (caso == "erro") { j.painel = Painel.Preparo; j.motor.Disco = "Breath of Fire IV.bin"; File.WriteAllText(j.motor.Registro, ""); j.erro = T("Faltou memória para montar o jogo. Feche o navegador e outros programas e tente de novo.", ""); j.Confere(); }
 			if (caso == "opcoes") { j.painel = Painel.Opcoes; j.escolha = 2; j.Confere(); }
 			if (caso == "nada") { j.painel = Painel.Nenhum; j.Confere(); }
-			if (caso == "corte") { var r = new System.Windows.Forms.Timer { Interval = 3000 }; r.Tick += delegate { r.Stop(); j.cena = new Bitmap(j.ClientSize.Width, j.ClientSize.Height, PixelFormat.Format32bppPArgb); using (var g = Graphics.FromImage(j.cena)) j.Desenha(g, false); j.corte = j.tempo.Elapsed.TotalSeconds; }; r.Start(); }
+			if (caso == "sai") { var r = new System.Windows.Forms.Timer { Interval = 3000 }; r.Tick += delegate { r.Stop(); j.sai = j.tempo.Elapsed.TotalSeconds; }; r.Start(); }
 #endif
 			Application.Run(j);
 		}

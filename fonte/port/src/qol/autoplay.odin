@@ -46,8 +46,8 @@
 //   pulse on|off|qte|manual  whether confirm is pulsed in battles and events
 //                     (on at first); off, a battle's commands are left to
 //                     press; qte, pulsed but not during an action, where
-//                     confirm is pressed a game frame before each learned
-//                     hit (timed.odin); manual, nothing is pressed for the
+//                     confirm is pressed a game frame (or `qte N`, N of
+//                     them) before each learned hit (timed.odin); manual, nothing is pressed for the
 //                     script: choices stay open and menus a talk opens are
 //                     not backed out of
 //   tour [N]          go through every exit the leader can reach on this map
@@ -334,6 +334,7 @@ auto: struct {
 	no_pulse: bool,
 	// `pulse qte`: timed hits are pressed on cue.
 	qte:      bool,
+	qte_lead: int,
 	// `pulse manual`: no confirm pulses, choices or menu back-outs.
 	manual:   bool,
 	stuck:   i32,
@@ -574,6 +575,10 @@ parse_step :: proc(line: string) -> (s: Step, ok: bool) {
 			return
 		}
 		s.a = 1 if words[1] == "off" else 2 if words[1] == "qte" else 3 if words[1] == "manual" else 0
+		s.b = 1
+		if len(words) > 2 {
+			s.b = num(words, 2) or_return
+		}
 	case "clock":
 		s.op = .Clock
 		s.a = num(words, 1) or_return
@@ -736,7 +741,7 @@ autoplay_vblank :: proc() {
 	} else if mode == MODE_BATTLE || mode == MODE_EVENT || mode == MODE_FIELD && box != 0 && !has_control() {
 		auto.choice = 0
 		if auto.qte && mode == MODE_BATTLE && timed_acting() {
-			if timed_cue_left() == 1 {
+			if timed_cue_left() == auto.qte_lead {
 				host.auto_pad |= confirm_button()
 			}
 		} else if !auto.no_pulse && auto.ticker % PULSE < PULSE_ON {
@@ -862,7 +867,7 @@ run_step :: proc(s: ^Step) -> bool {
 		return fight_tick(s)
 	case .Pulse:
 		auto.no_pulse = s.a == 1 || s.a == 3
-		auto.qte = s.a == 2
+		auto.qte, auto.qte_lead = s.a == 2, int(s.b)
 		auto.manual = s.a == 3
 		return true
 	case .Request:

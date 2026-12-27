@@ -13,8 +13,8 @@
 //
 // The press is judged when the hit lands, from the confirm presses seen in
 // the frames before it (presses are kept per game frame): the first press
-// in the CUE frames before the hit counts, so mashing fails. In the last
-// PERFECT frames it is perfect, in the GOOD frames before those it is good,
+// in the TIMED_CUE frames before the hit counts, so mashing fails. In the last
+// TIMED_PERFECT frames it is perfect, in the TIMED_GOOD frames before those it is good,
 // earlier it misses. With no learned cue the window is the same, the press
 // just has no square to follow.
 //
@@ -45,12 +45,12 @@ PARTY_CHAR :: 0xa4 // u8 character id
 ENEMY_NAME :: 0x9c // 8 bytes, NUL-padded
 
 // Windows in game frames before the hit, the hit's own frame included.
-@(private = "file")
-CUE :: 15
-@(private = "file")
-PERFECT :: 3
-@(private = "file")
-GOOD :: 3
+@(private)
+TIMED_CUE :: 15
+@(private)
+TIMED_PERFECT :: 3
+@(private)
+TIMED_GOOD :: 3
 
 @(private = "file")
 ATTACK_PERFECT :: 1.5
@@ -92,15 +92,15 @@ Timing :: struct {
 	leads: [HIT_MAX]u16, // game frames from the action start
 }
 
-@(private = "file")
-Grade :: enum u8 {
+@(private)
+Timed_Grade :: enum u8 {
 	Miss,
 	Good,
 	Perfect,
 }
 
 @(private = "file")
-GRADE_TEXT := [Grade]string {
+GRADE_TEXT := [Timed_Grade]string {
 	.Miss    = "",
 	.Good    = "Good",
 	.Perfect = "Perfect!",
@@ -117,10 +117,10 @@ timed: struct {
 	learning:    Timing,
 	hits:        int, // distinct hit frames so far this action
 	last_hit:    u32,
-	last_grade:  Grade,
+	last_grade:  Timed_Grade,
 	presses:     [PRESS_COUNT]u32,
 	press_next:  int,
-	result:      Grade,
+	result:      Timed_Grade,
 	result_till: u32,
 }
 
@@ -134,6 +134,7 @@ timed_tick :: proc() {
 	if cpu.lhu(PAD_PRESSED) & cpu.lhu(CONFIRM_MASK) != 0 {
 		press_note(frame)
 	}
+	defer timed_art_cue(cue_left(), cpu.lbu(ACTION) < ENEMY_IDS, frame)
 	acting := cpu.lhu(GAME_MODE) == MODE_BATTLE && cpu.lhu(BATTLE_STATE) == ROUND_ACTION
 	if acting && !timed.acting {
 		action_start(frame)
@@ -221,7 +222,7 @@ timed_rate :: proc(target: u32) -> f64 {
 		if cpu.lhu(PAD_PRESSED) & cpu.lhu(CONFIRM_MASK) != 0 {
 			press_note(frame)
 		}
-		from := frame - CUE + 1
+		from := frame - TIMED_CUE + 1
 		if timed.hits > 0 {
 			from = max(from, timed.last_hit + 1)
 		}
@@ -235,6 +236,10 @@ timed_rate :: proc(target: u32) -> f64 {
 		timed.last_hit = frame
 		timed.result = timed.last_grade
 		timed.result_till = frame + RESULT_FRAMES
+		// Nobody was told of the first of its kind: nothing was missed.
+		if timed.last_grade != .Miss || timed.learned != nil {
+			timed_art_result(timed.last_grade, before >= 0, attack)
+		}
 		if .Game in core.trace.active {
 			core.tracef(.Game, "timed: actor %d target %d hit at +%d, press %d before, %v", actor, target, frame - timed.start, before, timed.last_grade)
 		}
@@ -252,7 +257,7 @@ timed_rate :: proc(target: u32) -> f64 {
 // The first press in from..hit grades the hit; also returns how many frames
 // before the hit it came, -1 for none.
 @(private = "file")
-judge :: proc(from, hit: u32) -> (Grade, int) {
+judge :: proc(from, hit: u32) -> (Timed_Grade, int) {
 	first: Maybe(u32)
 	for p in timed.presses {
 		if p - from <= hit - from && (first == nil || p < first.?) {
@@ -263,9 +268,9 @@ judge :: proc(from, hit: u32) -> (Grade, int) {
 	switch {
 	case !ok:
 		return .Miss, -1
-	case hit - p < PERFECT:
+	case hit - p < TIMED_PERFECT:
 		return .Perfect, int(hit - p)
-	case hit - p < PERFECT + GOOD:
+	case hit - p < TIMED_PERFECT + TIMED_GOOD:
 		return .Good, int(hit - p)
 	}
 	return .Miss, int(hit - p)
@@ -274,6 +279,9 @@ judge :: proc(from, hit: u32) -> (Grade, int) {
 @(private)
 timed_draws :: proc() -> bool {
 	if !config.battle_timed_attacks && !config.battle_timed_parry {
+		return false
+	}
+	if timed_art_on() {
 		return false
 	}
 	return cpu.lw(GAME_FRAME) < timed.result_till || cue_left() >= 0
@@ -303,7 +311,7 @@ cue_left :: proc() -> int {
 	now := int(cpu.lw(GAME_FRAME) - timed.start)
 	for lead in timed.learned.leads[:timed.learned.count] {
 		left := int(lead) - now
-		if left >= 0 && left < CUE {
+		if left >= 0 && left < TIMED_CUE {
 			return left
 		}
 	}

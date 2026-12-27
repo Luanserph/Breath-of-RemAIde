@@ -115,6 +115,8 @@ title: struct {
 	held:      u16,
 	press:     u16, // buttons pressed for the player
 	press_for: int,
+	movie:     f64, // when the opening movie began, 0 when it does not play
+	movie_let: bool, // a press of its own came to skip it
 	// Fou-Lu: how strong he stands, the pictures on their way, and since when.
 	pose:      int,
 	queue:     [24]Shot,
@@ -267,10 +269,12 @@ translated :: proc() -> bool {
 // Whether the game's title screen is what runs, and its state.
 @(private = "file")
 title_state :: proc() -> u32 {
-	if cpu.lw(SLOT_MENU) != TITLE_ID || cpu.lhu(TITLE_KIND) != 1 || cpu.lhu(GAME_MODE) != 0 {
-		return 0
-	}
-	return cpu.lhu(TITLE_STATE)
+	return title_loaded() ? cpu.lhu(TITLE_STATE) : 0
+}
+
+@(private = "file")
+title_loaded :: proc() -> bool {
+	return cpu.lw(SLOT_MENU) == TITLE_ID && cpu.lhu(TITLE_KIND) == 1 && cpu.lhu(GAME_MODE) == 0
 }
 
 @(private)
@@ -286,17 +290,20 @@ title_vblank :: proc() {
 	state := title_state()
 	switch t.phase {
 	case .Off, .Leaving:
-		if (state == 1 || state == 2) && config.window_hd_art && pictures_ready() {
+		// From its first frame (state 0, its picture fading in): the game's own
+		// would show for a moment.
+		early := t.phase == .Off && state == 0 && title_loaded()
+		if (early || state == 1 || state == 2) && config.window_hd_art && pictures_ready() {
 			t.last = last_save_find()
 			t.translated = translated()
-			if state == 1 || t.entry == .Continue && !t.last.ok {
+			if state != 2 || t.entry == .Continue && !t.last.ok {
 				t.entry = t.last.ok ? .Continue : .New
 			}
 			t.band = f32(t.entry)
 			t.pose = pose_wanted()
 			t.queue_n, t.shot = 0, int(STAND[t.pose][0].at)
 			t.menu = state == 2 ? 1 : 0
-			go(state == 1 ? .Start : .Menu)
+			go(state != 2 ? .Start : .Menu)
 		} else if t.phase == .Leaving && t.shown <= 0 {
 			go(.Off)
 		}
@@ -305,7 +312,7 @@ title_vblank :: proc() {
 			sound_play(&pick)
 			t.translated = translated()
 			go(.Menu)
-		} else if state != 1 {
+		} else if state != 1 && !(state == 0 && title_loaded()) {
 			go(.Leaving)
 		}
 	case .Menu:
@@ -407,9 +414,27 @@ title_pad :: proc(held: u16) -> u16 {
 		t.held = held
 		return t.press_for > 0 && t.phase == .Loading ? t.press : 0
 	}
+	fresh := held & ~t.held
 	t.held = held
+	if cpu.lw(SLOT_MENU) == TITLE_ID && cpu.lhu(TITLE_KIND) == 2 && cpu.lhu(GAME_MODE) == 0 {
+		// The opening movie plays: the press that opened the game, or one
+		// meant for the logo before it, does not skip it.
+		if t.movie == 0 {
+			t.movie = t.now
+		}
+		if t.now - t.movie < MOVIE_SURE || fresh == 0 && !t.movie_let {
+			return 0
+		}
+		t.movie_let = true
+	} else {
+		t.movie, t.movie_let = 0, false
+	}
 	return held
 }
+
+// Seconds of the opening movie that no press skips.
+@(private = "file")
+MOVIE_SURE :: 2.0
 
 @(private = "file")
 menu_pressed :: proc(pressed: u16) {

@@ -70,6 +70,12 @@ Finish_Look :: struct {
 	// The wind in leaves and grass (leaves.odin): how far it moves them, in
 	// world units, and its way over the ground.
 	leaves:          f32,
+	// What shines lights what is round it: how much fire and lamps, how much
+	// the daylight at a room's doors, and how far (world units).
+	fires:           f32,
+	daylight:        f32,
+	fire_reach:      f32,
+	fire_least:      f32,
 	leaf_wind:       [2]f32,
 	// Glow of bright things: strength, and from what brightness.
 	bloom, bright:   f32,

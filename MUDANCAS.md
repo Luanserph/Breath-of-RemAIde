@@ -2,6 +2,15 @@
 
 O que o Breath of Embers foi acrescentando ao [bof4-recomp](https://github.com/plaught-armor/bof4-recomp), da versão mais nova para a mais antiga. O detalhe técnico fica em [`fonte/docs/port-changes.md`](fonte/docs/port-changes.md).
 
+## 0.27
+
+- Lava, fogo e tochas agora iluminam as pedras, o chão e as paredes em volta deles. Quanto mais escuro o lugar, mais a luz aparece.
+- A sombra do Escorpião piscava: quando ele abaixava, as patas dividiam a sombra em pedaços e ela virava uma mancha preta por alguns quadros. Olhando os desenhos de luta um a um, o mesmo acontecia com vários outros inimigos e com o próprio Ryu. Corrigido para todos.
+- A caixa do golpe no tempo certo foi refeita. Tem uma espada quando você ataca e um escudo quando apara, e quatro cantos que se fecham sobre ela na hora do golpe. No acerto perfeito ela explode em luz, no bom ela responde, e no erro ela racha e cai. A palavra sai pulando letra por letra, como os números de dano.
+- Ao abrir o jogo, a tela de título antiga aparecia por um instante antes da nova. Não aparece mais.
+- O clique que abre o jogo não pula mais o filme de abertura. Ele só pode ser pulado depois de dois segundos.
+- No launcher, o Fou-Lu junta energia enquanto o jogo é preparado. Quando você clica em Jogar, ele solta a energia, vira as costas e vai embora, como faz no jogo quando vence uma luta.
+
 ## 0.26
 
 - Tela de título nova, com Ryu e Fou-Lu, e um menu com Continuar, Carregar, Novo jogo, Opções e Sair.

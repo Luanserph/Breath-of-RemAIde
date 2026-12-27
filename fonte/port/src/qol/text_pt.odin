@@ -330,6 +330,7 @@ TEXT_PT := [?][2]string {
 	// Battle notices.
 	{"Good", "Bom"},
 	{"Perfect!", "Perfeito!"},
+	{"Missed", "Errou"},
 	{"gets cocky", "ficou confiante"},
 	{"grows wary", "ficou cauteloso"},
 	{"is enraged!", "se enfureceu!"},

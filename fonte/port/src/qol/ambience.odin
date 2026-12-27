@@ -393,6 +393,15 @@ finish_look :: proc(l: ^render.Finish_Look) -> bool {
 	if config.window_cast_shadows {
 		l.shade = 0.62 * open * (1 - 0.7 * night)
 	}
+	if render.bloom_effects {
+		// The darker the place, the more a fire does.
+		dark := max(1 - open, fall, night)
+		l.fires = math.lerp(f32(0.30), f32(1), dark)
+		// By day a red roof is no ember.
+		l.fire_least = math.lerp(f32(0.74), f32(0.52), dark)
+		l.daylight = room ? 0.12 : 0
+		l.fire_reach = 460
+	}
 	if fall > 0.3 && !fight {
 		// By night the party carries a light.
 		l.lamp = {0, 0, v.focus}

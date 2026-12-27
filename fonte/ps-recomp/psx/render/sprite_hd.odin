@@ -157,6 +157,7 @@ hd_cels: struct {
 	blend:  [CEL_MOST * CEL_MOST]u8,
 	whole:  [CEL_MOST * CEL_MOST]u16,
 	shade:  [CEL_MOST * CEL_MOST]u8,
+	todo:   [CEL_MOST * CEL_MOST]u32, // shade_only's
 	owner:  [CEL_MOST * CEL_MOST]u16,
 	soft:   [2][CEL_MOST * CEL_MOST]f32,
 	color:  [COLORS]u32,
@@ -183,46 +184,74 @@ shade_entry :: proc(clut: u32, i: int, t: u16) -> bool {
 	return clut >> 6 >= 496 && i & 15 == 15 && (r == 2 || r == 3) && t >> 5 & 31 == r && t >> 10 & 31 == r
 }
 
-// The shadow is the wide dark patch at the drawing's foot. The same black
-// further up is the figure's: its eyes, for one. Give it back to the cel.
-// False when no shadow is left.
+// The shadow is what of that black lies low, in one patch or in the many that
+// legs and claws make of it: a figure that crouched had them so narrow that
+// they were taken for its own, and its shadow blinked. What is above them all
+// is the figure's: its eyes, for one. Give that back to the cel. False when no
+// shadow is left.
 @(private = "file")
 shade_only :: proc(cel: []u16, dark: []u8, w, h: i32, black: u32) -> bool #no_bounds_check {
-	WIDE, GAP :: 5, 2
-	top, bare := h, i32(0)
-	for y := h - 1; y >= 0 && bare <= GAP; y -= 1 {
-		run, most: i32
-		for x in 0 ..< w {
-			run = dark[y * w + x] != 0 ? run + 1 : 0
-			most = max(most, run)
+	LEAST :: 6 // texels of a patch, but for a crumb beside one
+	PATCHES :: 200
+	c := &hd_cels
+	low: [PATCHES + 1]i32 // the row under each patch
+	top, n := h, 0
+	for start in 0 ..< w * h {
+		if dark[start] != 255 {
+			continue
 		}
-		if most >= WIDE {
-			top, bare = y, 0
-		} else if top < h {
-			bare += 1
+		if n == PATCHES {
+			return true
+		}
+		n += 1
+		id := u8(n)
+		dark[start] = id
+		c.todo[0] = u32(start)
+		done, end := 0, 1
+		first, last := h, i32(0)
+		for done < end {
+			at := i32(c.todo[done])
+			done += 1
+			x, y := at % w, at / w
+			first, last = min(first, y), max(last, y)
+			for v in max(y - 1, 0) ..= min(y + 1, h - 1) {
+				for u in max(x - 1, 0) ..= min(x + 1, w - 1) {
+					if dark[v * w + u] == 255 {
+						dark[v * w + u] = id
+						c.todo[end] = u32(v * w + u)
+						end += 1
+					}
+				}
+			}
+		}
+		low[n] = last + 1
+		if end >= LEAST && f32(last + 1) > f32(h) * 0.62 {
+			top = min(top, first)
 		}
 	}
-	// A row over its widest it narrows: the patch's own edge.
-	top = max(top - 1, 0)
-	n := u16(0)
-	c := &hd_cels
-	for i in 0 ..< top * w {
+	near := top - max(3, h * 2 / 25)
+	k := u16(0)
+	for i in 0 ..< w * h {
 		if dark[i] == 0 {
 			continue
 		}
-		if n == 0 {
-			for n = 1; int(n) < c.color_n && c.color[n] != black; n += 1 {}
-			if int(n) == c.color_n {
+		if low[dark[i]] >= near {
+			dark[i] = 255
+			continue
+		}
+		if k == 0 {
+			for k = 1; int(k) < c.color_n && c.color[k] != black; k += 1 {}
+			if int(k) == c.color_n {
 				if c.color_n >= COLORS {
 					return true
 				}
-				c.color[n] = black
+				c.color[k] = black
 				c.color_n += 1
 			}
 		}
-		cel[i], dark[i] = n, 0
+		cel[i], dark[i] = k, 0
 	}
-	return top < h - 1
+	return top < h
 }
 
 // Whether the shadow's entry is one in the drawing of someone on the field

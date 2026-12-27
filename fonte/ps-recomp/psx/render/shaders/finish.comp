@@ -47,6 +47,7 @@ layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer Un
 	vec4 mirror; // the sky water mirrors, and how much of it
 	vec4 shade;  // toward the sun (view), and how dark the scenery's shadow
 	vec4 gust;   // the wind in the leaves: its way x, z, how far it moves them
+	vec4 glow;   // what shines in the scene: how much fire lights, daylight in a room, its reach, the least red that is fire
 };
 layout(push_constant) uniform Push {
 	U src;
@@ -691,6 +692,144 @@ vec4 pick(H b, int off, int w, int h, vec2 p, float s) {
 		mix(got(b.v[off + c.y * w + a.x]), got(b.v[off + c.y * w + c.x]), f.x), f.y);
 }
 
+// ---- what shines lights what is round it: fire, lava, lamps, and in a room
+// the daylight at its doors and windows. The picture's shining texels are
+// gathered at a quarter of its size and halved three times (their place kept
+// as a depth); each point then asks rings of them round it, farther rings of
+// coarser ones, how much light they send its way.
+
+const int GLOWS = 4;
+
+// Halving l's size and place, after the shafts in their buffer.
+ivec3 glow_mip(int l) {
+	int w = W / 4, h = HH / 4, off = w * h;
+	for (int i = 0; i < l; i++) {
+		off += w * h;
+		w = max(w / 2, 1);
+		h = max(h / 2, 1);
+	}
+	return ivec3(w, h, off);
+}
+int glow_at(int k) { return (W / 4) * (HH / 4) * (3 + k); }
+
+// How much source value c is a doorway or window's plain white.
+float white(uint c) {
+	return smoothstep(0.88, 0.97, float(min(c >> 16 & 255u, min(c >> 8 & 255u, c & 255u))) / 255.0);
+}
+
+// How much source value c shines.
+float shining(uint c) {
+	vec3 v = vec3(c >> 16 & 255u, c >> 8 & 255u, c & 255u) / 255.0;
+	float fire = smoothstep(pc.u.glow.w, pc.u.glow.w + 0.30, v.r) * smoothstep(0.40, 0.62, v.r - v.b) * smoothstep(0.10, 0.34, v.g);
+	// A yellow floor under a lamp is not the lamp: ember and flame are orange.
+	fire *= 1.0 - smoothstep(0.66, 0.80, v.g / max(v.r, 0.01));
+	return max(fire * pc.u.glow.x, white(c) * pc.u.glow.y);
+}
+
+void glow_down() {
+	ivec3 d = glow_mip(pc.level);
+	if (I.x >= d.x || I.y >= d.y) {
+		return;
+	}
+	vec3 s = vec3(0.0);
+	float far_ = 0.0, t = 0.0;
+	if (pc.level == 0) {
+		for (int j = 0; j < 16; j++) {
+			ivec2 q = I * 4 + ivec2(j & 3, j >> 2);
+			uint v = src_at(q);
+			float z = depth_at(q);
+			// Not the characters, nor what has no place.
+			if (z <= 0.0 || (v & 0x01000000u) != 0u) {
+				continue;
+			}
+			float k = shining(v);
+			s += lin(v) * k;
+			far_ += z * k;
+			t += k;
+		}
+		s /= 16.0;
+		far_ /= max(t, 1e-4);
+	} else {
+		ivec3 u = glow_mip(pc.level - 1);
+		for (int j = 0; j < 4; j++) {
+			ivec2 q = min(I * 2 + ivec2(j & 1, j >> 1), u.xy - 1);
+			vec4 c = got(pc.shaft.v[u.z + q.y * u.x + q.x]);
+			float k = c.r + c.g + c.b;
+			s += c.rgb * 0.25;
+			far_ += c.a * k;
+			t += k;
+		}
+		far_ /= max(t, 1e-5);
+	}
+	pc.shaft.v[d.z + I.y * d.x + I.x] = put(vec4(s, far_));
+}
+
+void glow_gather() {
+	int w = W / 4;
+	ivec2 p = I * 4 + 2;
+	float z = depth_at(p);
+	vec3 sum = vec3(0.0);
+	if (z > 0.0) {
+		vec3 c = view_at(vec2(p) + 0.5, z);
+		float zl = depth_at(p - ivec2(4, 0)), zr = depth_at(p + ivec2(4, 0)), zu = depth_at(p - ivec2(0, 4)), zd = depth_at(p + ivec2(0, 4));
+		vec3 dx = abs(zl - z) < abs(zr - z) ? c - view_at(vec2(p) + vec2(-3.5, 0.5), zl) : view_at(vec2(p) + vec2(4.5, 0.5), zr) - c;
+		vec3 dy = abs(zu - z) < abs(zd - z) ? c - view_at(vec2(p) + vec2(0.5, -3.5), zu) : view_at(vec2(p) + vec2(0.5, 4.5), zd) - c;
+		vec3 n = cross(dx, dy);
+		n /= max(length(n), 1e-6);
+		n = n.z > 0.0 ? -n : n;
+		// A pixel of this size in world units, and the reach in such pixels.
+		float unit = z / pc.u.lens.x * pc.u.to_xy.z * 4.0;
+		float reach = min(pc.u.glow.z / unit, 170.0);
+		float squeeze = pc.u.to_xy.z / pc.u.to_xy.x;
+		float turn = hash(I & 3) * 0.7853982;
+		const int RINGS = 7;
+		float r = reach / pow(1.62, float(RINGS - 1));
+		for (int k = 0; k < RINGS; k++) {
+			float foot = r * 0.62; // a ring's step to the next, and between its points
+			int l = clamp(int(floor(log2(max(foot, 1.0)) + 0.35)), 0, GLOWS - 1);
+			ivec3 m = glow_mip(l);
+			float area = foot * unit;
+			area *= area * 1.25;
+			for (int j = 0; j < 8; j++) {
+				float a = turn + (float(j) + 0.5 * float(k & 1)) * 0.7853982;
+				vec2 q = vec2(I) + 0.5 + vec2(cos(a) * squeeze, sin(a)) * r;
+				ivec2 e = ivec2(floor(q / float(1 << l)));
+				if (any(lessThan(e, ivec2(0))) || e.x >= m.x || e.y >= m.y) {
+					continue;
+				}
+				vec4 g = got(pc.shaft.v[m.z + e.y * m.x + e.x]);
+				if (g.r + g.g + g.b < 1e-4) {
+					continue;
+				}
+				vec3 v = view_at(q * 4.0, g.a) - c;
+				float d2 = dot(v, v);
+				float face = clamp((dot(n, v) / sqrt(max(d2, 1.0)) + 0.35) / 1.35, 0.0, 1.0);
+				float end = max(1.0 - d2 / (pc.u.glow.z * pc.u.glow.z * 1.4), 0.0);
+				sum += g.rgb * face * end * end * area * 14.0 / (d2 + 1600.0);
+			}
+			r *= 1.62;
+		}
+	}
+	pc.shaft.v[glow_at(0) + I.y * w + I.x] = put(vec4(sum, z));
+}
+
+void glow_blur() {
+	int w = W / 4, h = HH / 4;
+	ivec2 d = pc.level == 0 ? ivec2(1, 0) : ivec2(0, 1);
+	int from = glow_at(pc.level), to = glow_at(1 - pc.level);
+	vec4 m = got(pc.shaft.v[from + I.y * w + I.x]);
+	vec3 s = vec3(0.0);
+	float t = 1e-4;
+	for (int i = -4; i <= 4; i++) {
+		ivec2 q = clamp(I + d * i, ivec2(0), ivec2(w, h) - 1);
+		vec4 c = got(pc.shaft.v[from + q.y * w + q.x]);
+		float k = exp(-float(i * i) * 0.12) * (abs(c.a - m.a) < 0.04 * m.a + 8.0 ? 1.0 : 0.01);
+		s += c.rgb * k;
+		t += k;
+	}
+	pc.shaft.v[to + I.y * w + I.x] = put(vec4(s / t, m.a));
+}
+
 void light_stage() {
 	int i = I.y * W + I.x;
 	ivec2 from = I;
@@ -727,7 +866,18 @@ void light_stage() {
 		float k = max(1.0 - d * d, 0.0);
 		day = mix(day, vec3(1.12, 0.86, 0.52), k * k * pc.u.day.w);
 	}
-	c *= day;
+	if (pc.u.glow.x > 0.0) {
+		// What shines keeps its light by night, and gives it.
+		uint own = src_at(from);
+		float shines = (own & 0x01000000u) == 0u && z > 0.0 ? min(shining(own), 1.0) : 0.0;
+		vec3 g = z > 0.0 ? pick(pc.shaft, glow_at(0), W / 4, HH / 4, p, 4.0).rgb : vec3(0.0);
+		g /= 1.0 + 0.40 * max(g.r, max(g.g, g.b));
+		// What the game already drew bright is lit; it is the dark that gains.
+		g *= 1.0 - 0.92 * smoothstep(0.10, 0.50, max(c.r, max(c.g, c.b)));
+		c = c * mix(day, max(day, vec3(1.05)), shines) + (c + 0.018) * g * (1.0 - 0.7 * shines);
+	} else {
+		c *= day;
+	}
 	if (pc.u.sun.w > 0.0) {
 		vec4 s = pick(pc.shaft, 0, W / 4, HH / 4, p, 4.0);
 		c = c * (1.0 - 0.35 * min(s.a, 1.0)) + s.rgb;
@@ -894,7 +1044,7 @@ void main() {
 	}
 	ivec2 n = ivec2(W, HH);
 	if (pc.stage == 1 || pc.stage == 2 || pc.stage == 6 || pc.stage == 7) n /= 2;
-	if (pc.stage == 3) n /= 4;
+	if (pc.stage == 3 || pc.stage >= 13) n /= 4;
 	if (I.x >= n.x || I.y >= n.y) {
 		return;
 	}
@@ -911,5 +1061,8 @@ void main() {
 	case 10: bloom_up(); break;
 	case 11: out_stage(); break;
 	case 12: crack_stage(); break;
+	case 13: glow_down(); break;
+	case 14: glow_gather(); break;
+	case 15: glow_blur(); break;
 	}
 }

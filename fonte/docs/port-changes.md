@@ -312,6 +312,14 @@ up, fix or open up what it already does.
   game's in the window (`host.cover_hook`) with `hd/titulo.*`; its Continue
   loads the save written last (`bof4_ultimo.txt`) through the game's own load
   screen, unseen.
+- What burns lights what is round it (`glow_down`, `glow_gather`, `glow_blur`
+  in `shaders/finish.comp`): the scene's ember reds are gathered at four sizes
+  and laid on the surfaces that face them, the darker the place the more
+  (`ambience.odin`).
+- Timed hits have their own picture (`qol/timed_art.odin`, `timed_art.png` made
+  by `tools/timed_art.py`), drawn in the window over the game's.
+- A fighter's shadow is told from the blacks of its drawing patch by patch
+  (`shade_only` in `render/sprite_hd.odin`).
 - `registro.txt` (`host/record_log.odin`): each run's pace, slow pictures, where
   their time went, and what the game was doing if it stopped or fell.
 - `BOF4_DEBUG_DIR` input recording and F12 snapshots (picture, RAM, VRAM);

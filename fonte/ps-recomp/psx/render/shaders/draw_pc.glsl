@@ -29,6 +29,8 @@ layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer Un
 	// The world's textures and their heads (tex_hd.odin).
 	Vram texs;
 	Tex_Heads tex_heads;
+	// The wide view's squeeze, wide.odin's num and den.
+	ivec2 wide;
 };
 layout(push_constant) uniform Push {
 	Prims prims;

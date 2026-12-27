@@ -254,6 +254,11 @@ mouse_look :: proc(on: bool) {
 	sdl.SetRelativeMouseMode(sdl.bool(on))
 }
 
+// Drag by that many window pixels (the test autopilot).
+mouse_drag_add :: proc(px: [2]f32) {
+	mouse.drag += px
+}
+
 // Release the drag capture, e.g. when the game pauses.
 mouse_release :: proc() {
 	if mouse.dragging {

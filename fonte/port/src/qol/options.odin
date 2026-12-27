@@ -119,7 +119,7 @@ OPTIONS_PAGE_MAX :: 10
 
 // Options in all; checked against the table as it is built.
 @(private)
-OPTION_COUNT :: 96
+OPTION_COUNT :: 97
 
 @(private)
 options: [OPTION_COUNT]Option
@@ -187,6 +187,7 @@ options_init :: proc() {
 		{page = .Hd2d, section = "window", key = "hd_sprites", label = "HD sprites", help = "People and monsters redrawn finer", value = &config.window_hd_sprites, apply = apply_effects},
 		{page = .Hd2d, section = "window", key = "sprite_style", label = "Sprite style", help = "The game's pixels, finer ones, or smooth", value = &config.window_sprite_style, apply = apply_effects},
 		{page = .Hd2d, section = "window", key = "sprite_depth", label = "Sprite depth", help = "Light and shade that give people and monsters volume", value = &config.window_sprite_depth, lo = 0, hi = 1, step = 0.1, format = "%.0f%%", percent = true, apply = apply_effects},
+		{page = .Hd2d, section = "window", key = "ultrawide", label = "Ultrawide", help = "21:9, for a wider screen", value = &config.window.ultrawide, apply = apply_window},
 		{page = .Hd2d, section = "window", key = "letters", label = "Letters", help = "Size of the HD text and numbers", value = &config.window_letters, lo = 0.7, hi = 1.1, step = 0.04, format = "%.2f"},
 		{page = .Hd2d, section = "window", key = "sprite_ink", label = "Sprite lines", help = "HD sprites with their lines drawn in", value = &config.window_sprite_ink, apply = apply_effects},
 		{page = .Hd2d, section = "window", key = "hd_movie", label = "HD movie", help = "The opening movie in high resolution", value = &config.window_hd_movie, apply = apply_effects},

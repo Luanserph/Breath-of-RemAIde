@@ -514,7 +514,7 @@ wide_radii :: proc(radii: u32) -> u32 {
 		return radii
 	}
 	across := radii >> 16
-	return radii & 0xffff | max(across, min(across * 4 / 3 + 2, TP_TILE_RADIUS)) << 16
+	return radii & 0xffff | max(across, min(across * u32(render.wide.den) / u32(render.wide.num) + 2, TP_TILE_RADIUS)) << 16
 }
 
 // Build the view; `yaw_frac` and `frac` are what the camera's yaw and fields hold

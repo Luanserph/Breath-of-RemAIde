@@ -609,8 +609,8 @@ hd_box :: proc(t: ^Target, st: ^Draw_State, q: ^Hd_Blit) -> (x1, y1, x2, y2: i32
 	if st.wide {
 		c := f32(wide_mid())
 		lo, hi := wide_clip(k, st)
-		x1 = max(first((c + (q.x1 - c) * 0.75) * n), lo)
-		x2 = min(first((c + (q.x2 - c) * 0.75) * n) - 1, hi)
+		x1 = max(first((c + (q.x1 - c) * wide_squeeze()) * n), lo)
+		x2 = min(first((c + (q.x2 - c) * wide_squeeze()) * n) - 1, hi)
 	} else {
 		x1 = max(first(q.x1 * n), st.x1 << k)
 		x2 = min(first(q.x2 * n) - 1, ((st.x2 + 1) << k) - 1)
@@ -662,7 +662,7 @@ hd_rows :: proc(ra: ^Raster, d: ^Draw) #no_bounds_check {
 		ink, halo = hd_skin_ink(ink, halo, q.figure)
 	}
 	tint := [3]f32{f32(q.r), f32(q.g), f32(q.b)} / 128
-	step := st.wide ? 4 / (3 * n) : 1 / n
+	step := (st.wide ? wide_open() : 1) / n
 	fx, fy := q.sx * step * 0.25, q.sy / n * 0.25
 	for y in d.hd.box[1] ..= d.hd.box[3] {
 		if !raster_mine(ra, y) {
@@ -672,7 +672,7 @@ hd_rows :: proc(ra: ^Raster, d: ^Draw) #no_bounds_check {
 		for x in d.hd.box[0] ..= d.hd.box[2] {
 			px := (f32(x) + 0.5) / n
 			if st.wide {
-				px = c + (px - c) * (4.0 / 3.0)
+				px = c + (px - c) * wide_open()
 			}
 			tx := (px - q.x0) * q.sx
 			s: [4]f32

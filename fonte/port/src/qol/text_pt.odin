@@ -242,6 +242,8 @@ TEXT_PT := [?][2]string {
 	{"M look", "M livre"},
 	{"The mouse turns it with no button held", "O mouse gira a câmera sem segurar botão"},
 	{"Letters", "Letras"},
+	{"Ultrawide", "Ultrawide"},
+	{"21:9, for a wider screen", "21:9, para monitor mais largo"},
 	{"Size of the HD text and numbers", "Tamanho das letras e números em HD"},
 	{"Degrees per pixel of drag", "Graus por pixel arrastado"},
 	{"M menus", "M menu"},

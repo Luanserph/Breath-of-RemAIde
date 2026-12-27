@@ -34,8 +34,8 @@ Gpu_Flag :: enum u32 {
 	Raw,
 	Semi,
 	Gouraud,
-	// Drawn into a wide frame buffer (wide.odin): h.y is then 3 off_x + the
-	// middle column, and a rectangle's c.x the middle column.
+	// Drawn into a wide frame buffer (wide.odin): h.y is then num off_x +
+	// (den - num) times the middle column, and a rectangle's c.x the middle column.
 	Wide,
 	Depth,
 	Persp,
@@ -168,7 +168,7 @@ queue_common :: proc(d: ^Draw, p: ^Gpu_Prim) -> Gpu_Flags {
 	p.h = {0, st.off_x, st.off_y, portal}
 	if st.wide {
 		f += {.Wide}
-		p.h.y = 3 * st.off_x + wide_mid()
+		p.h.y = wide.num * st.off_x + (wide.den - wide.num) * wide_mid()
 		p.c.x = wide_mid()
 	}
 	p.t = {st.tex_x, st.tex_y, m.clut_x, m.clut_y}

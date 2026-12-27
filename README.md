@@ -5,7 +5,7 @@
 <p align="center"><b>Um remake HD-2D de fã, feito em cima de Breath of Fire IV.</b></p>
 
 <p align="center">
-  Versão 0.32 · em desenvolvimento · <a href="README.en.md">English</a> · <a href="docs/INSTALAR.md">Instalar</a> · <a href="MUDANCAS.md">Diário de mudanças</a>
+  Versão 0.33 · em desenvolvimento · <a href="README.en.md">English</a> · <a href="docs/INSTALAR.md">Instalar</a> · <a href="MUDANCAS.md">Diário de mudanças</a>
 </p>
 
 <p align="center"><img src="docs/img/dragao.webp" alt="O dragão de fogo do Ryu nasce do círculo mágico, passa na frente da lua e solta a GigaFlama" width="100%"></p>
@@ -31,6 +31,8 @@ A cena acima é Worent, a vila dos Worens, terra do Cray. A primeira imagem é o
 7. **A lente.** Foco no grupo, com o resto levemente fora, como numa maquete fotografada de perto.
 
 Qualquer uma dessas camadas pode ser desligada. Desligando todas, você volta para a primeira imagem.
+
+A tela larga mostra mais do cenário em vez de esticar a imagem, em 16:9 ou, para monitor ultrawide, em 21:9.
 
 ## Andando
 

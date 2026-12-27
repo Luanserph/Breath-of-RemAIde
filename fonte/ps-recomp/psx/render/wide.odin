@@ -28,12 +28,49 @@ wide: struct {
 	// The display mode's width (gpu_io's update_display): in another than
 	// w the area holds something else (640 across: one picture).
 	shown:      i32,
+	// How far the view is squeezed: num / den, den a power of two (1 << by).
+	num, den:   i32,
+	by:         u32,
+} = {
+	num = 3,
+	den = 4,
+	by  = 2,
+}
+
+// The shapes a wide picture comes in.
+Wide_Shape :: enum u8 {
+	W16_9, // 3 / 4 of 4:3
+	W21_9, // 64:27, 9 / 16 of it
+}
+
+wide_shape :: proc(s: Wide_Shape) {
+	switch s {
+	case .W16_9:
+		wide.num, wide.den, wide.by = 3, 4, 2
+	case .W21_9:
+		wide.num, wide.den, wide.by = 9, 16, 4
+	}
+}
+
+// Width by height of the shape in use.
+wide_aspect :: proc() -> (w, h: i32) {
+	return wide.by == 2 ? 16 : 64, wide.by == 2 ? 9 : 27
+}
+
+// How many VRAM pixels across a squeezed one stands for, and back.
+@(private)
+wide_open :: #force_inline proc() -> f32 {
+	return f32(wide.den) / f32(wide.num)
+}
+@(private)
+wide_squeeze :: #force_inline proc() -> f32 {
+	return f32(wide.num) / f32(wide.den)
 }
 
 // VRAM pixels past each side of a frame buffer the wide view shows, rounded
-// up (320 / 6), 0 when it is off: for the game's culling.
+// up (320 / 6 at 16:9), 0 when it is off: for the game's culling.
 wide_margin :: proc() -> i32 {
-	return wide_live() ? (wide.w + 5) / 6 : 0
+	return wide_live() ? (wide.w * (wide.den - wide.num) + 2 * wide.num - 1) / (2 * wide.num) : 0
 }
 
 wide_live :: #force_inline proc() -> bool {
@@ -88,8 +125,8 @@ wide_mid :: #force_inline proc() -> i32 {
 @(private)
 wide_px :: #force_inline proc(k: u32, x: i32) -> i32 {
 	c := wide_mid()
-	e := ((x - c) * 3) << k // quarters of a target pixel
-	return c << k - ((2 - e) >> 2)
+	e := ((x - c) * wide.num) << k // den-ths of a target pixel
+	return c << k - ((wide.den / 2 - e) >> wide.by)
 }
 
 // The VRAM column target pixel px's middle lies in (wide_px's inverse); it
@@ -97,21 +134,21 @@ wide_px :: #force_inline proc(k: u32, x: i32) -> i32 {
 @(private)
 wide_col :: #force_inline proc(k: u32, px: i32) -> i32 {
 	c := wide_mid()
-	return c + math.floor_div((2 * (px - c << k) + 1) * 2, 3 << k)
+	return c + math.floor_div((2 * (px - c << k) + 1) * (wide.den / 2), wide.num << k)
 }
 
 // Column sx in sixteenths, squeezed.
 @(private)
 wide_sx :: #force_inline proc(sx: i32) -> i32 {
 	c := wide_mid() * 16
-	return c + ((sx - c) * 3) >> 2
+	return c + ((sx - c) * wide.num) >> wide.by
 }
 
 // VRAM column x (in pixels) of the pixel at squeezed column at.
 @(private)
 wide_at :: #force_inline proc(at: f32) -> f32 {
 	c := f32(wide_mid())
-	return c + (at - c) * (4.0 / 3.0)
+	return c + (at - c) * wide_open()
 }
 
 // The target pixels a drawing area's columns x1 ..= x2 take: one reaching a

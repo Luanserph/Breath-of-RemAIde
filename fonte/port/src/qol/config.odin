@@ -459,6 +459,7 @@ boot :: proc() -> bool {
 	// The game's two frame buffers, and the shape the window opens in.
 	render.wide.w, render.wide.h, render.wide.pitch = 320, 240, 256
 	render.wide.on = config.window.widescreen && config.window.detail != .X1
+	render.wide_shape(config.window.ultrawide ? .W21_9 : .W16_9)
 	return true
 }
 
@@ -819,6 +820,8 @@ apply_window_setting :: proc(key, value: string) -> bool {
 		return parse_bool(value, &w.fullscreen)
 	case "pause_unfocused":
 		return parse_bool(value, &w.pause_unfocused)
+	case "ultrawide":
+		return parse_bool(value, &w.ultrawide)
 	case "widescreen":
 		return parse_bool(value, &w.widescreen)
 	case "scale":

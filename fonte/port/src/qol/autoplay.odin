@@ -187,6 +187,8 @@ Op :: enum u8 {
 	Stick,
 	Film,
 	Roll,
+	// Turn the camera as the mouse does, a pixels a vblank from here on.
+	Drag,
 	Goto,
 	Until_Map,
 	Until_Field,
@@ -329,6 +331,7 @@ auto: struct {
 	// TRACE_EVERY vblanks.
 	trace:   bool,
 	steps:   [dynamic]Step,
+	drag:    i32, // `drag`: mouse pixels a vblank
 	at:      int,
 	// Vblanks the current step has run.
 	ticks:   i32,
@@ -513,6 +516,9 @@ parse_step :: proc(line: string) -> (s: Step, ok: bool) {
 		if len(words) > 2 {
 			s.b = num(words, 2) or_return
 		}
+	case "drag":
+		s.op = .Drag
+		s.a = num(words, 1) or_return
 	case "roll":
 		// Begin the clip NAME.mkv in BOF4_DEBUG_DIR, a picture every STEP
 		// presents; with no name, end it.
@@ -716,6 +722,9 @@ autoplay_vblank :: proc() {
 	}
 	auto.ticker += 1
 	host.auto_pad, host.auto_stick = 0, {}
+	if auto.drag != 0 {
+		host.mouse_drag_add({f32(auto.drag), 0})
+	}
 	if auto.stuck > 0 {
 		// Let the snapshot be drawn, then give up.
 		auto.stuck -= 1
@@ -851,6 +860,9 @@ run_step :: proc(s: ^Step) -> bool {
 		return settle(has_control())
 	case .Until_World:
 		return settle(on_world_map())
+	case .Drag:
+		auto.drag = s.a
+		return true
 	case .Roll:
 		core.capture_roll(s.text == "" ? "" : fmt.tprintf("%s/%s.mkv", os.get_env("BOF4_DEBUG_DIR", context.temp_allocator), s.text), u64(s.a), cpu.presents)
 		return true

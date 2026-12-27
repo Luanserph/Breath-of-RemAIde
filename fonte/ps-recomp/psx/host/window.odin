@@ -53,6 +53,8 @@ Window_Options :: struct {
 	// Show 16:9, with more of the scene at the sides (render/wide.odin),
 	// at detail 2 and 4.
 	widescreen:      bool,
+	// And that wider yet, for a 21:9 screen.
+	ultrawide:       bool,
 }
 
 @(private)
@@ -85,6 +87,7 @@ window_apply :: proc(o: Window_Options) -> bool {
 	}
 	render_scale = i32(1) << uint(o.detail)
 	render.wide.on = o.widescreen
+	render.wide_shape(o.ultrawide ? .W21_9 : .W16_9)
 	if sdl.SetRenderDrawBlendMode(host.renderer, .BLEND) != 0 {
 		fmt.eprintln("SDL_SetRenderDrawBlendMode:", sdl.GetError())
 		return false
@@ -303,13 +306,17 @@ vsync_note :: proc() {
 // Width of the picture area in the window's units (WINDOW_H tall): 4:3, or
 // 16:9 in widescreen.
 view_w: i32 = WINDOW_W
-WIDE_W :: WINDOW_H * 16 / 9
+
+wide_w :: proc() -> i32 {
+	w, h := render.wide_aspect()
+	return WINDOW_H * w / h
+}
 
 // Take up widescreen turned on or off: the renderer's units, and the window's
 // shape when it still has the other one's.
 @(private)
 view_fit :: proc() {
-	w := i32(render.wide.on && render.target_count == 2 ? WIDE_W : WINDOW_W)
+	w := i32(render.wide.on && render.target_count == 2 ? wide_w() : WINDOW_W)
 	if w == view_w {
 		return
 	}

@@ -347,3 +347,5 @@ up, fix or open up what it already does.
   (`qol/ember_book.odin`); `skip_black` leaves alone a window drawn over
   whole (`host.cover_whole`); the new menu's icons and portraits come from
   the packs (`render.hd_art_at`).
+- 0.33: `[window] ultrawide` shows 64:27 instead of 16:9 (`render.wide_shape`:
+  the squeeze is num / den everywhere, shaders included).

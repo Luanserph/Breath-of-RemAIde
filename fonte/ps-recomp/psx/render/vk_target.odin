@@ -174,6 +174,7 @@ Vk_Draw_Uni :: struct {
 	cels:  vk.DeviceAddress,
 	texs:  vk.DeviceAddress,
 	tex_heads: vk.DeviceAddress,
+	wide:      [2]i32,
 }
 
 // frame.comp's and bloom.comp's uniforms (shaders/frame_pc.glsl).
@@ -705,6 +706,7 @@ vk_target_submit :: proc() #no_bounds_check {
 		cels = g.cels.addr,
 		texs = vk_texs(),
 		tex_heads = g.tex_heads.addr,
+		wide = {wide.num, wide.den},
 	}
 	push := Vk_Draw_Push {
 		prims     = g.prims.addr,
@@ -1219,8 +1221,8 @@ vk_finish_record :: proc(t: ^Target) {
 	n := min(len(l.parts), FINISH_PARTS)
 	// A target pixel in packet pixels, across and down.
 	unit := 1 / f32(i32(1) << k)
-	across := unit * (gpu.wide ? 4.0 / 3 : 1)
-	left := (f32(wide_mid()) - f32(wide.w) / 2 * (gpu.wide ? 4.0 / 3 : 1)) - f32(gpu.off_x)
+	across := unit * (gpu.wide ? wide_open() : 1)
+	left := (f32(wide_mid()) - f32(wide.w) / 2 * (gpu.wide ? wide_open() : 1)) - f32(gpu.off_x)
 	top := f32(finish.top) - f32(gpu.off_y)
 	parts := ([^]Vk_Finish_Part)(f.parts.ptr)
 	for p, i in l.parts[:n] {

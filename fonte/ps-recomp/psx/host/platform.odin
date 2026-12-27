@@ -251,7 +251,7 @@ platform_init :: proc(title: cstring) -> bool {
 		return false
 	}
 	input_init()
-	view_w = render.wide.on ? WIDE_W : WINDOW_W
+	view_w = render.wide.on ? wide_w() : WINDOW_W
 	open_w, open_h := view_w * 2, i32(WINDOW_H * 2)
 	// WINDOW=<w>x<h>: how large it opens (clips).
 	if size := core.env("WINDOW"); size != "" {

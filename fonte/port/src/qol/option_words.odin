@@ -21,12 +21,12 @@ Option_Chapter :: struct {
 OPTION_CHAPTERS := [?]Option_Chapter {
 	{.Image, "Imagem", "Image", "Como o jogo aparece para você.", "The picture itself: pixels, textures and windows.", 0, 11},
 	{.Light, "Luz e clima", "Light and weather", "O clima de cada lugar.", "Sun, shade, water and the air of each place.", 11, 16},
-	{.Screen, "Tela", "Screen", "Tamanho, nitidez e fluidez.", "Resolution, shape and smoothness.", 27, 9},
-	{.Pad, "Câmera e controles", "Camera and controls", "Do jeito da sua mão.", "How you walk and look around.", 36, 15},
-	{.Equip, "Batalha", "Battle", "O ritmo das lutas e umas ajudinhas.", "Pace and help in a fight.", 51, 14},
-	{.Scale, "Dificuldade", "Difficulty", "Para relaxar ou para sofrer. Você decide.", "Make it lighter, harder, or as the original.", 65, 11},
-	{.Compass, "Exploração", "Exploring", "Menos espera, e coisas que tinham ficado de fora.", "Map, travel, saving and what was restored.", 76, 14},
-	{.Text, "Texto e som", "Text and sound", "Como o jogo fala com você.", "Reading, language and audio.", 90, 6},
+	{.Screen, "Tela", "Screen", "Tamanho, nitidez e fluidez.", "Resolution, shape and smoothness.", 27, 10},
+	{.Pad, "Câmera e controles", "Camera and controls", "Do jeito da sua mão.", "How you walk and look around.", 37, 15},
+	{.Equip, "Batalha", "Battle", "O ritmo das lutas e umas ajudinhas.", "Pace and help in a fight.", 52, 14},
+	{.Scale, "Dificuldade", "Difficulty", "Para relaxar ou para sofrer. Você decide.", "Make it lighter, harder, or as the original.", 66, 11},
+	{.Compass, "Exploração", "Exploring", "Menos espera, e coisas que tinham ficado de fora.", "Map, travel, saving and what was restored.", 77, 14},
+	{.Text, "Texto e som", "Text and sound", "Como o jogo fala com você.", "Reading, language and audio.", 91, 6},
 }
 
 @(private, rodata)
@@ -60,6 +60,7 @@ OPTION_WORDS := [?]Option_Words {
 	{"window.smooth_effects", "Magias suaves", "Soft spells", "Tira o quadriculado das magias transparentes.", "Smooths the see-through textures of spells, blocky in the original."},
 	{"window.fullscreen", "Tela cheia", "Full screen", "O jogo ocupa a tela inteira. F11 faz a mesma coisa, a qualquer hora.", "Uses the whole screen. F11 does the same at any time."},
 	{"window.widescreen", "Tela larga", "Widescreen", "Você enxerga mais dos lados, sem esticar nada. Cenas pintadas para TV antiga continuam no formato delas.", "Shows more of the scenery at the sides, without stretching. Scenes painted for 4:3 keep their shape."},
+	{"window.ultrawide", "Ultrawide 21:9", "Ultrawide 21:9", "Para monitor 21:9. Abre ainda mais os lados do cenário, no campo e na batalha. Precisa da tela larga ligada.", "For 21:9 monitors. Shows even more of the scene at the sides, in the field and in battle. Needs widescreen on."},
 	{"window.detail", "Resolução da cena", "Scene resolution", "x4 é o mais bonito e pede placa de vídeo. Se o jogo engasgar, desça para x2. x1 é o tamanho do PS1.", "x1 is the PS1's. x4 is the sharpest and wants a graphics card. If the game stutters, use x2."},
 	{"window.scale", "Encaixe na janela", "Fit in the window", "Ajustar enche a tela. Inteiro deixa todo pixel do mesmo tamanho, mesmo que sobre uma borda.", "Fit fills the screen. Integer uses exact multiples only, for undistorted pixels."},
 	{"window.filter", "Filtro da imagem", "Picture filter", "Nítido deixa o pixel duro. Suave arredonda na hora de aumentar a imagem.", "Sharp keeps hard pixels. Smooth takes the steps out when enlarging."},

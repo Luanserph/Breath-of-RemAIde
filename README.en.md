@@ -5,7 +5,7 @@
 <p align="center"><b>A fan-made HD-2D remake, built on top of Breath of Fire IV.</b></p>
 
 <p align="center">
-  Version 0.32 · in development · <a href="README.md">Português</a> · <a href="docs/INSTALL.md">Install</a>
+  Version 0.33 · in development · <a href="README.md">Português</a> · <a href="docs/INSTALL.md">Install</a>
 </p>
 
 <p align="center"><img src="docs/img/dragao.webp" alt="The red dragon rises from the magic circle, passes in front of the moon and breathes fire" width="100%"></p>
@@ -31,6 +31,8 @@ This is Worent, home of the Worens and of Cray. The first picture is what the Pl
 7. **The lens.** The party in focus and the rest slightly soft, like a model photographed up close.
 
 Any of these can be turned off. Turn them all off and you are back at the first picture.
+
+Widescreen shows more of the scene instead of stretching the picture, in 16:9 or, on an ultrawide monitor, in 21:9.
 
 ## Walking
 

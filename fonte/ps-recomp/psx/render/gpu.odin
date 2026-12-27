@@ -1046,7 +1046,7 @@ plot :: #force_inline proc($P: typeid, $F: Plot_Flags, ra: ^Raster, m: ^Prim_Mod
 	when P == u32 {
 		if e.st.wide {
 			px = wide_at(f32(x) * t.unit) - f32(e.st.off_x)
-			across *= 4.0 / 3.0
+			across *= wide_open()
 		}
 	}
 	if e.portal != nil && !mask_lets(e.portal, px + across, py + 0.5 * t.unit) {
@@ -1453,7 +1453,7 @@ texels_cell :: proc(read: ^Texels_Read, v0, v1, v2: Vertex) {
 // What only tri_rows needs of a set-up triangle (the host GPU works these
 // out itself): attribute steps, the sample point move, and the u, v ranges.
 @(private)
-tri_steps :: proc(tri: ^Tri, m: ^Prim_Mode, step: i32, wide: bool) #no_bounds_check {
+tri_steps :: proc(tri: ^Tri, m: ^Prim_Mode, step: i32, squeezed: bool) #no_bounds_check {
 	v0, v1, v2, area := tri.v0, tri.v1, tri.v2, tri.area
 	d0, d1, d2 := tri.d0, tri.d1, tri.d2
 	// Attribute change per pixel to the right, for the attributes tri_rows
@@ -1473,9 +1473,9 @@ tri_steps :: proc(tri: ^Tri, m: ^Prim_Mode, step: i32, wide: bool) #no_bounds_ch
 	// around its corner: a sprite's last texel column then covers its last
 	// VRAM pixel whichever way u runs, instead of half of them rounding onto
 	// the texel past the edge (lines around sprites). ao* are the weights'
-	// change for that move. Half a VRAM pixel is 3/4 of that squeezed.
+	// change for that move. Half a VRAM pixel is less squeezed.
 	o := i64(step / 2 - gte.SUB_PIXEL / 2)
-	ox := wide ? i64(step / 2 - gte.SUB_PIXEL * 3 / 8) : o
+	ox := squeezed ? i64(step / 2 - (gte.SUB_PIXEL / 2 * wide.num) >> wide.by) : o
 	tri.ao0 = o * i64(v2.sx - v1.sx) - ox * i64(v2.sy - v1.sy)
 	tri.ao1 = o * i64(v0.sx - v2.sx) - ox * i64(v0.sy - v2.sy)
 	tri.ao2 = o * i64(v1.sx - v0.sx) - ox * i64(v1.sy - v0.sy)

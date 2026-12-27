@@ -65,7 +65,8 @@ photo_show :: proc(save: string) -> (saved: bool) {
 	if save != "" {
 		if frame_wide() {
 			// Squeezed in the target (render/wide.odin): stretched back.
-			w := fh * 16 / 9
+			aw, ah := render.wide_aspect()
+			w := fh * aw / ah
 			saved = core.png_write(save, frame_rgb(photo_stretch(px, fw, fh, w)), int(w), int(fh), 3)
 		} else {
 			saved = core.png_write(save, frame_rgb(px), int(fw), int(fh), 3)

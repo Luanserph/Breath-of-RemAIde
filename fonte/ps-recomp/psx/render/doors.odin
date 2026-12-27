@@ -191,7 +191,7 @@ picture_rows :: proc($P: typeid, t: ^Target, p: ^Lay, door: u8, outside: Maybe(u
 	off := f32(gpu.off_x)
 	left := f32(x0) / scale
 	if wide {
-		step *= 4.0 / 3.0
+		step *= wide_open()
 		left = wide_at(left + off) - off
 	}
 	for y in y0 ..= y1 {
@@ -217,7 +217,7 @@ picture_rows :: proc($P: typeid, t: ^Target, p: ^Lay, door: u8, outside: Maybe(u
 				}
 				fx := from.x / from.z
 				if wide {
-					fx = (fx + off - f32(wide_mid())) * 0.75 + f32(wide_mid()) - off
+					fx = (fx + off - f32(wide_mid())) * wide_squeeze() + f32(wide_mid()) - off
 				}
 				px = i32(fx * scale + 0.5)
 				py = i32(from.y / from.z * scale + 0.5)

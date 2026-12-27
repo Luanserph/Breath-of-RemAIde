@@ -126,8 +126,8 @@ echo_changed :: #force_inline proc(x, y, w, h: i32) {
 
 // Target pixels an echo off VRAM pixels away lies from its place.
 @(private)
-echo_step :: #force_inline proc(off: [2]i32, k: u32, wide: bool) -> [2]i32 {
-	return {wide ? ((off.x * 3) << k + 2) >> 2 : off.x << k, off.y << k}
+echo_step :: #force_inline proc(off: [2]i32, k: u32, squeezed: bool) -> [2]i32 {
+	return {squeezed ? ((off.x * wide.num) << k + wide.den / 2) >> wide.by : off.x << k, off.y << k}
 }
 
 // The copy's pixel at target pixel x, y, its edge's past it.

@@ -361,8 +361,9 @@ void hd_main(Prim P, int fl) {
 	vec2 st = vec2(1.0 / n);
 	if ((fl & F_WIDE) != 0) {
 		float c = float(P.c.x);
-		at.x = c + (at.x - c) * (4.0 / 3.0);
-		st.x *= 4.0 / 3.0;
+		float w = float(pc.u.wide.y) / float(pc.u.wide.x);
+		at.x = c + (at.x - c) * w;
+		st.x *= w;
 	}
 	vec2 tx = (at - P.z.xy) * P.z.zw;
 	vec2 f = P.z.zw * st * 0.25;
@@ -451,7 +452,7 @@ void main() {
 		}
 		int64_t area = edge(p0, p1, int64_t(p2.x), int64_t(p2.y));
 		int64_t o = int64_t(st / 2 - 8);
-		int64_t ox = int64_t(st / 2 - ((fl & F_WIDE) != 0 ? 6 : 8));
+		int64_t ox = int64_t(st / 2 - ((fl & F_WIDE) != 0 ? 8 * pc.u.wide.x / pc.u.wide.y : 8));
 		int64_t a0 = w0 + o * int64_t(p2.x - p1.x) - ox * int64_t(p2.y - p1.y);
 		int64_t a1 = w1 + o * int64_t(p0.x - p2.x) - ox * int64_t(p0.y - p2.y);
 		int64_t a2 = w2 + o * int64_t(p1.x - p0.x) - ox * int64_t(p1.y - p0.y);
@@ -595,8 +596,8 @@ void main() {
 		int col = x >> k;
 		if ((fl & F_WIDE) != 0) {
 			// wide_col, with the division kept from below 0.
-			int n = 3 << k;
-			col = P.c.x + (((x - (P.c.x << k)) * 2 + 1) * 2 + n * 1024) / n - 1024;
+			int n = pc.u.wide.x << k;
+			col = P.c.x + (((x - (P.c.x << k)) * 2 + 1) * (pc.u.wide.y / 2) + n * 1024) / n - 1024;
 		}
 		u = P.a.z + (col - P.a.x) * du;
 		v = P.a.w + ((y >> k) - P.a.y) * dv;
@@ -617,8 +618,8 @@ void main() {
 	float across = 0.5 * unit;
 	if ((fl & F_WIDE) != 0) {
 		// wide_at.
-		sx = (float(x) * unit * 4.0 - float(P.h.y)) / 3.0;
-		across *= 4.0 / 3.0;
+		sx = (float(x) * unit * float(pc.u.wide.y) - float(P.h.y)) / float(pc.u.wide.x);
+		across *= float(pc.u.wide.y) / float(pc.u.wide.x);
 	}
 	if (P.h.w >= 0 && !portal_lets(P.h.w, vec2(sx + across, sy + 0.5 * unit))) {
 		discard;

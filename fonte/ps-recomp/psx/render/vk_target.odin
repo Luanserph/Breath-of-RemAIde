@@ -1111,6 +1111,7 @@ Vk_Finish_Uni :: struct {
 	grade:                        [4][4]i32,
 	haze, drift, wet, flash:      [4]f32,
 	flash_col, mirror:            [4]f32,
+	shade:                        [4]f32,
 }
 
 // Bloom's halvings.
@@ -1245,6 +1246,10 @@ vk_finish_record :: proc(t: ^Target) {
 		flash_col = {l.flash_light.x, l.flash_light.y, l.flash_light.z, l.water_leveled ? l.water_level : -1e9},
 		mirror  = {l.water_sky.x, l.water_sky.y, l.water_sky.z, l.water},
 	}
+	for row, i in l.rot {
+		u.shade[i] = row.x * l.sun.x + row.y * l.sun.y + row.z * l.sun.z
+	}
+	u.shade.w = l.shade
 	if grade.on && cpu.vblanks() - grade.stamp <= GRADE_VBLANKS {
 		for j in 0 ..< 3 {
 			u.grade[j] = {grade.m[0][j], grade.m[1][j], grade.m[2][j], 0}

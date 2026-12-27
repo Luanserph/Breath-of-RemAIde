@@ -390,6 +390,9 @@ finish_look :: proc(l: ^render.Finish_Look) -> bool {
 	if config.window_ambient_occlusion {
 		l.ao, l.reach = 0.62, 72
 	}
+	if config.window_cast_shadows {
+		l.shade = 0.62 * open * (1 - 0.7 * night)
+	}
 	if fall > 0.3 && !fight {
 		// By night the party carries a light.
 		l.lamp = {0, 0, v.focus}
@@ -443,6 +446,7 @@ finish_look :: proc(l: ^render.Finish_Look) -> bool {
 		l.shafts *= 1 - 0.85 * k
 		l.dapple *= 1 - k
 		l.clouds *= 1 - 0.7 * k
+		l.shade *= 1 - 0.8 * k
 		l.day *= linalg.lerp([3]f32{1, 1, 1}, [3]f32{0.70, 0.78, 0.88}, [3]f32{k, k, k} * (snow > rain ? 0.35 : 1))
 	}
 	if config.window_water {

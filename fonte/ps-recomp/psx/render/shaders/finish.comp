@@ -5,7 +5,8 @@
 // HD-2D. One stage a dispatch (pc.stage):
 //
 //  0 depth: the depth buffer's view depths, 0 where none; clears the splats
-//  1 ao: how much stands close round each point, at half size
+//  1 ao: how much stands close round each point, at half size, and what the
+//    scenery hides from the sun
 //  2 ao blurred, keeping to one surface (pc.level 0 across, 1 down)
 //  3 shafts: light through the air, marched from the lens, at quarter size
 //  4 splat: a particle a workgroup, added into three channels and how much
@@ -44,6 +45,7 @@ layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer Un
 	vec4 flash;  // a flash's middle and reach (target pixels)
 	vec4 flash_col; // its light, and the water's level (far below 0 none)
 	vec4 mirror; // the sky water mirrors, and how much of it
+	vec4 shade;  // toward the sun (view), and how dark the scenery's shadow
 };
 layout(push_constant) uniform Push {
 	U src;
@@ -431,6 +433,37 @@ void crack_stage() {
 	pc.depth.v[i] = max(raw_depth(I - ivec2(l, 0)), raw_depth(I + ivec2(r, 0)));
 }
 
+// The two shades of a point in one number.
+float both(float o, float s) { return floor(clamp(o, 0.0, 1.0) * 255.0) + clamp(s, 0.0, 1.0) * 0.996; }
+vec2 apart(float v) { return vec2(floor(v) / 255.0, fract(v) / 0.996); }
+
+// How much of the sun what stands in the picture keeps from pixel p, whose
+// view point is c: looked for along the way to it.
+float hidden_sun(vec3 c) {
+	const int STEPS = 26;
+	const float FAR = 420.0;
+	float j = hash(I * 3 + 11);
+	for (int i = 0; i < STEPS; i++) {
+		float k = (float(i) + 0.35 + 0.65 * j) / float(STEPS);
+		float t = FAR * k * sqrt(k) + 5.0;
+		vec3 q = c + pc.u.shade.xyz * t;
+		if (q.z < 40.0) {
+			break;
+		}
+		vec2 s = q.xy * pc.u.lens.x / q.z + pc.u.lens.yz;
+		ivec2 at = ivec2((s.x - pc.u.to_xy.y) / pc.u.to_xy.x, (s.y - pc.u.to_xy.w) / pc.u.to_xy.z);
+		if (any(lessThan(at, ivec2(0))) || at.x >= W || at.y >= HH) {
+			break;
+		}
+		float z = depth_at(at), over = q.z - z;
+		// (People cast their own: port/src/qol/shadows.odin.)
+		if (z > 0.0 && over > 7.0 + 0.03 * t && over < 70.0 + 0.55 * t && (src_at(at) & 0x01000000u) == 0u) {
+			return 1.0 - smoothstep(0.55, 1.0, k);
+		}
+	}
+	return 0.0;
+}
+
 void ao_stage() {
 	int w = W / 2;
 	ivec2 p = I * 2;
@@ -465,21 +498,24 @@ void ao_stage() {
 		}
 		o = clamp(o / 12.0 * 2.6, 0.0, 1.0);
 	}
-	pc.ao.v[I.y * w + I.x] = o;
+	float s = z > 0.0 && pc.u.misc.w != 0 && pc.u.shade.w > 0.0 ? hidden_sun(view_at(vec2(p) + 0.5, z)) : 0.0;
+	pc.ao.v[I.y * w + I.x] = both(o, s);
 }
 
 void ao_blur() {
 	int w = W / 2, h = HH / 2, off = w * h;
 	ivec2 d = pc.level == 0 ? ivec2(1, 0) : ivec2(0, 1);
 	int from = pc.level == 0 ? 0 : off, to = pc.level == 0 ? off : 0;
-	float z = depth_at(I * 2), s = 0.0, t = 0.0;
+	float z = depth_at(I * 2), t = 0.0;
+	vec2 s = vec2(0.0);
 	for (int i = -3; i <= 3; i++) {
 		ivec2 q = clamp(I + d * i, ivec2(0), ivec2(w, h) - 1);
 		float k = exp(-float(i * i) * 0.16) * (abs(depth_at(q * 2) - z) < 0.03 * z + 6.0 ? 1.0 : 0.02);
-		s += pc.ao.v[from + q.y * w + q.x] * k;
+		s += apart(pc.ao.v[from + q.y * w + q.x]) * k;
 		t += k;
 	}
-	pc.ao.v[to + I.y * w + I.x] = s / t;
+	s /= t;
+	pc.ao.v[to + I.y * w + I.x] = both(s.x, s.y);
 }
 
 void shaft_stage() {
@@ -570,13 +606,13 @@ void splat() {
 	}
 }
 
-float ao_get(vec2 p) {
+vec2 ao_get(vec2 p) {
 	int w = W / 2, h = HH / 2;
 	vec2 q = p * 0.5 - 0.5;
 	ivec2 i = ivec2(floor(q));
 	vec2 f = q - vec2(i);
 	ivec2 a = clamp(i, ivec2(0), ivec2(w, h) - 1), b = clamp(i + 1, ivec2(0), ivec2(w, h) - 1);
-	return mix(mix(pc.ao.v[a.y * w + a.x], pc.ao.v[a.y * w + b.x], f.x), mix(pc.ao.v[b.y * w + a.x], pc.ao.v[b.y * w + b.x], f.x), f.y);
+	return mix(mix(apart(pc.ao.v[a.y * w + a.x]), apart(pc.ao.v[a.y * w + b.x]), f.x), mix(apart(pc.ao.v[b.y * w + a.x]), apart(pc.ao.v[b.y * w + b.x]), f.x), f.y);
 }
 // Buffer b's w x h picture (from pixel `off`) at p of a picture `s` times
 // its size, bilinear.
@@ -598,9 +634,11 @@ void light_stage() {
 		if (pc.u.mirror.w > 0.0 && is_water(I)) {
 			c = water(I, z, c);
 		} else if (pc.u.look.x > 0.0) {
-			float o = ao_get(p) * pc.u.look.x;
+			vec2 both_ = ao_get(p);
+			float o = both_.x * pc.u.look.x;
 			// Shade keeps some colour: dark brown, not grey.
 			c *= pow(vec3(1.0 - o), vec3(0.9, 1.0, 1.08));
+			c *= mix(vec3(1.0), vec3(0.36, 0.43, 0.60), both_.y * pc.u.shade.w);
 		}
 		if (pc.u.sun_col.w > 0.0) {
 			float s = sunlit(to_world(view_at(p, z)));

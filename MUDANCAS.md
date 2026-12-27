@@ -2,6 +2,11 @@
 
 O que o Breath of Embers foi acrescentando ao [bof4-recomp](https://github.com/plaught-armor/bof4-recomp), da versão mais nova para a mais antiga. O detalhe técnico fica em [`fonte/docs/port-changes.md`](fonte/docs/port-changes.md).
 
+## 0.24
+
+- Casas, árvores, muros e pontes agora fazem sombra de verdade no chão e uns nos outros, seguindo o sol do lugar. À noite, na chuva e na neve a sombra enfraquece. Dentro de casa nada muda.
+- O retrato do cachorro que ensina combos sumia da caixa de fala em alguns lugares, como em Wyndia. Corrigido.
+
 ## 0.23
 
 - Launcher novo: confere o disco, baixa o que falta, monta, atualiza e abre o jogo.

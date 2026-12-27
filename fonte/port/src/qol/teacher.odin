@@ -183,6 +183,7 @@ teacher: struct {
 	message_text: cpu.Func_Proc,
 	spawn:        cpu.Func_Proc,
 	field:        cpu.Func_Proc,
+	event:        cpu.Func_Proc,
 	dog:          Dog,
 }
 
@@ -191,6 +192,7 @@ teacher_init :: proc() -> bool {
 	teacher.message_text = cpu.hook(MESSAGE_TEXT, message_text) or_return
 	teacher.spawn = hook_field(SPAWN, spawn) or_return
 	teacher.field = hook_game_mode(MODE_FIELD, field_tick) or_return
+	teacher.event = hook_game_mode(MODE_EVENT, event_tick) or_return
 	return true
 }
 
@@ -414,17 +416,22 @@ sheet_at :: proc(s: Stop, slot: u32) -> (x, y, clut_x, clut_y: i32) {
 	return i32(s.page) * 64, i32(s.v), clut % 16 * 16, 496 + clut / 16
 }
 
-// On an added stop, hold the dog still and keep his sheet, CLUT and
-// portrait in VRAM: a menu or the game may have written over them since he
-// was added.
 @(private = "file")
-field_tick :: proc() {
-	teacher.field()
-	s, ok := added_stop()
-	if !ok || cpu.lhu(GAME_MODE) != GAME_MODE_FIELD || teacher.dog.state != .Read {
-		return
+MODE_EVENT :: 0x8018e7c4 // GAME.EMI handler of game mode 4, a talk or scene
+
+// While he talks, keep his portrait: some towns clear its CLUT row as the
+// talk starts.
+@(private = "file")
+event_tick :: proc() {
+	teacher.event()
+	if _, ok := added_stop(); ok && teacher.dog.state == .Read {
+		face_hold()
 	}
-	dog_hold()
+}
+
+// Keep the portrait's texels and CLUT in VRAM.
+@(private = "file")
+face_hold :: proc() {
 	face := &teacher.dog.face
 	for y in 0 ..< FACE_H {
 		for h in 0 ..< FACE_HALFWORDS {
@@ -439,6 +446,20 @@ field_tick :: proc() {
 			render.vram_put(i32(FACE_CLUT_X + c), FACE_CLUT_Y, face.clut[c])
 		}
 	}
+}
+
+// On an added stop, hold the dog still and keep his sheet, CLUT and
+// portrait in VRAM: a menu or the game may have written over them since he
+// was added.
+@(private = "file")
+field_tick :: proc() {
+	teacher.field()
+	s, ok := added_stop()
+	if !ok || cpu.lhu(GAME_MODE) != GAME_MODE_FIELD || teacher.dog.state != .Read {
+		return
+	}
+	dog_hold()
+	face_hold()
 	for i in 0 ..< min(cpu.lw(SPRITE_TABLE), TABLE_MAX) {
 		entry := SPRITE_TABLE + 4 + i * 8
 		if cpu.lhu(entry) == DOG_SPRITE && cpu.lhu(entry + 4) == u32(s.page) | u32(s.v) << 8 {

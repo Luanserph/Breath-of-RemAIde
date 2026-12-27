@@ -65,6 +65,8 @@ Finish_Look :: struct {
 	tilt:            f32,
 	// Shade where things meet: strength and reach (view units).
 	ao, reach:       f32,
+	// How dark the shadow is that the scenery casts, away from the sun.
+	shade:           f32,
 	// Glow of bright things: strength, and from what brightness.
 	bloom, bright:   f32,
 	vignette, grain: f32,

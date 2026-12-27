@@ -5,7 +5,7 @@
 <p align="center"><b>A fan-made HD-2D remake, built on top of Breath of Fire IV.</b></p>
 
 <p align="center">
-  Version 0.20 · in development · <a href="README.md">Português</a> · <a href="docs/INSTALL.md">Install</a>
+  Version 0.21 · in development · <a href="README.md">Português</a> · <a href="docs/INSTALL.md">Install</a>
 </p>
 
 <p align="center"><img src="docs/img/dragao.webp" alt="The red dragon rises from the magic circle, passes in front of the moon and breathes fire" width="100%"></p>
@@ -96,6 +96,10 @@ The title screen got a watercolour of a leaf dragon. Inside, windows, letters, n
 
 <p align="center"><img src="docs/img/menu.png" alt="The camp menu, before and after" width="100%"></p>
 
+<p align="center"><img src="docs/img/hud.jpg" alt="The battle menu in its three looks: Classic, Night and Clear" width="100%"></p>
+
+The look of the windows can be changed in the middle of the game. Classic is the paper it always had, and still the default.
+
 ## What went wrong along the way
 
 - **The canyon with holes.** With a free camera, white holes showed up in the canyon floor, on the way down after the desert. The original scenery has gaps between the ramps and the walls, but the fixed camera never passed by them. We filled them with dust and shade.
@@ -108,6 +112,8 @@ The title screen got a watercolour of a leaf dragon. Inside, windows, letters, n
 The base is [bof4-recomp](https://github.com/plaught-armor/bof4-recomp), by plaught-armor, which turns the PS1 game's code into a native PC program. The technical foundation, the third-person camera and many of the comfort options come from it. Breath of Embers is the layer on top.
 
 Yes, there is AI in this, and I would rather say it plainly. I direct: I play, point at what looks off, and say what has to stay as it was. [Claude](https://claude.com) writes the code, tests it and shows me. The enlarged textures also go through a neural network, and are then corrected so that, shrunk back to the old size, they give the original drawing again. The judgement is mine, and so is the love.
+
+The new code is in [`codigo/`](codigo), split by what it does: `jogo` (battle, camera, weather, menus), `desenho` (characters, scenery, water), `janela` (screen, movie, run log) and `shaders`. What changes files of the original project stays in [`patches/`](patches), which is what the installer applies.
 
 For testing, the game has its own panel (F10) that goes to any map, starts any battle and turns each effect on or off.
 

@@ -2,6 +2,18 @@
 
 O que o Breath of Embers foi acrescentando ao [bof4-recomp](https://github.com/plaught-armor/bof4-recomp), da versão mais nova para a mais antiga. O detalhe técnico fica em `docs/port-changes.md`, dentro do código depois de aplicado o `patches/jogo.patch`.
 
+## 0.21
+
+Três estilos de janela para escolher: Clássico, Noturno e Limpo. Fica em F10 > Visual. O desenho é o mesmo, só o papel muda de cor, e as letras acompanham. O número de HP também ficou mais claro, porque sumia em cima da areia.
+
+A Nina voltou a ter olhos. Eles usam o mesmo preto da sombra do chão, e o programa tirava os dois. Valia para qualquer lutador com olhos dessa cor.
+
+Na 0.20 eu limitei demais o tempo para redesenhar os personagens, e alguém podia piscar para o desenho antigo no meio de um golpe. Consertado.
+
+O chão das cenas de dragão, que pulsa em roxo, nunca aparecia em HD: as cores mudam a cada quadro e a textura nova não reconhecia a antiga. Agora a cor vem do jogo e o traço vem da textura nova. Serve para tudo que brilha e pulsa.
+
+Neste repositório, o código passou a existir em arquivos de verdade, na pasta `codigo`, e os GIFs de caminhada e batalha foram regravados na velocidade certa.
+
 ## 0.20
 
 Entrar em batalha parava a tela por quase meio segundo, e a culpa era nossa: a cada luta o programa redesenhava todos os personagens de uma vez, e só a conta do volume (a luz que arredonda o desenho) comia 375 ms. A conta foi refeita e agora cada quadro redesenha só um pouco.

@@ -5,7 +5,7 @@
 <p align="center"><b>Um remake HD-2D de fã, feito em cima de Breath of Fire IV.</b></p>
 
 <p align="center">
-  Versão 0.20 · em desenvolvimento · <a href="README.en.md">English</a> · <a href="docs/INSTALAR.md">Instalar</a> · <a href="MUDANCAS.md">Diário de mudanças</a>
+  Versão 0.21 · em desenvolvimento · <a href="README.en.md">English</a> · <a href="docs/INSTALAR.md">Instalar</a> · <a href="MUDANCAS.md">Diário de mudanças</a>
 </p>
 
 <p align="center"><img src="docs/img/dragao.webp" alt="O dragão vermelho nasce do círculo mágico, passa na frente da lua e cospe fogo" width="100%"></p>
@@ -96,6 +96,10 @@ A tela de título ganhou uma aquarela com um dragão de folhas. Por dentro, jane
 
 <p align="center"><img src="docs/img/menu.png" alt="Menu do acampamento, antes e depois" width="100%"></p>
 
+<p align="center"><img src="docs/img/hud.jpg" alt="O menu de batalha nos três estilos: Clássico, Noturno e Limpo" width="100%"></p>
+
+Quem quiser mudar de ares troca o estilo das janelas no meio do jogo. O Clássico é o papel de sempre e continua sendo o padrão.
+
 ## O que deu errado no caminho
 
 Algumas histórias, porque o resultado sozinho não conta como foi:
@@ -103,6 +107,7 @@ Algumas histórias, porque o resultado sozinho não conta como foi:
 - **O cânion furado.** Com a câmera livre apareceram buracos brancos no chão do cânion, na descida depois do deserto. Não era erro nosso: o cenário original tem frestas entre as rampas e as paredes, só que a câmera fixa nunca passava por ali. Tapamos com poeira e sombra.
 - **A mata que virou lago.** Numa floresta apareceram losangos azulados debaixo das árvores. O programa ainda media a altura da água pelo mapa anterior e achava que a grama estava no fundo de um lago.
 - **O círculo que não fechava.** Quando o grupo troca de mapa, um círculo preto se fecha em volta dele. Na tela larga sobrava paisagem nos cantos. E às vezes faltava uma fatia, porque o programa confundia um canto do círculo com uma pedra do cenário.
+- **A Nina sem olhos.** Os olhos dela são pintados com o mesmo preto que o jogo usa na sombra do chão. Ao suavizar a sombra, o programa levou os olhos junto, e dava para ver o cenário através do rosto. Ficou assim por várias versões até eu reparar num GIF desta página.
 - **O moinho cortado.** Em tela larga, o céu pintado atrás do moinho acabava antes da tela. Quem desenhou em 2000 não tinha como saber que alguém ia olhar para o lado.
 
 A lista completa está no [diário de mudanças](MUDANCAS.md).
@@ -112,6 +117,8 @@ A lista completa está no [diário de mudanças](MUDANCAS.md).
 A base é o [bof4-recomp](https://github.com/plaught-armor/bof4-recomp), do plaught-armor, que transforma o código do jogo de PS1 em um programa nativo de PC. Dele vêm a fundação técnica, a câmera em terceira pessoa e muitas das opções de conforto. O Breath of Embers é a camada de cima.
 
 Sim, tem IA nisto, e prefiro dizer com todas as letras. Eu dirijo: jogo, aponto o que está estranho, digo o que tem que ficar como era. O [Claude](https://claude.com) escreve o código, testa e me mostra. As texturas ampliadas também passam por uma rede neural, e depois são corrigidas para que, reduzidas ao tamanho antigo, voltem a dar o desenho original. O critério é meu, e o carinho também.
+
+O código novo está em [`codigo/`](codigo), dividido pelo que faz: `jogo` (batalha, câmera, clima, menus), `desenho` (personagens, cenário, água), `janela` (tela, filme, registro) e `shaders`. O que altera arquivos do projeto original fica nos [`patches/`](patches), que são o que o instalador aplica.
 
 Para testar, o jogo tem um painel próprio (F10), que vai para qualquer mapa, começa qualquer batalha e liga ou desliga cada efeito.
 

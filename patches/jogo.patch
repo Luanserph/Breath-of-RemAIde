@@ -1,5 +1,5 @@
 diff --git a/docs/port-changes.md b/docs/port-changes.md
-index 8ca7917..19d608e 100644
+index 8ca7917..1d2857a 100644
 --- a/docs/port-changes.md
 +++ b/docs/port-changes.md
 @@ -24,14 +24,28 @@ up, fix or open up what it already does.
@@ -124,7 +124,7 @@ index 8ca7917..19d608e 100644
  ## Field
  
  - **Third-person camera** *(not a game feature)*: the game's own height
-@@ -162,8 +261,40 @@ up, fix or open up what it already does.
+@@ -162,8 +261,45 @@ up, fix or open up what it already does.
  - Skip black: full speed while the screen is all black.
  - Movies and streamed audio keep their normal pace.
  
@@ -160,6 +160,11 @@ index 8ca7917..19d608e 100644
 +  `BOF4_IN_STEP=1` waits for each, to check one way against the other.
 +- Redrawing sprites takes at most 5 ms of a vblank (`sprite_hd.odin`), and the
 +  camp's menus and the shops get no in-between pictures (`tween.odin`).
++- The windows have three looks (`[window] hud`, `render/hd_skin.odin`), dyed from
++  one set of art.
++- A texture page known under another palette takes its colours from the game and
++  its lines from the art (`map_tinted` in `shaders/hi_draw.glsl`): what glows and
++  pulses is in high resolution too.
 +- `registro.txt` (`host/record_log.odin`): each run's pace, slow pictures, where
 +  their time went, and what the game was doing if it stopped or fell.
  - `BOF4_DEBUG_DIR` input recording and F12 snapshots (picture, RAM, VRAM);
@@ -1130,7 +1135,7 @@ index 0000000..1ecdd68
 +	return room || open < 0.5 ? .Room : green > 0.5 ? .Woods : .Dirt
 +}
 diff --git a/port/src/qol/autoplay.odin b/port/src/qol/autoplay.odin
-index b3e15fc..2662d72 100644
+index b3e15fc..65bbc86 100644
 --- a/port/src/qol/autoplay.odin
 +++ b/port/src/qol/autoplay.odin
 @@ -69,6 +69,8 @@
@@ -1150,7 +1155,12 @@ index b3e15fc..2662d72 100644
  
  import "ps:core"
  
-@@ -184,6 +187,7 @@ Op :: enum u8 {
+@@ -180,10 +183,12 @@ Op :: enum u8 {
+ 	Wait,
+ 	Press,
+ 	Stick,
++	Film,
+ 	Goto,
  	Until_Map,
  	Until_Field,
  	Until_World,
@@ -1158,7 +1168,7 @@ index b3e15fc..2662d72 100644
  	Log,
  	Poke,
  	Point,
-@@ -200,6 +204,13 @@ Op :: enum u8 {
+@@ -200,6 +205,13 @@ Op :: enum u8 {
  	Doors,
  	Clock,
  	Boss,
@@ -1172,7 +1182,21 @@ index b3e15fc..2662d72 100644
  }
  
  @(private = "file")
-@@ -515,6 +526,11 @@ parse_step :: proc(line: string) -> (s: Step, ok: bool) {
+@@ -495,6 +507,13 @@ parse_step :: proc(line: string) -> (s: Step, ok: bool) {
+ 		if len(words) > 2 {
+ 			s.b = num(words, 2) or_return
+ 		}
++	case "film":
++		// Walk ANG for N vblanks with a snapshot every STEP of them, the
++		// stick held all along.
++		s.op = .Film
++		s.a = num(words, 1) or_return
++		s.b = num(words, 2) or_return
++		s.args[0] = num(words, 3) or_return
+ 	case "stick":
+ 		s.op = .Stick
+ 		s.a = num(words, 1) or_return
+@@ -515,6 +534,11 @@ parse_step :: proc(line: string) -> (s: Step, ok: bool) {
  			s.op = .Until_Field
  		case "world":
  			s.op = .Until_World
@@ -1184,7 +1208,7 @@ index b3e15fc..2662d72 100644
  		case:
  			return
  		}
-@@ -587,6 +603,53 @@ parse_step :: proc(line: string) -> (s: Step, ok: bool) {
+@@ -587,6 +611,53 @@ parse_step :: proc(line: string) -> (s: Step, ok: bool) {
  		if s.a < 1 || s.a > BOSS_FILES {
  			return
  		}
@@ -1238,7 +1262,7 @@ index b3e15fc..2662d72 100644
  	case "quit":
  		s.op = .Quit
  	case:
-@@ -602,7 +665,7 @@ autoplay_vblank :: proc() {
+@@ -602,7 +673,7 @@ autoplay_vblank :: proc() {
  		return
  	}
  	if auto.cheat {
@@ -1247,7 +1271,7 @@ index b3e15fc..2662d72 100644
  	}
  	// A replay (BOF4_REPLAY) leading up to the script plays out untouched.
  	if len(auto.steps) == 0 || host.host_presents() <= host.replay_end {
-@@ -681,6 +744,15 @@ autoplay_vblank :: proc() {
+@@ -681,6 +752,15 @@ autoplay_vblank :: proc() {
  	}
  }
  
@@ -1263,7 +1287,20 @@ index b3e15fc..2662d72 100644
  @(private = "file")
  trace_line :: proc(step: Step) {
  	obj := leader_obj()
-@@ -733,8 +805,10 @@ run_step :: proc(s: ^Step) -> bool {
+@@ -717,6 +797,12 @@ run_step :: proc(s: ^Step) -> bool {
+ 	case .Stick:
+ 		steer(f64(s.a))
+ 		return auto.ticks >= s.b
++	case .Film:
++		steer(f64(s.a))
++		if auto.ticks % s.args[0] == 0 {
++			host.snapshot_now()
++		}
++		return auto.ticks >= s.b
+ 	case .Goto:
+ 		// An exit tile is reached when the map or section changes.
+ 		place := [3]u32{cpu.lhu(MAP_ID), cpu.lbu(MAP_SECTION), 0}
+@@ -733,8 +819,10 @@ run_step :: proc(s: ^Step) -> bool {
  	case .Log:
  		pos := leader_obj() + OBJ_POS
  		x, z := (i32(cpu.lw(pos)) + 0x8000) >> 16, (i32(cpu.lw(pos + 8)) + 0x8000) >> 16
@@ -1275,7 +1312,7 @@ index b3e15fc..2662d72 100644
  	case .Poke:
  		cpu.sb(u32(s.a), u32(s.b))
  		fmt.eprintfln("autoplay: poke %08x = %d", u32(s.a), s.b)
-@@ -777,6 +851,51 @@ run_step :: proc(s: ^Step) -> bool {
+@@ -777,6 +865,51 @@ run_step :: proc(s: ^Step) -> bool {
  	case .Boss:
  		auto.boss = u32(s.a)
  		return true
@@ -1327,7 +1364,7 @@ index b3e15fc..2662d72 100644
  	case .Quit:
  		fmt.eprintfln("autoplay: done at present %d", host.host_presents())
  		cpu.ram_dump_env()
-@@ -1204,13 +1323,13 @@ talk_stair :: proc(leader: [2]i32) -> (stair: [3]i32, ok: bool) {
+@@ -1204,13 +1337,13 @@ talk_stair :: proc(leader: [2]i32) -> (stair: [3]i32, ok: bool) {
  }
  
  // Whether NPC slot i is in use on the leader's layer.
@@ -1343,7 +1380,7 @@ index b3e15fc..2662d72 100644
  npc_tile :: proc(i: u32) -> [2]i32 {
  	pos := NPCS + i * NPC_SIZE + OBJ_POS
  	return {(i32(cpu.lw(pos)) + 0x8000) >> 16, (i32(cpu.lw(pos + 8)) + 0x8000) >> 16}
-@@ -1463,7 +1582,7 @@ cancel_button :: proc() -> u16 {
+@@ -1463,7 +1596,7 @@ cancel_button :: proc() -> u16 {
  	return host.PAD_TRIANGLE
  }
  
@@ -1352,7 +1389,7 @@ index b3e15fc..2662d72 100644
  has_control :: proc() -> bool {
  	if cpu.lw(SLOT_ENGINE) != FLD_MAIN_ID || cpu.lhu(GAME_MODE) != MODE_FIELD {
  		return false
-@@ -1479,7 +1598,7 @@ on_world_map :: proc() -> bool {
+@@ -1479,7 +1612,7 @@ on_world_map :: proc() -> bool {
  }
  
  // Push the left stick toward world angle `degrees`.
@@ -1361,7 +1398,7 @@ index b3e15fc..2662d72 100644
  steer :: proc(degrees: f64) {
  	yaw := f64(cpu.lhu(CAMERA_YAW)) * 360.0 / 4096
  	a := math.to_radians(degrees - yaw)
-@@ -1712,13 +1831,16 @@ distances :: proc(g: Grid, x, z: i32) {
+@@ -1712,13 +1845,16 @@ distances :: proc(g: Grid, x, z: i32) {
  // BOF4_CHEAT=hp: hits on the party do no damage.
  @(private)
  autoplay_party_unhurt :: proc() -> bool {
@@ -1381,7 +1418,7 @@ index b3e15fc..2662d72 100644
  	battle := cpu.lhu(GAME_MODE) == MODE_BATTLE
  	if !battle {
  		auto.fighters = {}
-@@ -1742,7 +1864,7 @@ cheat :: proc() {
+@@ -1742,7 +1878,7 @@ cheat :: proc() {
  			continue
  		}
  		cpu.sh(at + CHAR_HP, cpu.lhu(at + RECORD_HP_MAX))
@@ -1634,7 +1671,7 @@ index 74cccbe..020a04b 100644
  	cinematics.playing = 0
  	cinematics.skipped = -1
 diff --git a/port/src/qol/config.odin b/port/src/qol/config.odin
-index e2cd88a..7617300 100644
+index e2cd88a..55a02e5 100644
 --- a/port/src/qol/config.odin
 +++ b/port/src/qol/config.odin
 @@ -12,6 +12,8 @@
@@ -1646,7 +1683,7 @@ index e2cd88a..7617300 100644
  //   pause_unfocused = true ; pause while another window has focus
  //   smooth_motion = false  ; draw an in-between picture for each repeated
  //                          ; frame (30 fps logic shown at 60): field maps
-@@ -29,10 +31,47 @@
+@@ -29,10 +31,49 @@
  //   depth_of_field = false ; third-person field: what stands far from the
  //                          ; leader goes soft, at detail 2 and 4
  //   color_grade = false    ; third-person field: each map's colour grade
@@ -1677,6 +1714,8 @@ index e2cd88a..7617300 100644
 +//   water = true           ; with hd2d: water mirrors what stands over it
 +//   hit_effects = true     ; with hd2d: sparks, a flash and a shake at a blow
  //   vignette = false       ; third-person field: darkened corners
++//   hud = classic          ; the menus' windows: classic (paper and brass),
++//                          ; night (dark) or clear (no frame, see-through)
 +//   hd_art = true          ; the menus' windows, text and pictures redrawn in
 +//                          ; high resolution (hd/ui.hd), at detail 2 and 4
 +//   cast_shadows = true    ; third-person field: people cast their own shape
@@ -1695,7 +1734,7 @@ index e2cd88a..7617300 100644
  //
  //   [disc]
  //   instant_loading = true ; run at full host speed while the disc loads
-@@ -56,6 +95,9 @@
+@@ -56,6 +97,9 @@
  //                          ; teaches the magic combos, a level at a time
  //
  //   [text]
@@ -1705,7 +1744,7 @@ index e2cd88a..7617300 100644
  //   instant = false        ; show each page of a message at once
  //   hold_to_advance = true ; holding confirm reveals and turns pages
  //   subtitles = true       ; English lines under the opening movie's
-@@ -72,7 +114,7 @@
+@@ -72,7 +116,7 @@
  //   quick_victory = true   ; short EXP and zenny counts, and the results
  //                          ; go on by themselves after a moment
  //   damage_numbers = true  ; damage and healing numbers over combatants
@@ -1714,7 +1753,7 @@ index e2cd88a..7617300 100644
  //                          ; transformation) after it has played once
  //   sure_learn = true      ; seeing a learnable enemy skill always teaches
  //                          ; it, no Guard needed (a guarding member learns
-@@ -214,6 +256,27 @@ Config :: struct {
+@@ -214,6 +258,28 @@ Config :: struct {
  	window_depth_of_field: bool,
  	window_color_grade:    bool,
  	window_vignette:       bool,
@@ -1726,6 +1765,7 @@ index e2cd88a..7617300 100644
 +	window_sprite_ink:     bool,
 +	window_sprite_depth:   f64,
 +	window_sprite_style:   render.Sprite_Style,
++	window_hud:            render.Hd_Skin,
 +	window_scanlines:      f64,
 +	window_hd_movie:       bool,
 +	window_hd_maps:        bool,
@@ -1742,7 +1782,7 @@ index e2cd88a..7617300 100644
  	audio_latency_ms:      int,
  	disc_instant_loading:  bool,
  	disc_skip_black:       bool,
-@@ -224,9 +287,11 @@ Config :: struct {
+@@ -224,9 +290,11 @@ Config :: struct {
  	field_restored_items:  bool,
  	field_teacher:         bool,
  	text_instant:          bool,
@@ -1754,7 +1794,7 @@ index e2cd88a..7617300 100644
  	battle_speed:          f64,
  	battle_quick_turns:    bool,
  	battle_quick_idle:     bool,
-@@ -276,9 +341,27 @@ Config :: struct {
+@@ -276,9 +344,27 @@ Config :: struct {
  }
  
  config := Config {
@@ -1784,7 +1824,7 @@ index e2cd88a..7617300 100644
  	disc_instant_loading   = true,
  	disc_skip_black        = true,
  	encounter_rate         = 1,
-@@ -289,11 +372,11 @@ config := Config {
+@@ -289,11 +375,11 @@ config := Config {
  	text_subtitles         = true,
  	text_descriptions      = true,
  	battle_speed           = 1,
@@ -1797,7 +1837,7 @@ index e2cd88a..7617300 100644
  	battle_sure_learn      = true,
  	battle_guard_ap        = true,
  	battle_examine         = true,
-@@ -361,6 +444,9 @@ boot :: proc() -> bool {
+@@ -361,6 +447,9 @@ boot :: proc() -> bool {
  	}
  	config_boot = config
  	render.hardware_renderer = config.window_hardware
@@ -1807,7 +1847,7 @@ index e2cd88a..7617300 100644
  	return true
  }
  
-@@ -368,17 +454,27 @@ boot :: proc() -> bool {
+@@ -368,17 +457,28 @@ boot :: proc() -> bool {
  init :: proc() -> bool {
  	masters_init()
  	host.vblank_hook = vblank
@@ -1821,6 +1861,7 @@ index e2cd88a..7617300 100644
 +	render.sprite_ink = config.window_sprite_ink
 +	render.sprite_depth = config.window_sprite_depth
 +	render.sprite_style = config.window_sprite_style
++	render.hd_skin = config.window_hud
 +	render.scanlines = config.window_scanlines
 +	host.movie_hd = config.window_hd_movie
 +	render.tex_hd = config.window_hd_maps
@@ -1836,7 +1877,7 @@ index e2cd88a..7617300 100644
  }
  
  // Follow the game's state once per emulated vblank.
-@@ -399,6 +495,7 @@ vblank :: proc() {
+@@ -399,6 +499,7 @@ vblank :: proc() {
  	combo_menu_vblank()
  	balance_vblank()
  	autoplay_vblank()
@@ -1844,7 +1885,7 @@ index e2cd88a..7617300 100644
  	interiors_vblank()
  	pressed := panel_vblank()
  	journal_select(pressed)
-@@ -453,8 +550,68 @@ apply_setting :: proc(section, key, value: string) -> bool {
+@@ -453,8 +554,76 @@ apply_setting :: proc(section, key, value: string) -> bool {
  		return parse_bool(value, &config.window_depth_of_field)
  	case section == "window" && key == "color_grade":
  		return parse_bool(value, &config.window_color_grade)
@@ -1884,6 +1925,14 @@ index e2cd88a..7617300 100644
 +			}
 +		}
 +		return false
++	case section == "window" && key == "hud":
++		for name, style in HUD_KEYS {
++			if value == name {
++				config.window_hud = style
++				return true
++			}
++		}
++		return false
 +	case section == "window" && key == "scanlines":
 +		return parse_range(value, 0, 1, &config.window_scanlines)
 +	case section == "window" && key == "hd_maps":
@@ -1913,7 +1962,7 @@ index e2cd88a..7617300 100644
  	case section == "window":
  		return apply_window_setting(key, value)
  	case section == "audio" && key == "latency_ms":
-@@ -530,6 +687,8 @@ apply_setting :: proc(section, key, value: string) -> bool {
+@@ -530,6 +699,8 @@ apply_setting :: proc(section, key, value: string) -> bool {
  	case section == "battle" && key == "zenny_rate":
  		return parse_range(value, 0, MAX_RATE, &config.battle_zenny_rate)
  	case section == "battle" && key == "seen":
@@ -1922,7 +1971,7 @@ index e2cd88a..7617300 100644
  		return parse_int(value, 0, CINEMATICS_ALL, &config.battle_seen)
  	case section == "battle" && key == "combos":
  		return parse_int(value, 0, COMBOS_ALL, &config.battle_combos)
-@@ -541,6 +700,8 @@ apply_setting :: proc(section, key, value: string) -> bool {
+@@ -541,6 +712,8 @@ apply_setting :: proc(section, key, value: string) -> bool {
  		return parse_bool(value, &config.battle_balance)
  	case section == "battle" && key == "combo_uses":
  		return parse_combo_uses(value, &config.battle_combo_uses)
@@ -1931,7 +1980,7 @@ index e2cd88a..7617300 100644
  	case section == "minigame" && key == "speed":
  		return parse_range(value, core.AUDIO_MIN_SPEED, 1, &config.minigame_speed)
  	case section == "text" && key == "instant":
-@@ -549,6 +710,14 @@ apply_setting :: proc(section, key, value: string) -> bool {
+@@ -549,6 +722,14 @@ apply_setting :: proc(section, key, value: string) -> bool {
  		return parse_bool(value, &config.text_hold_to_advance)
  	case section == "text" && key == "subtitles":
  		return parse_bool(value, &config.text_subtitles)
@@ -1946,7 +1995,7 @@ index e2cd88a..7617300 100644
  	case section == "text" && key == "descriptions":
  		return parse_bool(value, &config.text_descriptions)
  	case section == "camera" && key == "rotate_speed":
-@@ -602,6 +771,8 @@ apply_window_setting :: proc(key, value: string) -> bool {
+@@ -602,6 +783,8 @@ apply_window_setting :: proc(key, value: string) -> bool {
  		return parse_bool(value, &w.fullscreen)
  	case "pause_unfocused":
  		return parse_bool(value, &w.pause_unfocused)
@@ -1955,7 +2004,7 @@ index e2cd88a..7617300 100644
  	case "scale":
  		switch value {
  		case "fit":
-@@ -693,3 +864,30 @@ parse_range :: proc(value: string, lo, hi: f64, out: ^f64) -> bool {
+@@ -693,3 +876,30 @@ parse_range :: proc(value: string, lo, hi: f64, out: ^f64) -> bool {
  	out^ = v
  	return true
  }
@@ -1988,10 +2037,10 @@ index e2cd88a..7617300 100644
 +}
 diff --git a/port/src/qol/debug.odin b/port/src/qol/debug.odin
 new file mode 100644
-index 0000000..c7b8076
+index 0000000..9d00072
 --- /dev/null
 +++ b/port/src/qol/debug.odin
-@@ -0,0 +1,1115 @@
+@@ -0,0 +1,1119 @@
 +// Debug mode (not a PS1 feature): F10 opens a menu over the field or a battle
 +// to go to any map, start any battle, turn features on and off and keep the
 +// party safe while testing. It is driven by the keyboard alone (arrows, Page
@@ -2131,6 +2180,7 @@ index 0000000..c7b8076
 +@(private = "file")
 +VISUAL := [?][3]string {
 +	{"widescreen", "Tela larga 16:9", "Widescreen 16:9"},
++	{"hud", "Estilo das janelas", "Look of the windows"},
 +	{"hd_art", "Menus e textos em HD", "HD menus and text"},
 +	{"hd_maps", "Cenários em HD", "HD maps"},
 +	{"hd_sprites", "Personagens em HD", "HD characters"},
@@ -2500,6 +2550,9 @@ index 0000000..c7b8076
 +		text := option_text(o^)
 +		if v, is := o.value.(^Time_Of_Day); is {
 +			return say(VISUAL[i][1], VISUAL[i][2]), say(TIME_OF_DAY_PT[v^], TIME_OF_DAY_TEXT[v^])
++		}
++		if v, is := o.value.(^render.Hd_Skin); is {
++			return say(VISUAL[i][1], VISUAL[i][2]), say(HUD_PT[v^], HUD_TEXT[v^])
 +		}
 +		if v, is := o.value.(^render.Sprite_Style); is {
 +			return say(VISUAL[i][1], VISUAL[i][2]), say(SPRITE_STYLE_PT[v^], SPRITE_STYLE_TEXT[v^])
@@ -3839,7 +3892,7 @@ index a96d8cd..38a91eb 100644
  
  // The leader's layer of the collision grid; ok false when the map block
 diff --git a/port/src/qol/options.odin b/port/src/qol/options.odin
-index d5e4fea..a4a3b94 100644
+index d5e4fea..c3a5cc5 100644
 --- a/port/src/qol/options.odin
 +++ b/port/src/qol/options.odin
 @@ -36,6 +36,8 @@ Options_Page :: enum u8 {
@@ -3860,7 +3913,7 @@ index d5e4fea..a4a3b94 100644
  @(private)
  EXTRAS_COUNT :: int(EXTRAS_LAST) + 1
  
-@@ -57,10 +59,19 @@ OPTIONS_PAGE_NAMES := [Options_Page]string {
+@@ -57,10 +59,26 @@ OPTIONS_PAGE_NAMES := [Options_Page]string {
  	.Pace    = "Pace",
  	.System  = "System",
  	.Look    = "Look",
@@ -3871,6 +3924,13 @@ index d5e4fea..a4a3b94 100644
  }
  
 +@(private)
++HUD_KEYS := [render.Hd_Skin]string{.Classic = "classic", .Night = "night", .Clear = "clear"}
++@(private)
++HUD_TEXT := [render.Hd_Skin]string{.Classic = "Classic", .Night = "Night", .Clear = "Clear"}
++@(private)
++HUD_PT := [render.Hd_Skin]string{.Classic = "Clássico", .Night = "Noturno", .Clear = "Limpo"}
++
++@(private)
 +SPRITE_STYLE_KEYS := [render.Sprite_Style]string{.Pixel = "pixel", .Fine = "fine", .Smooth = "smooth"}
 +@(private)
 +SPRITE_STYLE_TEXT := [render.Sprite_Style]string{.Pixel = "Pixel", .Fine = "Fine", .Smooth = "Smooth"}
@@ -3880,28 +3940,29 @@ index d5e4fea..a4a3b94 100644
  @(private)
  Option_Value :: union {
  	^bool,
-@@ -70,7 +81,11 @@ Option_Value :: union {
+@@ -70,7 +88,12 @@ Option_Value :: union {
  	^host.Filter,
  	^host.Detail,
  	^Enemy_AI,
 +	^Time_Of_Day,
 +	^render.Sprite_Style,
++	^render.Hd_Skin,
 +	^Weather,
  	^Ko_Hp_Loss,
 +	^Language,
  }
  
  @(private)
-@@ -96,7 +111,7 @@ OPTIONS_PAGE_MAX :: 10
+@@ -96,7 +119,7 @@ OPTIONS_PAGE_MAX :: 10
  
  // Options in all; checked against the table as it is built.
  @(private)
 -OPTION_COUNT :: 69
-+OPTION_COUNT :: 91
++OPTION_COUNT :: 92
  
  @(private)
  options: [OPTION_COUNT]Option
-@@ -137,6 +152,7 @@ options_init :: proc() {
+@@ -137,6 +160,7 @@ options_init :: proc() {
  		{page = .Enemies, section = "battle", key = "ai_moods", label = "Moods", help = "Enemy personalities react to how the fight goes", value = &config.battle_ai_moods},
  		{page = .Pace, section = "disc", key = "instant_loading", label = "Fast loads", help = "Skip loads behind a still screen", value = &config.disc_instant_loading, apply = apply_disc},
  		{page = .Pace, section = "disc", key = "skip_black", label = "Skip black", help = "Full speed while the screen is black", value = &config.disc_skip_black, apply = apply_disc},
@@ -3909,12 +3970,13 @@ index d5e4fea..a4a3b94 100644
  		{page = .Pace, section = "minigame", key = "speed", label = "Minigames", help = "Fishing, Sandflier hunt and Kecak", value = &config.minigame_speed, lo = core.AUDIO_MIN_SPEED, hi = 1, step = 0.25, format = "x%.2f"},
  		{page = .Pace, section = "battle", key = "skip_seen", label = "Skip seen", help = "Hurry through skill cinematics seen once", value = &config.battle_skip_seen},
  		{page = .System, section = "save", key = "anywhere", label = "Save anywhere", help = "The camp menu's Save works everywhere", value = &config.save_anywhere},
-@@ -144,11 +160,32 @@ options_init :: proc() {
+@@ -144,11 +168,33 @@ options_init :: proc() {
  		{page = .System, section = "save", key = "autosave_slot", label = "Auto slot", help = "Save number autosave uses on card 2", value = &config.autosave_slot, lo = 1, hi = MAX_SAVE_SLOT, step = 1, format = "%.0f"},
  		{page = .System, section = "masters", key = "tracker", label = "Masters", help = "Masters command in the camp menu", value = &config.masters_tracker, apply = apply_masters},
  		{page = .System, section = "masters", key = "alerts", label = "Master alerts", help = "Notice when a master can teach", value = &config.masters_alerts},
 +		{page = .System, section = "text", key = "language", label = "Language", help = "Language of the debug menu (F10) and the port's notices", value = &config.text_language, apply = language_reset},
 +		{page = .System, section = "text", key = "descriptions", label = "Gear text", help = "Gear descriptions show hidden effects", value = &config.text_descriptions},
++		{page = .System, section = "window", key = "hud", label = "Windows", help = "Look of the menus: classic, night or clear", value = &config.window_hud, apply = apply_effects},
 +		{page = .Look, section = "window", key = "widescreen", label = "Widescreen", help = "16:9, showing more at the sides", value = &config.window.widescreen, apply = apply_window},
  		{page = .Look, section = "window", key = "depth_of_field", label = "Focus", help = "Soften what stands far from the leader", value = &config.window_depth_of_field, apply = apply_effects},
  		{page = .Look, section = "window", key = "color_grade", label = "Grade", help = "Colour each town as its light", value = &config.window_color_grade, apply = apply_effects},
@@ -3944,7 +4006,7 @@ index d5e4fea..a4a3b94 100644
  		{page = .Display, section = "window", key = "fullscreen", label = "Fullscreen", help = "Fill the screen (F11 also toggles)", value = &config.window.fullscreen, apply = apply_window},
  		{page = .Display, section = "window", key = "scale", label = "Scale", help = "Fit, or whole multiples of 640x480", value = &config.window.scale, apply = apply_window},
  		{page = .Display, section = "window", key = "detail", label = "Detail", help = "Draw the scene at 1, 2 or 4x resolution", value = &config.window.detail, apply = apply_window},
-@@ -224,8 +261,16 @@ option_text :: proc(o: Option) -> string {
+@@ -224,8 +270,18 @@ option_text :: proc(o: Option) -> string {
  		return DETAIL_TEXT[v^]
  	case ^Enemy_AI:
  		return ENEMY_AI_TEXT[v^]
@@ -3952,6 +4014,8 @@ index d5e4fea..a4a3b94 100644
 +		return TIME_OF_DAY_TEXT[v^]
 +	case ^render.Sprite_Style:
 +		return SPRITE_STYLE_TEXT[v^]
++	case ^render.Hd_Skin:
++		return HUD_TEXT[v^]
 +	case ^Weather:
 +		return WEATHER_TEXT[v^]
  	case ^Ko_Hp_Loss:
@@ -3961,7 +4025,7 @@ index d5e4fea..a4a3b94 100644
  	case ^f64:
  		if o.percent && v^ == 0 {
  			return "Off"
-@@ -251,8 +296,16 @@ option_ini_text :: proc(o: Option) -> string {
+@@ -251,8 +307,18 @@ option_ini_text :: proc(o: Option) -> string {
  		return DETAIL_TEXT[v^][1:]
  	case ^Enemy_AI:
  		return ENEMY_AI_KEYS[v^]
@@ -3969,6 +4033,8 @@ index d5e4fea..a4a3b94 100644
 +		return TIME_OF_DAY_KEYS[v^]
 +	case ^render.Sprite_Style:
 +		return SPRITE_STYLE_KEYS[v^]
++	case ^render.Hd_Skin:
++		return HUD_KEYS[v^]
 +	case ^Weather:
 +		return WEATHER_KEYS[v^]
  	case ^Ko_Hp_Loss:
@@ -3978,7 +4044,7 @@ index d5e4fea..a4a3b94 100644
  	case ^f64:
  		text := fmt.tprintf("%.4f", v^)
  		text = strings.trim_right(text, "0")
-@@ -287,12 +340,36 @@ option_step :: proc(o: Option, dir: int) -> bool {
+@@ -287,12 +353,42 @@ option_step :: proc(o: Option, dir: int) -> bool {
  			return false
  		}
  		v^ = Enemy_AI(next)
@@ -3994,6 +4060,12 @@ index d5e4fea..a4a3b94 100644
 +			return false
 +		}
 +		v^ = render.Sprite_Style(next)
++	case ^render.Hd_Skin:
++		next := int(v^) + dir
++		if next < 0 || next > int(max(render.Hd_Skin)) {
++			return false
++		}
++		v^ = render.Hd_Skin(next)
 +	case ^Weather:
 +		next := int(v^) + dir
 +		if next < 0 || next > int(max(Weather)) {
@@ -4015,16 +4087,16 @@ index d5e4fea..a4a3b94 100644
  	case ^f64:
  		next := clamp(math.round(v^ / o.step + f64(dir)) * o.step, o.lo, o.hi)
  		if abs(next - v^) < o.step / 1000 {
-@@ -316,7 +393,7 @@ option_step :: proc(o: Option, dir: int) -> bool {
+@@ -316,7 +412,7 @@ option_step :: proc(o: Option, dir: int) -> bool {
  @(private)
  option_toggles :: proc(o: Option) -> bool {
  	#partial switch _ in o.value {
 -	case ^f64, ^int, ^host.Detail, ^Enemy_AI, ^Ko_Hp_Loss:
-+	case ^f64, ^int, ^host.Detail, ^Enemy_AI, ^Time_Of_Day, ^render.Sprite_Style, ^Weather, ^Ko_Hp_Loss:
++	case ^f64, ^int, ^host.Detail, ^Enemy_AI, ^Time_Of_Day, ^render.Sprite_Style, ^render.Hd_Skin, ^Weather, ^Ko_Hp_Loss:
  		return false
  	}
  	return true
-@@ -346,7 +423,17 @@ apply_effects :: proc() {
+@@ -346,7 +442,18 @@ apply_effects :: proc() {
  	render.smooth_textures = config.window_smooth_textures
  	render.bloom_effects = config.window_bloom_effects
  	render.depth_of_field = config.window_depth_of_field
@@ -4039,6 +4111,7 @@ index d5e4fea..a4a3b94 100644
  	render.vignette = config.window_vignette
 +	render.finish_on = config.window_hd2d
 +	render.hd.on = config.window_hd_art && len(render.hd.entries) > 0
++	render.hd_skin = config.window_hud
  }
  
  @(private = "file")

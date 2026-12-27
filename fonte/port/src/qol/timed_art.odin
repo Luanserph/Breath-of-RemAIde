@@ -67,6 +67,7 @@ art: struct {
 	failed:  bool,
 	begun:   time.Tick,
 	attack:  bool,
+	barred:  bool,
 	// The blow judged.
 	grade:   Timed_Grade,
 	pressed: bool,
@@ -106,15 +107,22 @@ now :: proc() -> f64 {
 timed_art_result :: proc(grade: Timed_Grade, pressed, attack: bool) {
 	art.grade, art.pressed, art.attack = grade, pressed, attack
 	art.at, art.shown = now(), true
+	art.barred = false
+}
+
+// A blow nobody can parry landed.
+@(private)
+timed_art_barred :: proc() {
+	art.at, art.shown, art.barred, art.attack = now(), true, true, false
 }
 
 // Once a game frame: how many are left to the next blow, -1 for none.
 @(private)
-timed_art_cue :: proc(left: int, attack: bool, frame: u32) {
+timed_art_cue :: proc(left: int, attack, barred: bool, frame: u32) {
 	if frame != art.frame || left != art.left {
 		art.left, art.left_at, art.frame = left, now(), frame
 		if left >= 0 {
-			art.attack = attack
+			art.attack, art.barred = attack, barred
 		}
 	}
 }
@@ -144,7 +152,9 @@ art_draw :: proc(r: ^sdl.Renderer, w, h: i32) {
 	art.r = r
 	art.u = f32(h) / 240 * SMALL
 	art.mid = {f32(w) / 2, f32(h) / 2} + SPOT * f32(h) / 240
-	if art.shown {
+	if art.shown && art.barred {
+		barred_draw(1, 1 - smoothed((s - 0.5) / 0.3))
+	} else if art.shown {
 		result_draw(s)
 	}
 	if cue {
@@ -277,9 +287,38 @@ mark :: proc(at: [2]f32, grow, a: f32, col := [3]f32{1, 1, 1}) {
 	piece(art.attack ? SWORD : SHIELD, at, grow, a, col)
 }
 
+// The plate of a blow that cannot be parried: no light flies to it.
+@(private = "file")
+barred_draw :: proc(come, a: f32) {
+	RED :: [3]f32{1, 0.42, 0.34}
+	beat := 0.5 + 0.5 * math.sin(f32(now()) * 14)
+	glow({0, 0}, 54, {1, 0.18, 0.10}, (0.22 + 0.20 * beat) * a)
+	grow := 0.8 + 0.2 * sprung(come)
+	piece(PLATES[.Stone], {0, 0}, grow, a, RED)
+	piece(SHIELD, {0, 0}, 0.78 * grow, a, {0.62, 0.52, 0.52})
+	// A stroke across the shield.
+	size := [2]f32{15, 1.7} * art.u
+	c, n: f32 = 0.78, 0.62
+	v: [4]host.Shape_Vertex
+	for &p, i in v {
+		d := [2]f32{i & 1 == 0 ? -size.x : size.x, i < 2 ? -size.y : size.y} / 2 * grow
+		p = {at = {art.mid.x + d.x * c - d.y * n, art.mid.y + d.x * n + d.y * c}, color = {255, 70, 48, byte_of(a)}}
+	}
+	idx := [6]i32{0, 1, 2, 2, 1, 3}
+	host.draw_shape(art.r, nil, raw_data(v[:]), 4, raw_data(idx[:]), 6)
+	if em_ready() {
+		word := say("Indefensável", "Can't be parried")
+		em_text(word, .Bold, art.mid.x - em_width(word, .Bold, 40) / 2, art.mid.y + 86 * em.u, 40, {1, 0.84, 0.74}, a)
+	}
+}
+
 @(private = "file")
 cue_draw :: proc(left: f32) {
 	come := clamp((f32(TIMED_CUE) - left) / 3, 0, 1)
+	if art.barred {
+		barred_draw(come, come)
+		return
+	}
 	p := clamp(1 - left / f32(TIMED_CUE), 0, 1)
 	near := smoothed(1 - (left - TIMED_PERFECT + 0.5) / 7)
 	grow := 0.8 + 0.2 * sprung(come) + 0.05 * near

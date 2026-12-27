@@ -183,6 +183,16 @@ dye :: proc(c: u32, part: Part, skin: Hd_Skin) -> u32 {
 	return q.a << 24 | q.r << 16 | q.g << 8 | q.b
 }
 
+// Whether the picture that lies behind the menus is there.
+hd_has_wall :: proc() -> bool {
+	for &e in hd.entries {
+		if part_of(&e) == .Wall {
+			return true
+		}
+	}
+	return false
+}
+
 // Put a picture (RGBA, w x h) in the place of what lies behind the menus, as
 // `light` as said: the field, for the new menu's pages.
 hd_wall_put :: proc(px: [][4]u8, w, h: int, light: f32) {

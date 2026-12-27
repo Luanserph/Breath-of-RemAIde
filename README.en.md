@@ -5,7 +5,7 @@
 <p align="center"><b>A fan-made HD-2D remake, built on top of Breath of Fire IV.</b></p>
 
 <p align="center">
-  Version 0.30 · in development · <a href="README.md">Português</a> · <a href="docs/INSTALL.md">Install</a>
+  Version 0.31 · in development · <a href="README.md">Português</a> · <a href="docs/INSTALL.md">Install</a>
 </p>
 
 <p align="center"><img src="docs/img/dragao.webp" alt="The red dragon rises from the magic circle, passes in front of the moon and breathes fire" width="100%"></p>
@@ -100,7 +100,7 @@ Inside, windows, letters, numbers and icons were redone one by one, in the same 
 
 <p align="center"><img src="docs/img/menu-novo.webp" alt="The new camp menu and the options over the game" width="100%"></p>
 
-The camp and options menus have a new version too. The options open over the game, each explained, and holding a button brings the PlayStation picture back. Whoever prefers the original screens can turn it all off right there.
+The game starts with the classic menus. If you want it, there is a new version of the whole camp menu: items, magic, equipment, status and party. The options open over the game (F1), each explained, and holding a button brings the PlayStation picture back.
 
 <p align="center"><img src="docs/img/hud.jpg" alt="The battle menu in its three looks: Classic, Night and Clear" width="100%"></p>
 
@@ -129,7 +129,7 @@ For testing, the game has its own panel (F10) that goes to any map, starts any b
 
 ## What comes next
 
-The spells, which have not had the treatment the dragons got. Then the world map, and windows lit at night.
+HD packs made on your own PC, from your own disc. Then the spells, which have not had the treatment the dragons got, the world map, and windows lit at night.
 
 ## If you want to play
 
@@ -139,7 +139,7 @@ Download the repository, extract the folder and open **Breath of Embers.exe**. I
 
 The text comes from your disc, so an untouched US disc plays in English. What this project adds, the debug panel and its notices, follows your computer's language, and you can set it in F10 > Game > Language.
 
-This repository **does not contain the game**, nor its music, movie or textures. The HD packs for scenery, interface and movie seen in the pictures are left out too, because they are built on Capcom's art. The game runs without them, and you still get the sprites, light, weather, water, particles and effects, which are worked out from your own disc as you play.
+This repository **does not contain the game**, nor its music, movie or textures. The HD packs for scenery, frames, portraits and movie seen in the pictures are left out too, because they are made from Capcom's art. The game works without them, and you still get the sprites, light, weather, water, particles, effects, high-resolution lettering and the new menus. The next step is for the launcher to make those packs on your own PC, from your own disc, if you want them.
 
 ## Thank you
 

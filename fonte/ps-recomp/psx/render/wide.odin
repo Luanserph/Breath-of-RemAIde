@@ -116,6 +116,9 @@ wide_at :: #force_inline proc(at: f32) -> f32 {
 
 // The target pixels a drawing area's columns x1 ..= x2 take: one reaching a
 // side of the frame buffer takes what the wide view shows past it.
+// A screen of the game's own width is up, with no picture to fill the sides.
+wide_shut: bool
+
 @(private)
 wide_clip :: #force_inline proc(k: u32, st: ^Draw_State) -> (i32, i32) {
 	if st.tight {

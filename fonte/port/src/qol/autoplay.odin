@@ -194,6 +194,7 @@ Op :: enum u8 {
 	Until_Byte,
 	Log,
 	Poke,
+	Put, // the leader so many tiles over from where they are
 	Point,
 	Grid,
 	Snap,
@@ -565,6 +566,10 @@ parse_step :: proc(line: string) -> (s: Step, ok: bool) {
 		s.op = .Poke
 		s.a = num(words, 1, 16) or_return
 		s.b = num(words, 2) or_return
+	case "put":
+		s.op = .Put
+		s.a = num(words, 1) or_return
+		s.b = num(words, 2) or_return
 	case "point":
 		s.op = .Point
 		s.a = num(words, 1) or_return
@@ -856,6 +861,11 @@ run_step :: proc(s: ^Step) -> bool {
 		return true
 	case .Until_Byte:
 		return cpu.lbu(u32(s.a)) == u32(s.b)
+	case .Put:
+		pos := leader_obj() + OBJ_POS
+		cpu.sw(pos, u32(i32(cpu.lw(pos)) + s.a << 16))
+		cpu.sw(pos + 8, u32(i32(cpu.lw(pos + 8)) + s.b << 16))
+		return true
 	case .Poke:
 		cpu.sb(u32(s.a), u32(s.b))
 		fmt.eprintfln("autoplay: poke %08x = %d", u32(s.a), s.b)

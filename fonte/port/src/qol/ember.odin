@@ -66,7 +66,13 @@ ember_init :: proc() -> bool {
 
 @(private)
 ember_on :: proc() -> bool {
-	return config.window_new_menu && host.draw_shape != nil && !em.failed
+	return config.window_new_menu && ember_can()
+}
+
+// The options are drawn whichever menu is asked for.
+@(private)
+ember_can :: proc() -> bool {
+	return host.draw_shape != nil && !em.failed
 }
 
 @(private)
@@ -107,18 +113,20 @@ ember_pad :: proc(held: u16) -> u16 {
 @(private = "file")
 ember_draw :: proc(r: ^sdl.Renderer, w, h: i32) {
 	// The minimap's inset gives way too.
-	if up := ember_on() && (hub_shows() || hub_open() || camp_shows()); up != em.over {
+	if up := hub_shows() || hub_open() || ember_on() && camp_shows(); up != em.over {
 		em.over = up
 		host.osd_inset_covered = up || title_shows()
 	}
-	if w >= 64 && h >= 64 && ember_on() {
+	if w >= 64 && h >= 64 && ember_can() {
 		em.r, em.w, em.h, em.u = r, f32(w), f32(h), f32(h) / 1440
 		em.now = ember_now()
 		em.dt = f32(clamp(em.now - em.drawn_at, 0, 0.1))
 		em.drawn_at = em.now
 		back_keep()
-		if (camp_shows() || hub_open() || hub_shows()) && em_load() {
-			camp_draw()
+		if (ember_on() && camp_shows() || hub_open() || hub_shows()) && em_load() {
+			if ember_on() {
+				camp_draw()
+			}
 			if em.next_cover != nil {
 				em.next_cover(r, w, h)
 			}
@@ -129,6 +137,12 @@ ember_draw :: proc(r: ^sdl.Renderer, w, h: i32) {
 	if em.next_cover != nil {
 		em.next_cover(r, w, h)
 	}
+}
+
+// The letters and marks are there, for others that draw in the window.
+@(private)
+em_ready :: proc() -> bool {
+	return em.r != nil && ember_can() && em_load()
 }
 
 @(private = "file")

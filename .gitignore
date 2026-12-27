@@ -2,7 +2,11 @@
 bof4-recomp/
 disco/
 odin*/
-hd/
+/hd/*
+!/hd/ui.hd
+!/hd/luta.hd
+!/hd/mundi.hd
+!/hd/LEIA.txt
 personagens/
 *.bin
 *.cue

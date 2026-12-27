@@ -58,8 +58,8 @@
 //   water = true           ; with hd2d: water mirrors what stands over it
 //   hit_effects = true     ; with hd2d: sparks, a flash and a shake at a blow
 //   vignette = false       ; third-person field: darkened corners
-//   new_menu = true        ; the port's own options and camp menus (ember.odin)
-//   skin = ember           ; the menus' windows: classic (paper and brass),
+//   new_menu = false       ; the port's own options and camp menus (ember.odin)
+//   skin = classic         ; the menus' windows: classic (paper and brass),
 //                          ; night (dark) or clear (no frame, see-through)
 //   hd_art = true          ; the menus' windows, text and pictures redrawn in
 //                          ; high resolution (hd/ui.hd), at detail 2 and 4
@@ -350,7 +350,7 @@ config := Config {
 	window                 = {pause_unfocused = true, detail = .X2, widescreen = true},
 	window_hardware        = true,
 	window_hd_art          = true,
-	window_new_menu        = true,
+	window_new_menu        = false,
 	window_cast_shadows    = true,
 	window_hd2d            = true,
 	window_particles       = true,
@@ -360,7 +360,7 @@ config := Config {
 	window_sprite_ink      = true,
 	window_sprite_depth    = 0.8,
 	window_sprite_style    = .Fine,
-	window_hud             = .Ember,
+	window_hud             = .Classic,
 	window_water           = true,
 	window_hit_effects     = true,
 	window_hd_movie        = true,
@@ -473,7 +473,6 @@ init :: proc() -> bool {
 	render.sprite_ink = config.window_sprite_ink
 	render.sprite_depth = config.window_sprite_depth
 	render.sprite_style = config.window_sprite_style
-	render.hd_skin = config.window_hud
 	core.input.by_place = config.controller_by_place
 	render.scanlines = config.window_scanlines
 	host.movie_hd = config.window_hd_movie
@@ -482,16 +481,30 @@ init :: proc() -> bool {
 	render.vignette = config.window_vignette
 	host.skip_black = config.disc_skip_black
 	hd_init()
+	skins_there = render.hd_has_wall()
+	skin_apply()
 	core.audio_apply(config.audio_latency_ms)
 	bios.pad_set_rumble(1)
 	host.mouse_drag = config.camera_mouse
-	return host.window_apply(config.window) && encounter_init() && text_init() && camera_init() && movement_init() && save_init() && tracker_init() && popup_init() && learning_init() && combo_menu_init() && guard_init() && rewards_init() && damage_init() && ai_init() && ko_loss_init() && status_init() && victory_init() && quick_battle_init() && shake_init() && warp_init() && menu_draw_init() && button_text_init() && identify_init() && balance_init() && camp_menu_init() && status_screen_init() && setting_menu_init() && map_geometry_init() && collision_init() && sections_init() && fade_init() && inbetween_init() && interiors_init() && map_mods_init() && map_editor_init() && photo_init() && debug_init() && fast_init() && light_init() && ambience_init() && mouse_menus_init() && dengeki_init() && restored_init() && teacher_init() && descriptions_init() && npc_swap_init() && cinematics_init() && autoplay_init() && title_screen_init() && timed_art_init() && ember_init()
+	return host.window_apply(config.window) && encounter_init() && text_init() && camera_init() && movement_init() && save_init() && tracker_init() && popup_init() && learning_init() && combo_menu_init() && guard_init() && rewards_init() && damage_init() && ai_init() && ko_loss_init() && status_init() && victory_init() && quick_battle_init() && shake_init() && warp_init() && menu_draw_init() && button_text_init() && identify_init() && balance_init() && camp_menu_init() && status_screen_init() && setting_menu_init() && map_geometry_init() && collision_init() && sections_init() && fade_init() && inbetween_init() && interiors_init() && map_mods_init() && map_editor_init() && photo_init() && debug_init() && fast_init() && light_init() && ambience_init() && mouse_menus_init() && dengeki_init() && restored_init() && teacher_init() && descriptions_init() && npc_swap_init() && cinematics_init() && autoplay_init() && title_screen_init() && timed_art_init() && ember_init() && cast_init()
+}
+
+// The windows' art came with the HD packs: without it there is nothing to dye,
+// and light letters would lie on the game's own paper.
+@(private = "file")
+skins_there: bool
+
+@(private)
+skin_apply :: proc() {
+	render.hd_skin = skins_there ? config.window_hud : .Classic
 }
 
 // Follow the game's state once per emulated vblank.
 @(private = "file")
 vblank :: proc() {
 	speed_follow_mode()
+	// The menus, when no picture behind them came with the HD packs.
+	render.wide_shut = !skins_there && game_mode_is(3)
 	controls_vblank()
 	button_icons_vblank()
 	tracker_vblank()

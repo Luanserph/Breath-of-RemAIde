@@ -31,7 +31,7 @@ OPTION_CHAPTERS := [?]Option_Chapter {
 
 @(private, rodata)
 OPTION_WORDS := [?]Option_Words {
-	{"window.new_menu", "Menu novo", "New menu", "Os menus com esta cara nova. Se bater saudade dos antigos, desligue aqui que eles voltam na hora.", "This menu and the camp menu, redesigned. Off, the game's own screens come back, with the same functions."},
+	{"window.new_menu", "Menu novo", "New menu", "Troca os menus do acampamento pelos novos, com esta cara. Desligado, ficam os do jogo. F1 traz você de volta para esta tela a qualquer hora.", "The camp menus redesigned like this one. Off, they are the game's own. F1 brings you back to this screen at any time."},
 	{"window.skin", "Estilo das janelas", "Window style", "A roupa das janelas do jogo: falas, batalha, listas. Brasa combina com este menu. Clássico é o papel que você conheceu no PS1.", "Changes the look of speech, battle and list windows. Ember goes with the new menu; Classic is the original's paper and brass."},
 	{"window.hd_art", "Letras e ícones em HD", "HD text and icons", "Deixa letras, números e ícones nítidos na sua tela. Sem isso, eles ficam em pixels, como em 2000.", "Redraws text, numbers, icons and portraits at your screen's resolution. Off, you see the pixels of 2000."},
 	{"window.hd_sprites", "Personagens em HD", "HD characters", "Todo mundo fica mais nítido, mas continua sendo o mesmo desenho e a mesma animação. Ninguém foi redesenhado.", "Refines the outline of people and monsters with the original drawing's own colours. The animation is the same, frame by frame."},
@@ -81,7 +81,7 @@ OPTION_WORDS := [?]Option_Words {
 	{"move.instant_start", "Resposta imediata", "Instant response", "Apertou, andou. O original demorava um tiquinho para responder.", "Walks on the very frame you press. The original had a delay."},
 	{"camera.screen_shake", "Tremor da tela", "Screen shake", "O tremor da tela nas cenas e nos golpes. Se der enjoo, desligue tranquilo.", "The camera's shake in attacks and scenes. Turn it off if it bothers you."},
 	{"battle.timed_attacks", "Ataque no tempo certo", "Timed attacks", "Aperte confirmar quando a luz chegar na plaquinha. No tempo perfeito o golpe tira 1,2x, no bom 1,1x. Se não apertar, você não perde nada.", "Press confirm as the light reaches the plate. Perfect deals 1.2x damage and good 1.1x. Not pressing costs nothing."},
-	{"battle.timed_parry", "Aparar no tempo certo", "Timed parry", "O golpe vem vindo, você aperta na hora e apara. Perfeito não machuca. Bom machuca só a metade.", "Press as the enemy's blow arrives. Perfect takes no damage and good takes half."},
+	{"battle.timed_parry", "Aparar no tempo certo", "Timed parry", "O golpe vem vindo, você aperta na hora e apara. Perfeito não machuca. Bom machuca só a metade. Magia não dá para aparar, nem os golpes marcados em vermelho.", "Press as the enemy's blow arrives. Perfect takes no damage and good takes half."},
 	{"battle.speed", "Velocidade da luta", "Battle speed", "Para quando você está só subindo de nível e quer andar logo.", "Speeds up the whole battle, with the sound at its right pitch."},
 	{"battle.quick_turns", "Turnos sem espera", "No wait between turns", "Um termina de bater e o próximo já vai. Nenhuma animação é cortada.", "Takes out the pause between actions. The animations stay whole."},
 	{"battle.quick_idle", "Rodada sem espera", "No idle rounds", "Quando não falta mais nada acontecer na rodada, ela acaba.", "Goes to the next round as soon as everything is still."},

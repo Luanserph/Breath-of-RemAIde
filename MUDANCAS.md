@@ -2,6 +2,17 @@
 
 O que o Breath of Embers foi acrescentando ao [bof4-recomp](https://github.com/plaught-armor/bof4-recomp), da versão mais nova para a mais antiga. O detalhe técnico fica em [`fonte/docs/port-changes.md`](fonte/docs/port-changes.md).
 
+## 0.31
+
+- Itens, Magias, Equipar, Status e Alterar foram refeitos do zero no menu novo. O personagem aparece de corpo inteiro ao lado, e ao trocar de equipamento a tela mostra o antes e o depois de cada atributo.
+- Ao abrir e fechar o menu, o original aparecia por um instante antes do novo. Não aparece mais.
+- Ao desligar o menu novo dentro das opções, a tela sumia e era preciso fechar às cegas. Agora ela continua no lugar, e F1 abre as opções a qualquer hora.
+- Quem instala agora começa com os menus clássicos. O novo é uma escolha, no launcher ou em Opções > Imagem.
+- A plaquinha de defesa às vezes não aparecia. O jogo só sabia a hora do golpe depois de ver o inimigo atacar uma vez. Agora ele já conhece vários inimigos, aprende os outros na primeira luta e guarda para as próximas.
+- Só golpe físico pode ser aparado, magia não. Alguns golpes pesados não podem ser aparados por ninguém: a plaquinha fica vermelha e avisa "Indefensável".
+- As letras de fim de luta, de subir de nível, da loja e da pesca que ainda estavam em pixels foram redesenhadas.
+- As letras em alta resolução agora vêm junto com o projeto. Elas foram desenhadas do zero, com uma fonte livre.
+
 ## 0.30
 
 - Itens, Magias, Equipar, Status, Alterar e os outros menus agora acompanham o menu novo: o lugar onde você está desfocado ao fundo, painéis escuros com um fio de latão e a escolha em laranja. As falas e a batalha usam o mesmo estilo. Quem prefere o papel do original troca em Opções > Imagem > Estilo das janelas.

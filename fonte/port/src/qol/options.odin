@@ -460,7 +460,7 @@ apply_effects :: proc() {
 	render.vignette = config.window_vignette
 	render.finish_on = config.window_hd2d
 	render.hd.on = config.window_hd_art && len(render.hd.entries) > 0
-	render.hd_skin = config.window_hud
+	skin_apply()
 }
 
 @(private = "file")

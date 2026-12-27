@@ -97,7 +97,7 @@ hub_show :: proc() {
 hub_toggle :: proc() {
 	if hub.open {
 		hub_close()
-	} else if ember_on() && (has_control() || cpu.lhu(GAME_MODE) == MODE_BATTLE_ || title_menu_up()) {
+	} else if ember_can() && (has_control() || cpu.lhu(GAME_MODE) == MODE_BATTLE_ || title_menu_up()) {
 		hub_show()
 	}
 }

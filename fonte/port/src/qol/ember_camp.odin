@@ -23,14 +23,14 @@ MODE_CAMP :: 3
 @(private = "file")
 WIN_CURSOR :: 0xc
 
-@(private = "file")
-Words :: struct {
+@(private)
+Camp_Words :: struct {
 	mark:               Ember_Mark,
 	pt, en:             string,
 	about_pt, about_en: string,
 }
-@(private = "file", rodata)
-WORDS := [Camp_Command]Words {
+@(private, rodata)
+CAMP_WORDS := [Camp_Command]Camp_Words {
 	.Item    = {.Item, "Itens", "Items", "Usar e organizar o que o grupo carrega.", "Use and sort what the party carries."},
 	.Special = {.Magic, "Magias", "Special", "Usar magias e escolher os golpes de cada um.", "Use spells and choose each one's skills."},
 	.Equip   = {.Equip, "Equipar", "Equip", "Trocar armas, armaduras e acessórios.", "Change weapons, armor and accessories."},
@@ -50,6 +50,7 @@ camp: struct {
 	ticked:  u64, // the vblank the front page last ran
 	shown:   f32,
 	cover:   f32, // the kept field over the menu's coming and going
+	dim:     f32,
 	band:    f32,
 	cards:   f32,
 	leader:  int,
@@ -86,7 +87,7 @@ front :: proc() -> bool {
 
 @(private)
 camp_shows :: proc() -> bool {
-	return camp_mode() || camp.shown > 0 || camp.cover > 0
+	return camp_mode() || camp.shown > 0 || camp.cover > 0 || pages_shows()
 }
 
 // The pad on its way to the game: the menu's button pressed for the player,
@@ -122,15 +123,24 @@ camp_draw :: proc() {
 	on := front() && !hub_open()
 	was := camp.shown
 	em_toward(&camp.shown, on ? 1 : 0, on ? 10 : 18)
-	// Over the game's own page as it opens and shuts, not over a page it leads to.
-	away := camp_mode() && !front() && cpu.lbu(COMMAND_SCREEN) == 0 && cpu.lbu(COMMAND_WIN + WIN_WIDTH) < 0x4c
-	em_toward(&camp.cover, on || away ? 1 : 0, on || away ? 30 : 12)
-	if camp.cover > 0 {
-		em_back(0.55, em_ease(camp.cover))
-		em_shade(0, 0, em.w * 0.80, em.h, EM_INK, 0.92 * camp.cover, 0)
-		em_shade(0, em.h * 0.72, em.w, em.h, EM_INK, 0, 0.72 * camp.cover, true)
+	// The game draws nothing of these (pages_on): the field lies under them from
+	// the first picture to the last, and gives way to the field itself.
+	ours := camp_mode() && pages_on()
+	if ours {
+		camp.cover = 1
+	} else {
+		em_toward(&camp.cover, 0, camp_mode() ? 30 : 9)
 	}
-	page_draw(!on && !hub_open() && camp_mode() && cpu.lbu(COMMAND_SCREEN) != 0)
+	em_toward(&camp.dim, ours ? 1 : 0, ours ? 9 : 14)
+	if camp.cover > 0 {
+		k := em_ease(camp.dim)
+		em_back(1 - 0.45 * k, em_ease(camp.cover))
+		side := em_ease(camp.shown)
+		em_shade(0, 0, em.w * 0.80, em.h, EM_INK, 0.92 * side, 0)
+		em_shade(0, em.h * 0.72, em.w, em.h, EM_INK, 0, 0.72 * side, true)
+	}
+	pages_draw()
+	page_draw(!on && !hub_open() && camp_mode() && !ours && cpu.lbu(COMMAND_SCREEN) != 0)
 	if camp.shown <= 0 {
 		return
 	}
@@ -167,10 +177,10 @@ camp_draw :: proc() {
 		col := EM_CREAM + (EM_DARK - EM_CREAM) * lit
 		y := (top + f32(i) * STEP) * u
 		px := x - 40 * (1 - late) * u
-		em_mark(WORDS[c].mark, px + 30 * u, y + 46 * u, 58, col, late * a)
-		em_text(say(WORDS[c].pt, WORDS[c].en), .Black, px + 90 * u, y + 68 * u, 62, col, late * a, lit < 0.5)
+		em_mark(CAMP_WORDS[c].mark, px + 30 * u, y + 46 * u, 58, col, late * a)
+		em_text(say(CAMP_WORDS[c].pt, CAMP_WORDS[c].en), .Black, px + 90 * u, y + 68 * u, 62, col, late * a, lit < 0.5)
 	}
-	about := WORDS[rows[cursor]]
+	about := CAMP_WORDS[rows[cursor]]
 	camp.page = rows[cursor]
 	em_text(say(about.about_pt, about.about_en), .Plain, x, (top + f32(count) * STEP + 66) * u, 38, EM_CREAM, 0.92 * a)
 
@@ -225,7 +235,7 @@ page_draw :: proc(on: bool) {
 	}
 	a, u := em_ease(camp.paged), em.u
 	x := (em.w - em.h * 4 / 3) / 2 + 60 * u
-	w := WORDS[camp.page]
+	w := CAMP_WORDS[camp.page]
 	em_mark(w.mark, x + 28 * u, 46 * u, 52, EM_EMBER, a)
 	em_text(say(w.pt, w.en), .Black, x + 74 * u, 64 * u, 54, EM_CREAM, a)
 	y := 1396 * u
@@ -328,6 +338,49 @@ card_draw :: proc(who: int, first: bool, x, y, a: f32) {
 	row("AP", p.ap, p.ap_most, VIOLET, tx, end, y + 212 * u, a, false)
 }
 
+@(private)
+camp_name :: proc(who: int) -> string {
+	return person(who).name
+}
+
+// Someone of the party on a line of a page, `tall` high: dark on the chosen's
+// bar when lit.
+@(private)
+camp_mate :: proc(who: int, x, y, wide, tall: f32, first, lit: bool, a: f32) {
+	u := em.u
+	p := person(who)
+	size := math.floor(tall / 48)
+	if !lit {
+		em_shade(x, y, x + wide, y + tall * u, EM_INK, 0.55 * a, 0)
+	}
+	w, h := portrait(who, x, y + (tall - size * 48) / 2 * u, size, p.hp == 0 ? 0.45 : 1, a, lit ? EM_DARK : first ? EM_EMBER : EM_CREAM * 0.6)
+	_ = h
+	k := tall / 230
+	ink, dull := lit ? EM_DARK : EM_CREAM, lit ? EM_DARK : EM_DULL
+	tx, end := x + w + 34 * u, x + wide - 20 * u
+	name := 50 + 14 * k
+	em_text(p.name, .Black, tx, y + (tall * 0.32) * u, name, ink, a, !lit)
+	em_text_right(fmt.tprintf("%s %d", say("Nv.", "Lv."), p.level), .Bold, end, y + tall * 0.31 * u, 40, lit ? EM_DARK : EM_EMBER, a, !lit)
+	half := (end - tx - 40 * u) / 2
+	Bar :: struct {
+		name:       string,
+		have, most: int,
+		col:        [3]f32,
+		x:          f32,
+	}
+	low := p.hp * 4 <= p.hp_most
+	bars := [2]Bar{{"HP", p.hp, p.hp_most, low ? RED : GREEN, tx}, {"AP", p.ap, p.ap_most, VIOLET, tx + half + 40 * u}}
+	for b in bars {
+		by := y + tall * 0.70 * u
+		em_text(b.name, .Bold, b.x, by, 32, dull, a, !lit)
+		s := fmt.tprintf(" / %d", b.most)
+		tw := em_width(s, .Plain, 34)
+		em_text(s, .Plain, b.x + half - tw, by, 34, dull, a, !lit)
+		em_text_right(fmt.tprintf("%d", b.have), .Black, b.x + half - tw, by, 46, low && b.name == "HP" && !lit ? RED : ink, a, !lit)
+		gauge(b.x, by + 14 * u, half, b.have, b.most, b.col, a)
+	}
+}
+
 @(private = "file")
 small_draw :: proc(who: int, x, y, a: f32) {
 	u := em.u
@@ -357,7 +410,7 @@ art_read :: proc(data: rawptr) {
 	}
 }
 
-@(private = "file")
+@(private)
 leader_draw :: proc(who: int, a: f32) {
 	art := &camp.art[who]
 	if !art.asked {

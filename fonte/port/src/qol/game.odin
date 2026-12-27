@@ -126,3 +126,8 @@ play_time_jumped :: proc(clock: ^Play_Clock) -> bool {
 char_record :: proc(index: u32) -> u32 {
 	return CHAR_RECORDS + index * CHAR_RECORD_SIZE
 }
+
+@(private)
+game_mode_is :: proc(mode: u32) -> bool {
+	return cpu.lhu(GAME_MODE) == mode
+}

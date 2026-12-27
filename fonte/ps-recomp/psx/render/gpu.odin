@@ -451,7 +451,7 @@ Plot_Env :: struct {
 @(private)
 plot_env :: proc() -> Plot_Env {
 	gpu.wide = wide_draws(&gpu)
-	gpu.tight = gpu.wide && hd.scene_at != 0 && cpu.vblanks() - hd.scene_at <= 2 && (wide_use == 0 || cpu.vblanks() - wide_use > WIDE_USE_VBLANKS)
+	gpu.tight = gpu.wide && (wide_shut || hd.scene_at != 0 && cpu.vblanks() - hd.scene_at <= 2) && (wide_use == 0 || cpu.vblanks() - wide_use > WIDE_USE_VBLANKS)
 	return {st = gpu, portal = mask_now, see_active = see.active, see_direct = see.direct, depth_on = depth_walk.on, z_key = see.z_key, z_loose = see.z_loose, fog = fog.on && cpu.vblanks() - fog.stamp <= FOG_VBLANKS ? fog : {}}
 }
 

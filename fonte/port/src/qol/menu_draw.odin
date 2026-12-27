@@ -84,6 +84,7 @@ menu_draw_init :: proc() -> bool {
 
 @(private = "file")
 frame_end :: proc() {
+	defer cast_frame()
 	ai_tick()
 	timed_tick()
 	if timed_draws() {

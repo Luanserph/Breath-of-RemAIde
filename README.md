@@ -5,7 +5,7 @@
 <p align="center"><b>Um remake HD-2D de fã, feito em cima de Breath of Fire IV.</b></p>
 
 <p align="center">
-  Versão 0.30 · em desenvolvimento · <a href="README.en.md">English</a> · <a href="docs/INSTALAR.md">Instalar</a> · <a href="MUDANCAS.md">Diário de mudanças</a>
+  Versão 0.31 · em desenvolvimento · <a href="README.en.md">English</a> · <a href="docs/INSTALAR.md">Instalar</a> · <a href="MUDANCAS.md">Diário de mudanças</a>
 </p>
 
 <p align="center"><img src="docs/img/dragao.webp" alt="O dragão de fogo do Ryu nasce do círculo mágico, passa na frente da lua e solta a GigaFlama" width="100%"></p>
@@ -100,7 +100,7 @@ Por dentro, janelas, letras, números e ícones foram refeitos um por um, no mes
 
 <p align="center"><img src="docs/img/menu-novo.webp" alt="O menu de acampamento novo e o menu de opções por cima do jogo" width="100%"></p>
 
-O menu de acampamento e o de opções também têm uma versão nova. As opções abrem por cima do jogo, cada uma com a sua explicação, e segurando um botão a imagem volta à do PlayStation. Quem prefere as telas originais desliga tudo ali mesmo.
+O jogo começa com os menus clássicos. Para quem quiser, há uma versão nova do menu de acampamento inteiro: itens, magias, equipamento, status e grupo. As opções abrem por cima do jogo (F1), cada uma com a sua explicação, e segurando um botão a imagem volta à do PlayStation.
 
 <p align="center"><img src="docs/img/hud.jpg" alt="O menu de batalha nos três estilos: Clássico, Noturno e Limpo" width="100%"></p>
 
@@ -131,7 +131,7 @@ Para testar, o jogo tem um painel próprio (F10), que vai para qualquer mapa, co
 
 ## O que vem agora
 
-As magias, que ainda não passaram pelo tratamento que os dragões tiveram. Depois, o mapa-múndi e as janelas acesas à noite.
+Os pacotes em HD criados no seu próprio PC, a partir do seu disco. Depois as magias, que ainda não passaram pelo tratamento que os dragões tiveram, o mapa-múndi e as janelas acesas à noite.
 
 ## Se você quiser jogar
 
@@ -139,7 +139,7 @@ As magias, que ainda não passaram pelo tratamento que os dragões tiveram. Depo
 
 Baixe o repositório, extraia a pasta e abra o **Breath of Embers.exe**. Ele pede o seu disco de Breath of Fire IV de PS1 (versão americana, em `.bin`), baixa o que falta, monta o jogo e abre. O passo a passo está em [`docs/INSTALAR.md`](docs/INSTALAR.md).
 
-Este repositório **não tem o jogo**, nem música, filme ou texturas. Também ficam de fora os pacotes em HD de cenário, interface e filme que aparecem nas imagens, porque são feitos em cima da arte da Capcom. Sem eles o jogo funciona, e continuam valendo sprites, luz, clima, água, partículas e efeitos, que são calculados na hora a partir do seu disco.
+Este repositório **não tem o jogo**, nem música, filme ou texturas. Também ficam de fora os pacotes em HD de cenário, molduras, retratos e filme que aparecem nas imagens, porque são feitos em cima da arte da Capcom. Sem eles o jogo funciona, e continuam valendo sprites, luz, clima, água, partículas, efeitos, letras em alta resolução e os menus novos. O próximo passo é o próprio launcher criar esses pacotes no seu PC, a partir do seu disco, para quem quiser.
 
 ## Obrigado
 

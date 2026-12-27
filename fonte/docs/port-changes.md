@@ -317,14 +317,19 @@ up, fix or open up what it already does.
   and laid on the surfaces that face them, the darker the place the more
   (`ambience.odin`).
 - Timed hits have their own picture (`qol/timed_art.odin`, `timed_art.png` made
-  by `tools/timed_art.py`), drawn in the window over the game's.
+  by `tools/timed_art.py`), drawn in the window over the game's. When each
+  blow lands is known from `timed_leads.txt` (`tools/timed_leads.py`) and what
+  was learned since. Enemies' magic is not a blow; the heaviest blows show a
+  red plate and cannot be parried.
 - A fighter's shadow is told from the blacks of its drawing patch by patch
   (`shade_only` in `render/sprite_hd.odin`).
 - The options and the camp menu's front page are redrawn in the window
   (`qol/ember*.odin`, with `ember_art.png` made by `tools/ember_art.py`; what
   each option does is in `qol/option_words.odin`). The options lie over the game
   as it runs (F1). `[window] new_menu = false` gives the game's own back, and
-  `skin = ember` (the default) is the windows' look that goes with them. The field as last seen, blurred, lies behind
+  `skin = ember` is the windows' look that goes with them. Items, Magic, Equip, Status and Change are laid
+  out anew (`ember_pages.odin`) from what the game draws, read prim by prim
+  (`ember_cast.odin`) and left out of its own picture. The field as last seen, blurred, lies behind
   the game's own camp pages (`hd_wall_put`). `[controller] by_place` reads a
   Nintendo pad's face buttons by where they are, not by their letters.
 - `registro.txt` (`host/record_log.odin`): each run's pace, slow pictures, where

@@ -4,7 +4,7 @@
 
 The launcher does it all: it checks your disc, downloads what is missing, builds the game and opens it.
 
-<p align="center"><img src="img/launcher.jpg" alt="The Breath of Embers launcher, with the four steps of the installation" width="80%"></p>
+<p align="center"><img src="img/launcher.jpg" alt="The Breath of Embers launcher, with the setup open" width="80%"></p>
 
 ## What you need
 
@@ -18,11 +18,15 @@ The launcher does it all: it checks your disc, downloads what is missing, builds
 1. Download this repository with **Code > Download ZIP** and extract the whole folder, outside Program Files.
 2. Open **Breath of Embers.exe**. If Windows shows "Windows protected your PC", click **More info** and **Run anyway**: the launcher has no paid signature. Its code is in [`launcher/`](../launcher).
 3. Click **Choose the disc** and point to your `.bin`. The file is only read, never changed.
-4. Click **Install**.
+4. Click **Set up the game**.
 
 The first time it downloads Odin (143 MB) and Microsoft's free compiler (about 2 GB). Windows asks for your permission for the second. Then it builds the game, which takes 5 to 20 minutes. From then on, open it and click **Play**.
 
 The game is built on your PC because its program comes from your disc. That is why it cannot be here ready-made.
+
+## Options
+
+**Options** changes full screen, resolution, effects and the look of the menus before the game opens. The **Original** button, at the bottom, opens it with the PS1's picture. The saves are the same in both.
 
 ## Updating
 
@@ -30,7 +34,7 @@ Download the new version, extract it over the old one and open the launcher. The
 
 ## If something goes wrong
 
-The launcher says what happened and what to do. If that is not enough, click **Open log** and send `instalacao.txt` in an issue. The most common cause is too little memory: close your browser and try again.
+The launcher says under **Setup** what happened and what to do. If that is not enough, click **Open log** and send `instalacao.txt` in an issue. The most common cause is too little memory: close your browser and try again.
 
 ## Without the launcher
 

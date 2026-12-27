@@ -34,7 +34,7 @@ IDENTIFY_SKILL :: 239
 PARTY_SETUP :: 0x801aec7c
 @(private = "file")
 SCIAS :: 3
-@(private = "file")
+@(private)
 RECORD_LEVEL :: 0x0a // u16
 @(private = "file")
 RECORD_SPELLS :: 0x1e

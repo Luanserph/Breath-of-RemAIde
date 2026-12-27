@@ -391,13 +391,38 @@ picture_place :: proc(wide: bool) -> sdl.Rect {
 }
 
 // Whether this present reads the window's back buffer back (draw).
-@(private)
 window_read_due :: proc() -> bool {
 	return(
 		snapshot_due() ||
 		(host.dump_window && !window.paused && core.dump_due(cpu.presents)) ||
 		(!io.preload_child && core.capture_wanted(cpu.presents)) \
 	)
+}
+
+// Draws over the whole window, the game's picture under it (the port's own
+// title screen), given the renderer in window pixels and their number.
+cover_hook: proc(r: ^sdl.Renderer, w, h: i32)
+
+// SDL_RenderGeometry (2.0.18), which the bindings lack; nil in an older SDL.
+draw_shape: proc "c" (r: ^sdl.Renderer, t: ^sdl.Texture, v: [^]Shape_Vertex, count: i32, index: [^]i32, index_count: i32) -> i32
+
+Shape_Vertex :: struct {
+	at:    sdl.FPoint,
+	color: sdl.Color,
+	tex:   sdl.FPoint,
+}
+
+@(private = "file")
+cover_draw :: proc() {
+	if cover_hook == nil {
+		return
+	}
+	r := host.renderer
+	sdl.RenderSetLogicalSize(r, 0, 0)
+	w, h: i32
+	sdl.GetRendererOutputSize(r, &w, &h)
+	cover_hook(r, w, h)
+	sdl.RenderSetLogicalSize(r, view_w, WINDOW_H)
 }
 
 // The window's picture under the on-screen display.
@@ -429,6 +454,7 @@ compose :: proc() {
 		sdl.SetRenderDrawColor(host.renderer, 255, 255, 255, u8(render.hd_back_white * 255))
 		sdl.RenderFillRect(host.renderer, nil)
 	}
+	cover_draw()
 	if window.paused {
 		sdl.SetRenderDrawColor(host.renderer, 0, 0, 0, PAUSE_DIM)
 		sdl.RenderFillRect(host.renderer, nil)

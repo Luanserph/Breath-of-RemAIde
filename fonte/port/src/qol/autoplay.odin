@@ -208,6 +208,7 @@ Op :: enum u8 {
 	Debug,
 	Jump,
 	Battle,
+	Alone,
 	Photo,
 	Detail,
 	Set,
@@ -628,6 +629,10 @@ parse_step :: proc(line: string) -> (s: Step, ok: bool) {
 		s.op = .Battle
 		s.a = num(words, 1) or_return
 		s.b = num(words, 2) or_return
+	case "alone":
+		// Party of one, by record number (6 Fou-Lu).
+		s.op = .Alone
+		s.a = num(words, 1) or_return
 	case "later":
 		// Press a key (its SDL name) MS milliseconds from now, for the
 		// loops that hold the game: photo mode.
@@ -667,6 +672,12 @@ parse_step :: proc(line: string) -> (s: Step, ok: bool) {
 }
 
 // Once per vblank, from config.odin's vblank.
+@(private)
+// Whether a script plays, whose pace is the console's own.
+autoplay_on :: proc() -> bool {
+	return len(auto.steps) > 0
+}
+
 @(private)
 autoplay_vblank :: proc() {
 	if io.preload_child {
@@ -886,6 +897,11 @@ run_step :: proc(s: ^Step) -> bool {
 		}
 		auto.why = "no battle"
 		return cpu.lhu(GAME_MODE) == MODE_BATTLE
+	case .Alone:
+		if auto.ticks == 0 {
+			debug_alone(u32(s.a))
+		}
+		return auto.ticks > 60
 	case .Later:
 		sdl.AddTimer(u32(s.a), later_key, rawptr(uintptr(s.b)))
 		return true
@@ -1570,7 +1586,7 @@ haggle :: proc() {
 	}
 }
 
-@(private = "file")
+@(private)
 confirm_button :: proc() -> u16 {
 	if m := u16(cpu.lhu(CONFIRM_MASK)); m != 0 {
 		return m

@@ -308,6 +308,10 @@ up, fix or open up what it already does.
 - Leaves and grass sway: map polygons that are green and cut out
   (`render/leaves.odin`) are marked in the picture and moved by the finish
   (`windy` in `shaders/finish.comp`), in gusts that cross the land.
+- The title screen is the port's (`qol/title_screen.odin`), drawn over the
+  game's in the window (`host.cover_hook`) with `hd/titulo.*`; its Continue
+  loads the save written last (`bof4_ultimo.txt`) through the game's own load
+  screen, unseen.
 - `registro.txt` (`host/record_log.odin`): each run's pace, slow pictures, where
   their time went, and what the game was doing if it stopped or fell.
 - `BOF4_DEBUG_DIR` input recording and F12 snapshots (picture, RAM, VRAM);

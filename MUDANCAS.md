@@ -2,6 +2,12 @@
 
 O que o Breath of Embers foi acrescentando ao [bof4-recomp](https://github.com/plaught-armor/bof4-recomp), da versão mais nova para a mais antiga. O detalhe técnico fica em [`fonte/docs/port-changes.md`](fonte/docs/port-changes.md).
 
+## 0.26
+
+- Tela de título nova, com Ryu e Fou-Lu, e um menu com Continuar, Carregar, Novo jogo, Opções e Sair.
+- Continuar abre direto o último save. O Fou-Lu junta força enquanto o jogo carrega e corta a tela ao meio, e o mapa já está atrás do corte. Longe de Continuar ele vai cansando até cair de joelhos.
+- O launcher tem o mesmo menu. A preparação e as opções abrem num painel ao lado, e o botão Original abre o jogo com a imagem do PS1, com os mesmos saves.
+
 ## 0.25
 
 - A barra de vida dos inimigos saía da moldura. Agora fica dentro dela.

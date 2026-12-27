@@ -15,7 +15,7 @@ using System.Threading;
 // Um problema que a pessoa pode resolver: a mensagem ja diz como.
 class Aviso : Exception { public Aviso(string m) : base(m) { } }
 
-class Motor {
+partial class Motor {
 	const string OdinUrl = "https://github.com/odin-lang/Odin/releases/download/dev-2026-10/odin-windows-amd64-dev-2026-10.zip";
 	const string OdinSha = "b6b2e426a8b6f147b74ec7e18bef8df27cf40fe16193159df7ca09a0cc0c2011";
 	const string VsUrl = "https://aka.ms/vs/17/release/vs_BuildTools.exe";
@@ -336,7 +336,6 @@ class Motor {
 		File.Copy(Path.Combine(Base, "versao.txt"), Path.Combine(Jogo, Marca), true);
 	}
 
-	public void Joga() { Process.Start(new ProcessStartInfo(Exe) { WorkingDirectory = Path.GetDirectoryName(Exe), UseShellExecute = false }); }
 
 	// ---- utilidades
 

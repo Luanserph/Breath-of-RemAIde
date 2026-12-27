@@ -5,7 +5,7 @@
 <p align="center"><b>Um remake HD-2D de fã, feito em cima de Breath of Fire IV.</b></p>
 
 <p align="center">
-  Versão 0.25 · em desenvolvimento · <a href="README.en.md">English</a> · <a href="docs/INSTALAR.md">Instalar</a> · <a href="MUDANCAS.md">Diário de mudanças</a>
+  Versão 0.26 · em desenvolvimento · <a href="README.en.md">English</a> · <a href="docs/INSTALAR.md">Instalar</a> · <a href="MUDANCAS.md">Diário de mudanças</a>
 </p>
 
 <p align="center"><img src="docs/img/dragao.webp" alt="O dragão de fogo do Ryu nasce do círculo mágico, passa na frente da lua e solta a GigaFlama" width="100%"></p>
@@ -90,9 +90,11 @@ Aqui quase estragamos uma coisa do jogo. Eu mandei um print de umas colunas colo
 
 ## Menus e título
 
-<p align="center"><img src="docs/img/titulo.jpg" alt="Tela de título: Ch'o Ryong (Grass Dragon) sobre um campo, em aquarela" width="100%"></p>
+<p align="center"><img src="docs/img/titulo.webp" alt="Tela de título: Ryu e Fou-Lu ao fundo, o menu à esquerda e o Fou-Lu do jogo ao lado. Em Continuar ele corta a tela e o jogo aparece" width="100%"></p>
 
-A tela de título ganhou uma aquarela de Ch'o Ryong (Grass Dragon). Por dentro, janelas, letras, números e ícones foram refeitos um por um, no mesmo lugar e com as mesmas cores. Quem jogou deve achar tudo sem procurar.
+Na tela de título, o Fou-Lu espera ao lado do menu. Com o cursor em Continuar ele saca a espada e junta força. Quanto mais longe o cursor vai, mais cansado ele fica, até cair de joelhos. Escolha Continuar e ele corta a tela ao meio: atrás do corte já está o seu último save.
+
+Por dentro, janelas, letras, números e ícones foram refeitos um por um, no mesmo lugar e com as mesmas cores. Quem jogou deve achar tudo sem procurar.
 
 <p align="center"><img src="docs/img/menu.png" alt="Menu do acampamento, antes e depois" width="100%"></p>
 
@@ -129,7 +131,7 @@ As magias, que ainda não passaram pelo tratamento que os dragões tiveram. Depo
 
 ## Se você quiser jogar
 
-<p align="center"><img src="docs/img/launcher.jpg" alt="O launcher, com as quatro etapas da instalação" width="80%"></p>
+<p align="center"><img src="docs/img/launcher.jpg" alt="O launcher: o mesmo menu da tela de título, com a preparação do jogo ao lado" width="80%"></p>
 
 Baixe o repositório, extraia a pasta e abra o **Breath of Embers.exe**. Ele pede o seu disco de Breath of Fire IV de PS1 (versão americana, em `.bin`), baixa o que falta, monta o jogo e abre. O passo a passo está em [`docs/INSTALAR.md`](docs/INSTALAR.md).
 

@@ -312,6 +312,17 @@ group_write :: proc(list: [2][PARTY_SLOT_COUNT]u32) {
 	jump_to(here(), .Placed)
 }
 
+// The party is `who` alone (autoplay).
+@(private)
+debug_alone :: proc(who: u32) {
+	list: [2][PARTY_SLOT_COUNT]u32
+	for &l in list {
+		l = EMPTY_SLOT
+		l[0] = who
+	}
+	group_write(list)
+}
+
 @(private)
 debug_init :: proc() -> bool {
 	dbg.next_key, dbg.next_pad = host.key_hook, host.pad_hook

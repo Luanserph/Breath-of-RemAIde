@@ -394,8 +394,24 @@ card_write_file :: proc(slot: int, name: string, data: []u8) -> bool {
 			}
 		}
 	}
+	if card_write_hook != nil {
+		card_write_hook(slot, name)
+	}
 	return card_save(img)
 }
+
+// The file whose first block is `block` (1 .. 15) of the card in `slot`: its
+// name and first block's bytes, "" where none begins.
+card_file_at :: proc(slot, block: int) -> (name: string, data: []u8) {
+	if slot < 0 || slot >= CARD_SLOTS || block < 1 || block >= CARD_BLOCKS || dir_state(&card.images[slot], block) != DIR_FIRST {
+		return
+	}
+	img := &card.images[slot]
+	return dir_name(img, block), img.data[block * BLOCK_SIZE:][:BLOCK_SIZE]
+}
+
+// Called after a file on a card is written, by the game or card_write_file.
+card_write_hook: proc(slot: int, name: string)
 
 // ---------------------------------------------------------------- file API
 
@@ -496,6 +512,9 @@ card_rw :: proc(fd, buf, length: u32, write: bool) -> u32 {
 		card_read_hook(dir_name(img, fl.first), fl.pos, buf, done)
 	}
 	fl.pos += done
+	if write && done > 0 && card_write_hook != nil {
+		card_write_hook(fl.slot, dir_name(img, fl.first))
+	}
 	if write && !card_save(img) {
 		card_event(EV_SPEC_TIMEOUT)
 		return 0xffffffff

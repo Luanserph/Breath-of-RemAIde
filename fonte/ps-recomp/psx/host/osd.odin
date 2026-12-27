@@ -79,6 +79,8 @@ osd_inset_pixels: [OSD_INSET * OSD_INSET]u32
 osd_inset_at: [2]int
 osd_inset_shown := false
 osd_inset_opacity: f32 = 1
+// What covers the window (cover_hook) covers the inset too.
+osd_inset_covered := false
 
 @(private)
 inset: struct {
@@ -226,7 +228,7 @@ osd_draw :: proc() {
 
 @(private)
 inset_draw :: proc() {
-	if !osd_inset_shown || inset.failed {
+	if !osd_inset_shown || osd_inset_covered || inset.failed {
 		return
 	}
 	if inset.tex == nil {

@@ -5,7 +5,7 @@
 <p align="center"><b>A fan-made HD-2D remake, built on top of Breath of Fire IV.</b></p>
 
 <p align="center">
-  Version 0.25 · in development · <a href="README.md">Português</a> · <a href="docs/INSTALL.md">Install</a>
+  Version 0.26 · in development · <a href="README.md">Português</a> · <a href="docs/INSTALL.md">Install</a>
 </p>
 
 <p align="center"><img src="docs/img/dragao.webp" alt="The red dragon rises from the magic circle, passes in front of the moon and breathes fire" width="100%"></p>
@@ -90,9 +90,11 @@ We nearly ruined something here. I sent a screenshot of some coloured columns ar
 
 ## Menus and title
 
-<p align="center"><img src="docs/img/titulo.jpg" alt="Title screen: Ch'o Ryong (Grass Dragon) over a field, in watercolour" width="100%"></p>
+<p align="center"><img src="docs/img/titulo.webp" alt="Title screen: Ryu and Fou-Lu behind, the menu on the left and the game's Fou-Lu beside it. On Continue he cuts the screen and the game shows through" width="100%"></p>
 
-The title screen got a watercolour of Ch'o Ryong (Grass Dragon). Inside, windows, letters, numbers and icons were redone one by one, in the same places and the same colours. If you have played it, you should find everything without looking.
+On the title screen, Fou-Lu waits beside the menu. With the cursor on Continue he draws his sword and gathers strength. The further the cursor goes, the more tired he gets, until he drops to one knee. Choose Continue and he cuts the screen in half: behind the cut is your last save.
+
+Inside, windows, letters, numbers and icons were redone one by one, in the same places and the same colours. If you have played it, you should find everything without looking.
 
 <p align="center"><img src="docs/img/menu.png" alt="The camp menu, before and after" width="100%"></p>
 
@@ -127,7 +129,7 @@ The spells, which have not had the treatment the dragons got. Then the world map
 
 ## If you want to play
 
-<p align="center"><img src="docs/img/launcher.jpg" alt="The launcher, with the four steps of the installation" width="80%"></p>
+<p align="center"><img src="docs/img/launcher.jpg" alt="The launcher: the title screen's own menu, with the setup beside it" width="80%"></p>
 
 Download the repository, extract the folder and open **Breath of Embers.exe**. It asks for your Breath of Fire IV disc (PS1, US release, as `.bin`), downloads what is missing, builds the game and opens it. The steps are in [Installing](docs/INSTALL.md).
 

@@ -282,6 +282,7 @@ platform_init :: proc(title: cstring) -> bool {
 	sdl.RenderSetLogicalSize(host.renderer, view_w, WINDOW_H)
 	if lib := sdl.LoadObject(SDL_LIBRARY); lib != nil {
 		render_set_vsync = auto_cast sdl.LoadFunction(lib, "SDL_RenderSetVSync")
+		draw_shape = auto_cast sdl.LoadFunction(lib, "SDL_RenderGeometry")
 	}
 	render.gpu_init()
 	if !render_scale_apply() {
@@ -354,6 +355,11 @@ platform_shutdown :: proc() {
 	sdl.DestroyRenderer(host.renderer)
 	sdl.DestroyWindow(host.window)
 	sdl.Quit()
+}
+
+// Ask the program to end, as closing its window does.
+quit_ask :: proc() {
+	host.quit = true
 }
 
 platform_should_quit :: proc() -> bool {

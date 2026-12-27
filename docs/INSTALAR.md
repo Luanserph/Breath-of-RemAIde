@@ -4,7 +4,7 @@
 
 O launcher faz tudo: confere o seu disco, baixa o que falta, monta o jogo e abre.
 
-<p align="center"><img src="img/launcher.jpg" alt="O launcher do Breath of Embers, com as quatro etapas da instalação" width="80%"></p>
+<p align="center"><img src="img/launcher.jpg" alt="O launcher do Breath of Embers, com a preparação aberta" width="80%"></p>
 
 ## O que você precisa
 
@@ -18,11 +18,15 @@ O launcher faz tudo: confere o seu disco, baixa o que falta, monta o jogo e abre
 1. Baixe este repositório em **Code > Download ZIP** e extraia a pasta inteira, fora de Arquivos de Programas.
 2. Abra o **Breath of Embers.exe**. Se o Windows mostrar "O Windows protegeu o computador", clique em **Mais informações** e em **Executar assim mesmo**: o launcher não tem assinatura paga. O código dele está em [`launcher/`](../launcher).
 3. Clique em **Escolher o disco** e aponte para o seu `.bin`. O arquivo só é lido, nunca alterado.
-4. Clique em **Instalar**.
+4. Clique em **Preparar o jogo**.
 
 Na primeira vez ele baixa o Odin (143 MB) e o compilador gratuito da Microsoft (uns 2 GB). O Windows pede permissão para o segundo. Depois monta o jogo, o que leva de 5 a 20 minutos. Da segunda vez em diante, é só abrir e clicar em **Jogar**.
 
 O jogo é montado no seu PC porque o programa dele nasce do seu disco. Por isso ele não pode vir pronto aqui.
+
+## Opções
+
+Em **Opções** dá para mudar tela cheia, resolução, efeitos e estilo dos menus antes de abrir o jogo. O botão **Original**, embaixo, abre com a imagem do PS1. Os saves são os mesmos nos dois.
 
 ## Atualizar
 
@@ -30,7 +34,7 @@ Baixe a versão nova, extraia por cima da antiga e abra o launcher. O botão vir
 
 ## Se der errado
 
-O launcher diz o que aconteceu e o que fazer. Se não bastar, clique em **Ver registro** e mande o `instalacao.txt` numa issue. A causa mais comum é falta de memória: feche o navegador e tente de novo.
+O launcher diz em **Preparação** o que aconteceu e o que fazer. Se não bastar, clique em **Ver registro** e mande o `instalacao.txt` numa issue. A causa mais comum é falta de memória: feche o navegador e tente de novo.
 
 ## Sem o launcher
 

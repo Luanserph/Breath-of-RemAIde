@@ -23,6 +23,7 @@ import _ "core:image/png"
 import "core:math"
 import "core:os"
 import "core:strings"
+import "core:thread"
 import "core:time"
 import sdl "vendor:sdl2"
 
@@ -171,6 +172,9 @@ title_screen_init :: proc() -> bool {
 	host.cover_hook = title_draw
 	bios.card_write_hook = last_save_note
 	title.begun = time.tick_now()
+	if config.window_hd_art {
+		unpacked.worker = thread.create_and_start(unpack, context)
+	}
 	return true
 }
 
@@ -478,23 +482,45 @@ sound_play :: proc(s: ^[]u8) {
 
 // --------------------------------------------------------------- pictures
 
+// The files, read and unpacked beside the opening movie: a third of a second's
+// work that would stop the picture where the title comes in.
 @(private = "file")
-picture_from :: proc(r: ^sdl.Renderer, path: string, sharp := false) -> (p: Picture, ok: bool) {
-	data, err := os.read_entire_file(path, context.temp_allocator)
-	if err != nil {
-		return
+PICTURES :: [4]string{"hd/titulo.capa.jpg", "hd/titulo.foulu.png", "hd/titulo.logo.png", "hd/titulo.letras.png"}
+
+@(private = "file")
+unpacked: struct {
+	images: [4]^image.Image,
+	worker: ^thread.Thread,
+}
+
+@(private = "file")
+unpack :: proc() {
+	for path, i in PICTURES {
+		data, err := os.read_entire_file(path, context.allocator)
+		if err != nil {
+			continue
+		}
+		defer delete(data)
+		im, ierr := image.load_from_bytes(data, {.alpha_add_if_missing})
+		if ierr != nil {
+			fmt.eprintln("title:", path, ierr)
+			continue
+		}
+		unpacked.images[i] = im
 	}
-	im, ierr := image.load_from_bytes(data, {.alpha_add_if_missing})
-	if ierr != nil {
-		fmt.eprintln("title:", path, ierr)
-		return
-	}
-	defer image.destroy(im)
-	if im.channels != 4 || im.depth != 8 {
+}
+
+@(private = "file")
+picture_from :: proc(r: ^sdl.Renderer, i: int, sharp := false) -> (p: Picture, ok: bool) {
+	im := unpacked.images[i]
+	if im == nil || im.channels != 4 || im.depth != 8 {
 		return
 	}
 	px := bytes.buffer_to_bytes(&im.pixels)
-	return texture_of(r, raw_data(px), i32(im.width), i32(im.height), sharp)
+	p, ok = texture_of(r, raw_data(px), i32(im.width), i32(im.height), sharp)
+	image.destroy(im)
+	unpacked.images[i] = nil
+	return
 }
 
 @(private = "file")
@@ -514,8 +540,8 @@ texture_of :: proc(r: ^sdl.Renderer, px: rawptr, w, h: i32, sharp := false) -> (
 pictures_ready :: proc() -> bool {
 	if !title.tried {
 		title.ready = host.draw_shape != nil
-		for f in ([4]string{"capa.jpg", "foulu.png", "logo.png", "letras.png"}) {
-			title.ready &&= os.exists(fmt.tprintf("hd/titulo.%s", f))
+		for f in PICTURES {
+			title.ready &&= os.exists(f)
 		}
 		title.tried = true
 	}
@@ -525,10 +551,14 @@ pictures_ready :: proc() -> bool {
 @(private = "file")
 pictures_load :: proc(r: ^sdl.Renderer) -> bool {
 	t := &title
-	t.cover = picture_from(r, "hd/titulo.capa.jpg") or_return
-	t.hero = picture_from(r, "hd/titulo.foulu.png", true) or_return
-	t.logo = picture_from(r, "hd/titulo.logo.png") or_return
-	t.letters = picture_from(r, "hd/titulo.letras.png") or_return
+	if unpacked.worker != nil {
+		thread.destroy(unpacked.worker) // waits for it
+		unpacked.worker = nil
+	}
+	t.cover = picture_from(r, 0) or_return
+	t.hero = picture_from(r, 1, true) or_return
+	t.logo = picture_from(r, 2) or_return
+	t.letters = picture_from(r, 3) or_return
 	N :: 128
 	px := make([][4]u8, N * N, context.temp_allocator)
 	for y in 0 ..< N {

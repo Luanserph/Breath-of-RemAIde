@@ -7,6 +7,7 @@ O que o Breath of Embers foi acrescentando ao [bof4-recomp](https://github.com/p
 - Tela de título nova, com Ryu e Fou-Lu, e um menu com Continuar, Carregar, Novo jogo, Opções e Sair.
 - Continuar abre direto o último save. O Fou-Lu junta força enquanto o jogo carrega e corta a tela ao meio, e o mapa já está atrás do corte. Longe de Continuar ele vai cansando até cair de joelhos.
 - O launcher tem o mesmo menu. A preparação e as opções abrem num painel ao lado, e o botão Original abre o jogo com a imagem do PS1, com os mesmos saves.
+- O launcher parava logo ao instalar, com "Método não encontrado". Corrigido.
 
 ## 0.25
 

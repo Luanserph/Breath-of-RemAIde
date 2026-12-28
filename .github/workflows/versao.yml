@@ -19,6 +19,14 @@ jobs:
           git archive HEAD | tar -x -C "Breath of Embers"
           rm -rf "Breath of Embers/docs/img" "Breath of Embers/.github" "Breath of Embers"/docs/*.mp4
           zip -qr "Breath-of-RemAIde-$V-Windows-x64.zip" "Breath of Embers"
-          awk -v v="## $V" '$0==v{p=1;next} /^## /{p=0} p' MUDANCAS.md > notas.md
+          U="https://github.com/$GITHUB_REPOSITORY/blob/main/docs"
+          {
+            echo "**English:** download \`Breath-of-RemAIde-$V-Windows-x64.zip\` below, extract it and open \`Breath of Embers.exe\`. You need the US PS1 disc as a \`.bin\`. [Step by step]($U/INSTALL.md)"
+            echo
+            echo "**Português:** baixe o \`Breath-of-RemAIde-$V-Windows-x64.zip\` abaixo, extraia e abra o \`Breath of Embers.exe\`. Você precisa do disco americano de PS1 em \`.bin\`. [Passo a passo]($U/INSTALAR.md)"
+            echo
+            echo "## O que mudou"
+            awk -v v="## $V" '$0==v{p=1;next} /^## /{p=0} p' MUDANCAS.md
+          } > notas.md
           gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 && gh release edit "$GITHUB_REF_NAME" --title "$V" --notes-file notas.md || gh release create "$GITHUB_REF_NAME" --title "$V" --notes-file notas.md
           gh release upload "$GITHUB_REF_NAME" "Breath-of-RemAIde-$V-Windows-x64.zip" --clobber

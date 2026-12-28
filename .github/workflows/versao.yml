@@ -20,4 +20,5 @@ jobs:
           rm -rf "Breath of Embers/docs/img" "Breath of Embers/.github" "Breath of Embers"/docs/*.mp4
           zip -qr "breath-of-embers-$V.zip" "Breath of Embers"
           awk -v v="## $V" '$0==v{p=1;next} /^## /{p=0} p' MUDANCAS.md > notas.md
-          gh release create "$GITHUB_REF_NAME" "breath-of-embers-$V.zip" --title "$V" --notes-file notas.md
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 && gh release edit "$GITHUB_REF_NAME" --title "$V" --notes-file notas.md || gh release create "$GITHUB_REF_NAME" --title "$V" --notes-file notas.md
+          gh release upload "$GITHUB_REF_NAME" "breath-of-embers-$V.zip" --clobber

@@ -15,4 +15,5 @@ personagens/
 *.chd
 *.mcd
 *.exe
+!/Breath of Embers.exe
 photos/

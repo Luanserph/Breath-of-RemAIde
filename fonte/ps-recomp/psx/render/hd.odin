@@ -470,6 +470,13 @@ hd_backdrop :: proc(env: ^Plot_Env, m: ^Prim_Mode, x, y, w, h, r, g, b: i32) -> 
 	return true
 }
 
+// How large figures are: they keep their columns, so they shrink half as much
+// as the letters, or a number falls apart.
+@(private)
+hd_figure :: proc() -> f32 {
+	return hd_text < 1 ? (1 + hd_text) / 2 : hd_text
+}
+
 // Draw entry i over the rectangle x, y, w x h (VRAM pixels), the texture
 // drawn turned over along an axis when flip says; tinted r, g, b.
 @(private)
@@ -517,7 +524,7 @@ hd_draw :: proc(t: ^Target, env: ^Plot_Env, m: ^Prim_Mode, i: i32, x, y, w, h: i
 		if flip.y {q.y0, q.sy = q.y2 + f32(p[1]) * ky, -q.sy}
 	} else if .Glyph in e.flags {
 		// About the line they stand on; a figure keeps its column.
-		k, line := hd_text, f32(y - i32(e.drop)) + 10
+		k, line := hd_digit(e) ? hd_figure() : hd_text, f32(y - i32(e.drop)) + 10
 		q.x0, q.y0 = pen + e.ox * k, line + (e.oy - 10) * k
 		if hd_digit(e) {
 			q.x0 += e.advance * (1 - k) / 2
@@ -537,7 +544,11 @@ hd_draw :: proc(t: ^Target, env: ^Plot_Env, m: ^Prim_Mode, i: i32, x, y, w, h: i
 		if hd_text != 1 && e.h <= 12 && (e.tx == 832 || e.tx == 960) && e.under < 0 && (.Ink in e.flags || e.tx == 960 && e.v == 208 && e.h == 10) {
 			// Words from their left, figures about their middle.
 			at := [2]f32{e.w > 24 ? f32(x) : f32(x) + f32(w) / 2, f32(y) + f32(h) / 2}
-			k := hd_text
+			if e.tx == 832 && e.u == 0 && e.v == 100 && e.w == 48 {
+				// "Level up!" comes in two pieces: the second follows the first.
+				at.x -= f32(w)
+			}
+			k := q.figure || e.w <= 8 ? hd_figure() : hd_text
 			q.x0, q.x1, q.x2 = at.x + (q.x0 - at.x) * k, at.x + (q.x1 - at.x) * k, at.x + (q.x2 - at.x) * k
 			q.y0, q.y1, q.y2 = at.y + (q.y0 - at.y) * k, at.y + (q.y1 - at.y) * k, at.y + (q.y2 - at.y) * k
 			q.sx, q.sy = q.sx / k, q.sy / k

@@ -193,6 +193,10 @@ TEXT_PT := [?][2]string {
 	{"Water", "Agua"},
 	{"Water mirrors what stands over it", "A água reflete o que está em cima"},
 	{"Hit effects", "Impacto"},
+	{"Wide field", "Aberto campo"},
+	{"Wide battle", "Aberto luta"},
+	{"See more of the map round the leader", "Mostra mais do mapa em volta"},
+	{"See more of the battlefield", "Mostra mais da arena"},
 	{"Sparks, shake, and a hold on perfect blows", "Faíscas, tremor e pausa no golpe perfeito"},
 	// Display.
 	{"Fullscreen", "Tela cheia"},

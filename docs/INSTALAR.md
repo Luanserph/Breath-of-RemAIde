@@ -2,39 +2,81 @@
 
 [English](INSTALL.md)
 
-O launcher faz tudo: confere o seu disco, baixa o que falta, monta o jogo e abre.
+Não precisa saber programar. Você aponta o seu disco, clica em um botão e espera. O launcher baixa o que falta, monta o jogo no seu PC e abre.
 
-<p align="center"><img src="img/launcher.jpg" alt="O launcher do Breath of Embers, com a preparação aberta" width="80%"></p>
+<p align="center"><img src="img/instalar.jpg" alt="Os quatro passos no launcher: escolher o disco, preparar o jogo, esperar montar e jogar" width="100%"></p>
 
-## O que você precisa
+## Antes de começar
 
-- Windows 10 ou 11 de 64 bits.
-- Sua cópia de **Breath of Fire IV de PS1, versão americana** (SLUS-01324), em `.bin`. Um `.iso` não serve, porque perde o som e o filme.
-- 12 GB livres no disco e, de preferência, 16 GB de memória.
-- Placa de vídeo com Vulkan 1.3. Sem ela o jogo abre, mas sem o acabamento HD-2D.
+Confira se você tem:
 
-## Instalar
+- [ ] **Windows 10 ou 11 de 64 bits.**
+- [ ] **Breath of Fire IV de PS1, versão americana** (o código do disco é SLUS-01324), em um arquivo `.bin`.
+- [ ] **12 GB livres** no disco. De preferência, 16 GB de memória.
+- [ ] **Internet**, só na primeira vez. São uns 2 GB.
+- [ ] **Placa de vídeo com Vulkan 1.3.** Sem ela o jogo abre, mas sem o visual HD-2D. Se a sua for de 2016 para cá, atualize o driver e deve servir.
 
-1. Baixe este repositório em **Code > Download ZIP** e extraia a pasta inteira, fora de Arquivos de Programas.
-2. Abra o **Breath of Embers.exe**. Se o Windows mostrar "O Windows protegeu o computador", clique em **Mais informações** e em **Executar assim mesmo**: o launcher não tem assinatura paga. O código dele está em [`launcher/`](../launcher).
-3. Clique em **Escolher o disco** e aponte para o seu `.bin`. O arquivo só é lido, nunca alterado.
-4. Clique em **Preparar o jogo**.
+As versões da GOG e da Steam não servem, porque são outro programa. Um `.iso` também não serve, porque perde o som e o filme.
 
-Na primeira vez ele baixa o Odin (143 MB) e o compilador gratuito da Microsoft (uns 2 GB). O Windows pede permissão para o segundo. Depois monta o jogo, o que leva de 5 a 20 minutos. Da segunda vez em diante, é só abrir e clicar em **Jogar**.
+**Tem o disco e não tem o `.bin`?** Coloque o CD no leitor e use um programa como o [ImgBurn](https://www.imgburn.com), na opção de criar imagem a partir do disco. Ele grava um `.bin` e um `.cue`. Guarde os dois juntos.
 
-O jogo é montado no seu PC porque o programa dele nasce do seu disco. Por isso ele não pode vir pronto aqui.
+## Passo a passo
 
-## Opções
+**1. Baixe.** Pegue o arquivo `Windows-x64.zip` em [Releases](https://github.com/Luanserph/Breath-of-RemAIde/releases/latest). Se não houver nenhum lá, use o botão verde **Code > Download ZIP** na página do projeto.
 
-Em **Opções** dá para mudar tela cheia, resolução, efeitos e estilo dos menus antes de abrir o jogo. O botão **Original**, embaixo, abre com a imagem do PS1. Os saves são os mesmos nos dois.
+**2. Extraia.** Clique com o botão direito no `.zip` e escolha **Extrair tudo**. Use uma pasta comum, como `C:\Jogos\BreathOfEmbers`. Não abra de dentro do `.zip` e não coloque em Arquivos de Programas.
 
-## Atualizar
+**3. Abra o `Breath of Embers.exe`.** O Windows pode mostrar uma tela azul dizendo "O Windows protegeu o computador". Clique em **Mais informações** e depois em **Executar assim mesmo**. Isso aparece porque o launcher não tem assinatura paga. O código dele está em [`launcher/`](../launcher), para quem quiser conferir.
 
-Baixe a versão nova, extraia por cima da antiga e abra o launcher. O botão vira **Atualizar**. Saves, fotos e ajustes ficam.
+**4. Clique em Escolher o disco** e selecione o seu `.bin`. O launcher confere na hora se é a versão certa e avisa se não for. O seu arquivo só é lido, nunca alterado.
+
+**5. Clique em Preparar o jogo** e espere. Na primeira vez acontece isto, nesta ordem:
+
+| Etapa | O que é | Quanto |
+|---|---|---|
+| Odin | a linguagem em que o remake é escrito | 143 MB |
+| Compilador da Microsoft | gratuito, instalado uma vez só. **O Windows pede a sua permissão: clique em Sim** | uns 2 GB |
+| Montar o jogo | feito no seu PC, a partir do seu disco | 5 a 20 minutos |
+
+O PC pode ficar lento enquanto monta. Dá para parar e continuar depois de onde estava.
+
+**6. Clique em Jogar.** Da próxima vez, é só abrir o launcher e clicar em Jogar.
+
+> **Por que não vem pronto?** O programa do jogo nasce do seu disco, e ele é da Capcom. Por isso não dá para distribuir o jogo montado, só a ferramenta que monta.
+
+## Primeira vez no jogo
+
+- **Controle:** ligue antes de abrir. PlayStation, Xbox e Switch Pro funcionam direto. No teclado, dá para ver e trocar os botões em **Opções**, no menu do acampamento.
+- **Opções:** no menu do acampamento, em **Opções > Extras**. São todas opcionais.
+- **Câmera e visão:** em Extras dá para abrir a visão do campo e da batalha, se achar tudo muito perto.
+- **Cara de PS1:** o botão **Original**, embaixo no launcher, abre com a imagem antiga. Os saves são os mesmos.
 
 ## Se der errado
 
-O launcher diz em **Preparação** o que aconteceu e o que fazer. Se não bastar, clique em **Ver registro** e mande o `instalacao.txt` numa issue. A causa mais comum é falta de memória: feche o navegador e tente de novo.
+O launcher diz em **Preparação** o que aconteceu e o que fazer. Os casos mais comuns:
+
+| O que aparece | O que fazer |
+|---|---|
+| "Esta imagem não serve" | O arquivo é um `.iso` ou está incompleto. Copie o disco de novo em `.bin` |
+| "Este disco é o SLES..." ou outro código | É a versão de outra região. Precisa ser a americana |
+| "O programa dele foi modificado" | A imagem tem um patch que muda o jogo. Traduções que só mexem nos textos funcionam |
+| Faltou memória ao montar | Feche o navegador e outros programas e clique de novo |
+| O jogo abre sem o visual novo | Atualize o driver da placa de vídeo. O F7 mostra qual placa está em uso |
+| O antivírus bloqueou | Libere a pasta do jogo e clique de novo |
+
+Não resolveu? Clique em **Ver registro** e mande o arquivo `instalacao.txt` em uma [issue](https://github.com/Luanserph/Breath-of-RemAIde/issues). Conte onde parou.
+
+## Atualizar
+
+Baixe a versão nova, extraia por cima da pasta antiga e abra o launcher. O botão vira **Atualizar**. Saves, fotos e ajustes ficam como estão.
+
+## Desinstalar
+
+Apague a pasta. Se quiser guardar os saves, copie antes os arquivos `bof4_slot1.mcd` e `bof4_slot2.mcd`, que ficam em `bof4-recomp\port`. O compilador da Microsoft sai pelo **Aplicativos instalados** do Windows, com o nome Visual Studio Build Tools.
+
+## Pelo RecompLauncher
+
+O projeto traz o arquivo `recomplauncher.json`. Se você usa o [RecompLauncher](https://recomplauncher.com), ele pede o disco e abre o nosso launcher na primeira vez, para montar o jogo. Depois disso, o Jogar entra direto. Este caminho ainda não foi testado dentro dele. Se usar, conte como foi.
 
 ## Sem o launcher
 

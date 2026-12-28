@@ -94,9 +94,9 @@ partial class Motor {
 		} catch (IOException e) { AnotaErro(e); } catch (UnauthorizedAccessException e) { AnotaErro(e); }
 	}
 
-	public void Joga() {
+	public System.Diagnostics.Process Joga() {
 		var p = new System.Diagnostics.ProcessStartInfo(Exe) { WorkingDirectory = Port, UseShellExecute = false };
 		if (Original) p.EnvironmentVariables["BOF4_CONFIG"] = "original.ini";
-		System.Diagnostics.Process.Start(p);
+		return System.Diagnostics.Process.Start(p);
 	}
 }

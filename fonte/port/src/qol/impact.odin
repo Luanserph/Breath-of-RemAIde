@@ -87,7 +87,6 @@ impact_timed :: proc(target: u32, attack, perfect: bool, chain: int) {
 	great.at = {f32(i16(cpu.lhu(spot + 8))) + 9, f32(i16(cpu.lhu(spot + 10))) + 6}
 	great.seconds = view_seconds()
 	great.hold = perfect ? HOLD_VBLANKS : 0
-	title_sound(perfect ? (attack ? .Struck : .Parried) : .Blocked)
 }
 
 // Once a vblank: how fast time runs, for the weight of a perfect blow.

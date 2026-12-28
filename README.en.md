@@ -4,10 +4,10 @@
 
 <p align="center"><b>A fan-made HD-2D remake, built on top of Breath of Fire IV.</b><br><a href="README.md">Português</a></p>
 
-<p align="center"><img src="docs/img/selos/version.svg" alt="Version 0.36"> <img src="docs/img/selos/windows.svg" alt="Windows 10/11 x64, Vulkan 1.3"> <img src="docs/img/selos/disc.svg" alt="US PS1 disc, SLUS-01324"> <img src="docs/img/selos/languages.svg" alt="English and Brazilian Portuguese"> <img src="docs/img/selos/license.svg" alt="GPL-3.0"></p>
+<p align="center"><img src="docs/img/selos/version.svg" alt="Version 0.37"> <img src="docs/img/selos/windows.svg" alt="Windows 10/11 x64, Vulkan 1.3"> <img src="docs/img/selos/disc.svg" alt="US PS1 disc, SLUS-01324"> <img src="docs/img/selos/languages.svg" alt="English and Brazilian Portuguese"> <img src="docs/img/selos/license.svg" alt="GPL-3.0"></p>
 
 <p align="center">
-  <a href="#playing-it"><b>Play</b></a> · <a href="docs/trailer_en.mp4"><b>Trailer</b></a> · <a href="#the-same-place-one-layer-at-a-time">Before and after</a> · <a href="docs/INSTALL.md">Installing</a> · <a href="MUDANCAS.md">Changes</a> (Portuguese) · <a href="https://github.com/Luanserph/breath-of-embers/issues">Report a problem</a>
+  <a href="#playing-it"><b>Play</b></a> · <a href="docs/trailer_en.mp4"><b>Trailer</b></a> · <a href="#the-same-place-one-layer-at-a-time">Before and after</a> · <a href="docs/INSTALL.md">Installing</a> · <a href="MUDANCAS.md">Changes</a> (Portuguese) · <a href="https://github.com/Luanserph/Breath-of-RemAIde/issues">Report a problem</a>
 </p>
 
 <p align="center"><a href="docs/trailer_en.mp4"><img src="docs/img/trailer_en.webp" alt="The small PlayStation picture cracks, shatters and opens into the remake. Click to watch the trailer" width="100%"></a></p>
@@ -23,6 +23,7 @@ That is where the repository's name, Breath of Embers, comes from. The fire was 
 
 ## Latest additions
 
+- **A wider view**, in the field and in battle, each with its own setting.
 - **Weight on a perfect hit**: a ring of light, the camera closing in and a short pause, on attacks and parries.
 - **21:9 ultrawide**, in the field and in battle, with the arena's ground reaching the edge of the screen.
 - **The light of the dragon transformation** is now a beam instead of a flat rectangle.
@@ -36,7 +37,12 @@ Everything that changed, version by version, is in the [change log](MUDANCAS.md)
 
 <p align="center"><img src="docs/img/launcher.jpg" alt="The launcher: the title screen's own menu, with the setup beside it" width="80%"></p>
 
-Download the repository, extract the folder and open **Breath of Embers.exe**. It asks for your Breath of Fire IV disc (PS1, US release, as `.bin`), downloads what is missing, builds the game and opens it. The steps are in [Installing](docs/INSTALL.md).
+1. **Download** the project with **Code > Download ZIP** and extract the folder.
+2. **Open** **Breath of Embers.exe** and choose your Breath of Fire IV disc (PS1, US release, as `.bin`).
+3. **Click Set up the game** and wait. The first time it downloads about 2 GB and takes 5 to 20 minutes.
+4. **Click Play.**
+
+The step by step with pictures, and what to do if something goes wrong, is in [Installing](docs/INSTALL.md). The GOG and Steam versions do not work.
 
 | | |
 |---|---|

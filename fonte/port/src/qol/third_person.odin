@@ -526,7 +526,7 @@ build_view :: proc(yaw_frac: f64, frac: [VIEW_FIELD_COUNT]f64, step: bool) {
 	near := kept_game(&tp.near, CAM_NEAR)
 	radii := kept_game(&tp.radii, CAM_TILE_RADII)
 	if tp.t == 0 {
-		kept_write(&tp.h, CAM_H, h)
+		kept_write(&tp.h, CAM_H, wide_battle() == 1 ? h : u32(math.round(f64(i32(h)) / wide_battle())))
 		kept_write(&tp.near, CAM_NEAR, near)
 		kept_write(&tp.radii, CAM_TILE_RADII, wide_radii(radii))
 		cpu.host_camera = false
@@ -598,7 +598,7 @@ exact_set :: proc(a0: u32, yaw_frac: f64, frac: [VIEW_FIELD_COUNT]f64, h, pitch,
 	game_d := f64(i32(distance)) + frac[DISTANCE]
 	reach := game_d * zoom()
 	scale := f64(i32(h)) / max(f64(i32(distance)), 1)
-	lens := max(scale * reach, f64(min(H_MIN, i32(h))), 1)
+	lens := max(max(scale * reach, f64(min(H_MIN, i32(h)))) / wide_now(), 1)
 	k := lens / f64(i32(cpu.lw(CAM_H)))
 	target := [3]f64 {
 		f64(i16(cpu.lhu(CAM_TARGET))) + frac[TARGET],
@@ -870,13 +870,31 @@ spring :: proc(want: f64, tilt: u32, step: bool) {
 	tp.arm = arm_of(e, f64(tilt))
 }
 
+// How much more the lens takes in than the game's: on the field by the
+// camera's blend, and in battle but for a skill's own scene.
+@(private)
+MAX_WIDE :: 1.4
+
+@(private = "file")
+wide_now :: proc() -> f64 {
+	return 1 + (clamp(config.camera_wide_field, 1, MAX_WIDE) - 1) * tp.t
+}
+
+@(private)
+wide_battle :: proc() -> f64 {
+	if cpu.lhu(GAME_MODE) != MODE_BATTLE || cinematic_scene() {
+		return 1
+	}
+	return clamp(config.camera_wide_battle, 1, MAX_WIDE)
+}
+
 // Build the view at distance `d`, keeping the screen scale (H per unit of
 // distance) the game's and moving the near limit with the camera.
 @(private = "file")
 view_at :: proc(d, game_distance, h, near: u32) {
 	scale := f64(i32(h)) / max(f64(i32(game_distance)), 1)
 	cpu.sw(CAM_DISTANCE, d)
-	lens := max(i32(math.round(scale * f64(d))), min(H_MIN, i32(h)), 1)
+	lens := max(i32(math.round(max(scale * f64(d), f64(min(H_MIN, i32(h)))) / wide_now())), 1)
 	kept_write(&tp.h, CAM_H, u32(lens))
 	kept_write(&tp.near, CAM_NEAR, u32(max(0, i32(near) + i32(d) - i32(game_distance))))
 	tp.view()
@@ -906,13 +924,20 @@ sprite_draw :: proc() {
 			cpu.sw(sprite + SPRITE_SCALE_X, tp.copy_scale.x)
 			cpu.sw(sprite + SPRITE_SCALE_Y, tp.copy_scale.y)
 		}
+		// Under a wider battle lens a sprite is as much smaller.
+		wider := !shadow && tp.t == 0 && cpu.state.r[31] == SPRITE_LIST_RA ? wide_battle() : 1
+		if wider != 1 {
+			cpu.sb(sprite + SPRITE_SCALED, 1)
+			cpu.sw(sprite + SPRITE_SCALE_X, u32(i32((scaled != 0 ? f64(i32(sx)) : SCALE_ONE) / wider)))
+			cpu.sw(sprite + SPRITE_SCALE_Y, u32(i32((scaled != 0 ? f64(i32(sy)) : SCALE_ONE) / wider)))
+		}
 		tp.sprite()
 		cpu.sb(sprite + SPRITE_FLAGS, flags)
 		cpu.sw(sprite + SPRITE_COLOR, color)
 		if sprite < SHADOWS || sprite >= SHADOWS_END {
 			render.sprite_group_add(lo, cpu.lw(SPRITE_PACKETS), cpu.lhu(GAME_MODE) == MODE_BATTLE)
 		}
-		if shadow {
+		if shadow || wider != 1 {
 			cpu.sb(sprite + SPRITE_SCALED, scaled)
 			cpu.sw(sprite + SPRITE_SCALE_X, sx)
 			cpu.sw(sprite + SPRITE_SCALE_Y, sy)

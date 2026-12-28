@@ -55,9 +55,9 @@ World_Quad :: struct {
 World_Rim :: [2]i8
 // A quad of black past the rim: not drawn, the ground goes on there.
 WORLD_VOID :: World_Rim{2, 2}
-RIM_TILES :: 3
+RIM_TILES :: 5
 @(rodata)
-RIM_LIGHT := [RIM_TILES + 2]f32{1, 0.88, 0.62, 0.3, 0}
+RIM_LIGHT := [RIM_TILES + 2]f32{1, 0.94, 0.82, 0.62, 0.36, 0.14, 0}
 
 @(private)
 rim_draws :: proc(rim: World_Rim) -> int {

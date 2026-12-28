@@ -443,6 +443,16 @@ class Janela : Form {
 		if (a.Length > 2) Idioma.Pt = a[2] == "pt";
 #endif
 		try { SetProcessDPIAware(); } catch (Exception) { }
+		// Aberto por outro launcher (recomplauncher.json): o disco vem em --disc, e com
+		// o jogo ja montado nesta versao ele abre direto, sem esta janela.
+		string disco = null;
+		for (int i = 0; i + 1 < a.Length; i++) if (a[i] == "--disc") disco = a[i + 1];
+		if (Environment.GetEnvironmentVariable("RECOMPLAUNCHER") == "1") {
+			var pronto = new Motor(pasta);
+			if (pronto.VersaoInstalada != "" && pronto.VersaoInstalada == pronto.VersaoNova) {
+				try { using (var p = pronto.Joga()) { p.WaitForExit(); return p.ExitCode; } } catch (Exception e) { pronto.AnotaErro(e); }
+			}
+		}
 		bool so;
 		using (new Mutex(true, "BreathOfEmbersLauncher", out so)) {
 #if !TESTE
@@ -450,7 +460,11 @@ class Janela : Form {
 #endif
 			Application.EnableVisualStyles();
 			Application.SetCompatibleTextRenderingDefault(false);
-			var j = new Janela(new Motor(pasta));
+			var motor = new Motor(pasta);
+			string recusado = "";
+			if (disco != null && !motor.TemDisco) try { motor.Disco = Motor.Confere(disco); } catch (Aviso e) { recusado = e.Message; } catch (IOException) { } catch (UnauthorizedAccessException) { }
+			var j = new Janela(motor);
+			if (recusado != "") { j.erro = recusado; j.painel = Painel.Preparo; j.Confere(); }
 #if TESTE
 			string caso = a.Length > 3 ? a[3] : "";
 			if (caso == "ocupado") { j.painel = Painel.Preparo; j.motor.Disco = "Breath of Fire IV.bin"; j.ocupado = true; j.passo = 3; j.fracao = -1; j.onda = .35f; j.texto = T("Compilando há 3:12. Costuma levar de 5 a 20 minutos.", "Compiling for 3:12. It usually takes 5 to 20 minutes."); j.Confere(); j.temOdin = j.temVs = true; }

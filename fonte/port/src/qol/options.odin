@@ -119,7 +119,7 @@ OPTIONS_PAGE_MAX :: 10
 
 // Options in all; checked against the table as it is built.
 @(private)
-OPTION_COUNT :: 97
+OPTION_COUNT :: 99
 
 @(private)
 options: [OPTION_COUNT]Option
@@ -136,6 +136,8 @@ options_init :: proc() {
 		{page = .Field, section = "field", key = "teacher", label = "Combo dog", help = "A dog in towns teaches magic combos", value = &config.field_teacher},
 		{page = .Field, section = "battle", key = "combo_mastery", label = "Combo training", help = "Combos performed chain more often, then always", value = &config.battle_combo_mastery},
 		{page = .Field, section = "move", key = "instant_start", label = "Quick start", help = "Walk on the first frame held", value = &config.move_instant_start},
+		{page = .Field, section = "camera", key = "wide_field", label = "Wide field", help = "See more of the map round the leader", value = &config.camera_wide_field, lo = 1, hi = MAX_WIDE, step = 0.1, format = "x%.1f"},
+		{page = .Field, section = "camera", key = "wide_battle", label = "Wide battle", help = "See more of the battlefield", value = &config.camera_wide_battle, lo = 1, hi = MAX_WIDE, step = 0.1, format = "x%.1f"},
 		{page = .Battle, section = "battle", key = "speed", label = "Speed", help = "Real-time speed of battles", value = &config.battle_speed, lo = 1, hi = MAX_SPEED, step = 0.5, format = "x%.1f"},
 		{page = .Battle, section = "battle", key = "quick_turns", label = "Quick turns", help = "No wait between actions", value = &config.battle_quick_turns},
 		{page = .Battle, section = "battle", key = "quick_idle", label = "Quick idle", help = "No wait while a round only idles", value = &config.battle_quick_idle},

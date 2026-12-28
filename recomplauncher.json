@@ -1,0 +1,42 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "Breath of Fire IV RemAIde",
+  "repo": "Luanserph/Breath-of-RemAIde",
+  "inputs": [
+    {
+      "id": "game",
+      "role": "game",
+      "label": "Your disc image (.bin) of Breath of Fire IV for PS1, US release, serial SLUS-01324.",
+      "help": "It must be the full .bin (2352 bytes a sector). An .iso loses the sound and the movie. The GOG and Steam versions do not work.",
+      "formats": [{ "type": "file", "extensions": ["bin", "cue", "img"] }],
+      "check": { "ids": ["SLUS-01324"] }
+    }
+  ],
+  "start": {
+    "program": ["Breath of Embers.exe"],
+    "args": ["--disc", "{input:game}"],
+    "opens": "launcher"
+  },
+  "saves": [
+    "{install}/bof4-recomp/port/bof4_slot1.mcd",
+    "{install}/bof4-recomp/port/bof4_slot2.mcd",
+    "{install}/bof4-recomp/port/bof4.ini"
+  ],
+  "folders": {
+    "photos": [{ "path": "{install}/bof4-recomp/port/photos" }]
+  },
+  "actions": [
+    { "id": "photos", "label": "Open Photos Folder", "open": "photos", "help": "Pictures taken in photo mode (F9)." }
+  ],
+  "system": {
+    "windows": { "version": "10", "graphics": { "vulkan": "1.3" } },
+    "minimum": {
+      "os": "Windows 10 or 11, 64-bit",
+      "gpu": "Vulkan 1.3 for the HD-2D look",
+      "storage": "12 GB"
+    },
+    "recommended": { "ram": "16 GB" },
+    "notes": "The game is built on your PC from your disc. The first time, its launcher downloads Odin (143 MB) and Microsoft's free Build Tools (about 2 GB), and Windows asks for your permission for the second. Building takes 5 to 20 minutes. After that it opens straight into the game."
+  }
+}

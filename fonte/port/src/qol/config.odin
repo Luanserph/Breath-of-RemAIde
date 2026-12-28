@@ -198,6 +198,9 @@
 //   third_person = true    ; camera following behind the leader while walking the
 //                          ; field: free turning on every map, L1/R1 (the
 //                          ; mouse wheel) zoom
+//   wide_field = 1.0       ; how much more of the scene the lens takes in on
+//   wide_battle = 1.0      ; the field (with third_person) and in battle,
+//                          ; 1 to MAX_WIDE
 //
 //   [mouse]
 //   menus = true           ; moving the pointer over a menu row moves the
@@ -340,6 +343,8 @@ Config :: struct {
 	mouse_menus:           bool,
 	camera_screen_shake:   bool,
 	camera_third_person:   bool,
+	camera_wide_field:     f64,
+	camera_wide_battle:    f64,
 	move_stick:            bool,
 	move_run_tilt:         f64,
 	move_instant_start:    bool,
@@ -410,6 +415,8 @@ config := Config {
 	mouse_menus            = true,
 	camera_screen_shake    = true,
 	camera_third_person    = true,
+	camera_wide_field      = 1,
+	camera_wide_battle     = 1,
 	move_stick             = true,
 	move_run_tilt          = 0.7,
 	move_instant_start     = true,
@@ -789,6 +796,10 @@ apply_setting :: proc(section, key, value: string) -> bool {
 		return parse_bool(value, &config.camera_stick_all_maps)
 	case section == "camera" && key == "screen_shake":
 		return parse_bool(value, &config.camera_screen_shake)
+	case section == "camera" && key == "wide_field":
+		return parse_range(value, 1, MAX_WIDE, &config.camera_wide_field)
+	case section == "camera" && key == "wide_battle":
+		return parse_range(value, 1, MAX_WIDE, &config.camera_wide_battle)
 	case section == "camera" && key == "third_person":
 		return parse_bool(value, &config.camera_third_person)
 	case section == "move" && key == "stick":

@@ -45,6 +45,75 @@ World_Quad :: struct {
 	soft:     World_Soft,
 	// Water, for the finish to mirror the scene in.
 	water:    bool,
+	rim:      World_Rim,
+}
+
+// Which sides of a ground quad (corners 0 1 / 2 3) are the rim of the ground:
+// of the pair of sides 0-1 and 2-3 the first (-1), the second (1) or neither,
+// and so of 0-2 and 1-3. Past a rim the quad is laid again RIM_TILES times,
+// each the mirror of the last, in the light of RIM_LIGHT.
+World_Rim :: [2]i8
+// A quad of black past the rim: not drawn, the ground goes on there.
+WORLD_VOID :: World_Rim{2, 2}
+RIM_TILES :: 3
+@(rodata)
+RIM_LIGHT := [RIM_TILES + 2]f32{1, 0.88, 0.62, 0.3, 0}
+
+@(private)
+rim_draws :: proc(rim: World_Rim) -> int {
+	return (rim[0] != 0 ? RIM_TILES + 1 : 1) * (rim[1] != 0 ? RIM_TILES + 1 : 1)
+}
+
+// Copy k of the quad at a rim being drawn into shape, the quad itself first.
+@(private)
+prim_rim :: proc(k: int, shape: ^render.Prim_Shape) -> bool {
+	q, vs := &soft_now.w, &soft_now.vs
+	w, out := q^, vs^
+	cell := [2]int{k, 0}
+	if q.rim[0] == 0 {
+		cell = {0, k}
+	} else if q.rim[1] != 0 {
+		cell = {k / (RIM_TILES + 1), k % (RIM_TILES + 1)}
+	}
+	// Which of the packet's own corners a corner is (-1 none): those stay where
+	// the tiles beside have them, so no gap opens between.
+	own: [4]int
+	for c in 0 ..< 4 {
+		mine := [2]int{c >> 1, c & 1}
+		// How far along each pair of sides, from side 0 to side 1 of the quad,
+		// and the light there, off the corner within the rim.
+		at := [2]f32{f32(c >> 1), f32(c & 1)}
+		light := f32(1)
+		from := [2]int{c >> 1, c & 1}
+		for i in 0 ..< 2 {
+			if q.rim[i] == 0 {
+				continue
+			}
+			outer := q.rim[i] > 0 ? 1 : 0
+			far := (from[i] == outer) != (cell[i] & 1 == 1)
+			s := cell[i] + int(far)
+			at[i] = outer == 1 ? f32(s) : 1 - f32(s)
+			light *= RIM_LIGHT[s]
+			from[i] = 1 - outer
+			mine[i] = s == 0 ? 1 - outer : s == 1 ? outer : -1
+		}
+		own[c] = mine[0] < 0 || mine[1] < 0 ? -1 : mine[0] * 2 + mine[1]
+		a, b := at[0], at[1]
+		w.p[c] = q.p[0] * ((1 - a) * (1 - b)) + q.p[1] * ((1 - a) * b) + q.p[2] * (a * (1 - b)) + q.p[3] * (a * b)
+		lit := &vs[from[0] * 2 + from[1]]
+		out[c].r, out[c].g, out[c].b = i32(f32(lit.r) * light), i32(f32(lit.g) * light), i32(f32(lit.b) * light)
+	}
+	shape.n, _, _ = world_cut(&w, out, &shape.fan)
+	if shape.n == 4 {
+		for c, k in ([4]int{0, 1, 3, 2}) {
+			if own[c] >= 0 && w.p[c].z >= WORLD_NEAR {
+				v, o := &shape.fan[k], &vs[own[c]]
+				v.x, v.y, v.sx, v.sy = o.x, o.y, o.sx, o.sy
+			}
+		}
+	}
+	shape.clear = 0
+	return shape.n >= 3
 }
 
 // A shadow's soft edge: how far it spreads at each corner (view units), along
@@ -77,6 +146,9 @@ soft_now: struct {
 // Copy k of the soft shadow into shape; false when it lies behind the lens.
 @(private)
 prim_soft :: proc(k: int, shape: ^render.Prim_Shape) -> bool {
+	if soft_now.w.rim != {} {
+		return prim_rim(k, shape)
+	}
 	w := soft_now.w
 	ring := k / SOFT_COPIES
 	out := f32(SOFT_RINGS - 1 - ring) / (SOFT_RINGS - 1)
@@ -153,7 +225,7 @@ world_slot :: #force_inline proc(key: u32) -> u32 {
 
 // File the quad packet at addr with view-space corners p (packet order),
 // projected with the GTE's lens as it stands.
-world_quad_add :: proc(addr: u32, p: [4][3]f32, clear: f32 = 0, soft: World_Soft = {}, water := false) #no_bounds_check {
+world_quad_add :: proc(addr: u32, p: [4][3]f32, clear: f32 = 0, soft: World_Soft = {}, water := false, rim := World_Rim{}) #no_bounds_check {
 	w := &world_quads
 	key := addr & 0x1ffffc | 1 << 31
 	h, of := world_lens()
@@ -162,7 +234,7 @@ world_quad_add :: proc(addr: u32, p: [4][3]f32, clear: f32 = 0, soft: World_Soft
 		e := &w.slots[s]
 		if e.gen != w.now || e.key == 0 || e.key == key {
 			world_keep(s)
-			e^ = {key, w.now, p, h, of, clear > 0, clear, soft, water}
+			e^ = {key, w.now, p, h, of, clear > 0, clear, soft, water, rim}
 			return
 		}
 		s = (s + 1) & (WORLD_SLOTS - 1)

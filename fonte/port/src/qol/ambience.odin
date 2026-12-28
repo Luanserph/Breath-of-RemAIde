@@ -139,7 +139,7 @@ FRAMES_PER_S :: 30
 MODE_FIELD :: 2
 @(private = "file")
 MODE_EVENT :: 4
-@(private = "file")
+@(private)
 MODE_FIGHT :: 5
 @(private = "file")
 MODE_SHOP :: 7

@@ -4,7 +4,7 @@
 
 <p align="center"><b>A fan-made HD-2D remake, built on top of Breath of Fire IV.</b><br><a href="README.md">Português</a></p>
 
-<p align="center"><img src="docs/img/selos/version.svg" alt="Version 0.34"> <img src="docs/img/selos/windows.svg" alt="Windows 10/11 x64, Vulkan 1.3"> <img src="docs/img/selos/disc.svg" alt="US PS1 disc, SLUS-01324"> <img src="docs/img/selos/languages.svg" alt="English and Brazilian Portuguese"> <img src="docs/img/selos/license.svg" alt="GPL-3.0"></p>
+<p align="center"><img src="docs/img/selos/version.svg" alt="Version 0.35"> <img src="docs/img/selos/windows.svg" alt="Windows 10/11 x64, Vulkan 1.3"> <img src="docs/img/selos/disc.svg" alt="US PS1 disc, SLUS-01324"> <img src="docs/img/selos/languages.svg" alt="English and Brazilian Portuguese"> <img src="docs/img/selos/license.svg" alt="GPL-3.0"></p>
 
 <p align="center">
   <a href="#playing-it"><b>Play</b></a> · <a href="docs/trailer_en.mp4"><b>Trailer</b></a> · <a href="#the-same-place-one-layer-at-a-time">Before and after</a> · <a href="docs/INSTALL.md">Installing</a> · <a href="MUDANCAS.md">Changes</a> (Portuguese) · <a href="https://github.com/Luanserph/breath-of-embers/issues">Report a problem</a>
@@ -23,7 +23,8 @@ That is where the repository's name, Breath of Embers, comes from. The fire was 
 
 ## Latest additions
 
-- **21:9 ultrawide**, in the field and in battle.
+- **21:9 ultrawide**, in the field and in battle, with the arena's ground reaching the edge of the screen.
+- **The light of the dragon transformation** is now a beam instead of a flat rectangle.
 - **Masters, Journal and Combos** in the new menu, and Ryu's dragons on the Status page.
 - **HD text at the original's size**, adjustable in the options.
 - **Free mouse camera**, with no button held.

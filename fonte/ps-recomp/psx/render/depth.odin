@@ -177,7 +177,6 @@ depth_candidates :: proc(x, y: i32, out: ^[DEPTH_CANDIDATES]u32) -> (n: int) #no
 // combination whose runs of projections lie closest together wins, the later
 // on a tie. One wrong depth bends a perspective-mapped texture across the
 // face.
-@(private)
 depth_fill :: proc(vs: []Vertex) #no_bounds_check {
 	assert(len(vs) <= 4, "primitive with more than 4 corners")
 	c := &depth_cache

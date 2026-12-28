@@ -60,6 +60,15 @@ prim_shape :: proc(vs: ^[4]render.Vertex, verts: ^int, shape: ^render.Prim_Shape
 		if w.clear > 0 && w.soft.spread != {} {
 			shape.soft = SOFT_DRAWS
 			soft_now.w, soft_now.vs = w^, vs^
+		} else if w.rim == WORLD_VOID {
+			shape.kind = .Drop
+			return
+		} else if w.rim != {} {
+			// Its own corners where the tiles beside, which come this way,
+			// have them.
+			render.depth_fill(vs[:])
+			shape.soft = rim_draws(w.rim)
+			soft_now.w, soft_now.vs = w^, vs^
 		}
 		shape.n, vs^, verts^ = world_cut(w, vs^, &shape.fan)
 		if shape.n == 0 {

@@ -2269,6 +2269,59 @@ plate_figure :: proc(x, y, u, v, w, h: i32) -> i32 {
 	return plate.shift
 }
 
+// A column of light is a ring of tall strips, all as bright, fading to nothing
+// at one end: seen from the side, a flat rectangle. Each corner takes the
+// light a round column has there, most in the middle and none at the rim. The
+// column's sides are those of the last picture it was drawn in.
+@(private)
+column: struct {
+	stamp: u64,
+	lo, hi: i32, // the picture being drawn
+	n:      int,
+	from, to: i32, // the last one, when it was a column
+}
+
+COLUMN_STRIPS :: 24
+
+@(private)
+column_light :: proc(vs: ^[4]Vertex) {
+	dark :: proc(v: Vertex) -> bool {return max(v.r, v.g, v.b) <= 4}
+	same :: proc(a, b: Vertex) -> bool {return a.r == b.r && a.g == b.g && a.b == b.b}
+	lit := [2]int{0, 1}
+	switch {
+	case dark(vs[2]) && dark(vs[3]) && same(vs[0], vs[1]) && !dark(vs[0]):
+	case dark(vs[0]) && dark(vs[1]) && same(vs[2], vs[3]) && !dark(vs[2]):
+		lit = {2, 3}
+	case:
+		return
+	}
+	a, b := vs[lit[0]].x - gpu.off_x, vs[lit[1]].x - gpu.off_x
+	if abs(a - b) > 24 || abs(vs[0].y - vs[2].y) < 100 {
+		return
+	}
+	if now := u64(cpu.presents); now != column.stamp {
+		seen := column.n >= COLUMN_STRIPS && now - column.stamp <= 16 && column.hi - column.lo >= 40
+		column.from, column.to = seen ? column.lo : 0, seen ? column.hi : 0
+		column.stamp, column.lo, column.hi, column.n = now, a, a, 0
+	}
+	column.n += 1
+	column.lo, column.hi = min(column.lo, a, b), max(column.hi, a, b)
+	if column.to <= column.from {
+		return
+	}
+	for k in lit {
+		v := &vs[k]
+		d := (f32(v.x - gpu.off_x) * 2 - f32(column.from + column.to)) / f32(column.to - column.from)
+		thick := 1 - min(d * d, 1)
+		v.r, v.g, v.b = column_part(v.r, thick), column_part(v.g, thick), column_part(v.b, thick)
+	}
+}
+
+@(private)
+column_part :: proc(c: $T, thick: f32) -> T {
+	return T(min(f32(c) * thick * 1.35, 255))
+}
+
 @(private)
 exec_polygon :: proc(words: []u32) {
 	op := words[0] >> 24
@@ -2298,6 +2351,9 @@ exec_polygon :: proc(words: []u32) {
 	}
 	if verts == 4 && target_count == 2 && gauge_fill(&m, &vs) {
 		return
+	}
+	if verts == 4 && target_count == 2 && smooth_effects && !m.textured && m.gouraud && m.semi && gpu.abr == 1 {
+		column_light(&vs)
 	}
 	// The game says what the packet draws (scene_hooks prim_shape).
 	shape: Prim_Shape
@@ -2361,7 +2417,7 @@ exec_polygon :: proc(words: []u32) {
 		m.tex = tex_slot(&m)
 	}
 	sprite_dump(vs[:verts], &m)
-	if PRIM_LOG {fmt.eprintln("P", cpu.presents, words[0]>>24, gpu.tex_x, gpu.tex_y, gpu.tp, m.clut_x, m.clut_y, "tw", gpu.tw_mask_x, gpu.tw_mask_y, gpu.tw_off_x, gpu.tw_off_y, "c", vs[0].r, vs[0].g, vs[0].b, "a", gpu.abr, "v", vs[0].x-gpu.off_x, vs[0].y-gpu.off_y, vs[0].u, vs[0].v, vs[verts-1].x-gpu.off_x, vs[verts-1].y-gpu.off_y, vs[verts-1].u, vs[verts-1].v, "m", vs[1].x-gpu.off_x, vs[1].y-gpu.off_y, vs[1].u, vs[1].v, vs[2].x-gpu.off_x, vs[2].y-gpu.off_y, vs[2].u, vs[2].v)}
+	if PRIM_LOG {fmt.eprintln("P", cpu.presents, words[0]>>24, gpu.tex_x, gpu.tex_y, gpu.tp, m.clut_x, m.clut_y, "tw", gpu.tw_mask_x, gpu.tw_mask_y, gpu.tw_off_x, gpu.tw_off_y, "c", vs[0].r, vs[0].g, vs[0].b, "a", gpu.abr, "v", vs[0].x-gpu.off_x, vs[0].y-gpu.off_y, vs[0].u, vs[0].v, vs[verts-1].x-gpu.off_x, vs[verts-1].y-gpu.off_y, vs[verts-1].u, vs[verts-1].v, "m", vs[1].x-gpu.off_x, vs[1].y-gpu.off_y, vs[1].u, vs[1].v, vs[2].x-gpu.off_x, vs[2].y-gpu.off_y, vs[2].u, vs[2].v, "q", vs[1].r, vs[2].r, vs[verts-1].r)}
 	if m.textured && m.raw {
 		for &v in vs {
 			v.r, v.g, v.b = 0x80, 0x80, 0x80

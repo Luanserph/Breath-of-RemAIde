@@ -2,6 +2,11 @@
 
 O que o Breath of Embers foi acrescentando ao [bof4-recomp](https://github.com/plaught-armor/bof4-recomp), da versão mais nova para a mais antiga. O detalhe técnico fica em [`fonte/docs/port-changes.md`](fonte/docs/port-changes.md).
 
+## 0.35
+
+- A luz que desce sobre o Ryu na transformação em dragão era um retângulo amarelo chapado. Agora é um feixe, mais forte no meio e sumindo nas bordas.
+- Em telas largas, o chão das arenas de batalha continua até a borda e os cantos escuros somem. Nas arenas de penhasco, como a da neve, ainda se vê onde o cenário acaba.
+
 ## 0.34
 
 - Na página de Combos, "Agua" agora é "Água".

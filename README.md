@@ -4,7 +4,7 @@
 
 <p align="center"><b>Um remake HD-2D de fã, feito em cima de Breath of Fire IV.</b><br><a href="README.en.md">English</a></p>
 
-<p align="center"><img src="docs/img/selos/versao.svg" alt="Versão 0.34"> <img src="docs/img/selos/windows.svg" alt="Windows 10/11 x64, Vulkan 1.3"> <img src="docs/img/selos/disco.svg" alt="Disco de PS1 americano, SLUS-01324"> <img src="docs/img/selos/idiomas.svg" alt="Português do Brasil e inglês"> <img src="docs/img/selos/licenca.svg" alt="GPL-3.0"></p>
+<p align="center"><img src="docs/img/selos/versao.svg" alt="Versão 0.35"> <img src="docs/img/selos/windows.svg" alt="Windows 10/11 x64, Vulkan 1.3"> <img src="docs/img/selos/disco.svg" alt="Disco de PS1 americano, SLUS-01324"> <img src="docs/img/selos/idiomas.svg" alt="Português do Brasil e inglês"> <img src="docs/img/selos/licenca.svg" alt="GPL-3.0"></p>
 
 <p align="center">
   <a href="#para-jogar"><b>Jogar</b></a> · <a href="docs/trailer.mp4"><b>Trailer</b></a> · <a href="#o-mesmo-lugar-camada-por-camada">Antes e depois</a> · <a href="docs/INSTALAR.md">Instalar</a> · <a href="MUDANCAS.md">Mudanças</a> · <a href="https://github.com/Luanserph/breath-of-embers/issues">Avisar um problema</a>
@@ -23,7 +23,8 @@ O nome do repositório, Breath of Embers, vem daí. O fogo ficou esquecido, mas 
 
 ## O que entrou por último
 
-- **Ultrawide 21:9**, no campo e na batalha.
+- **Ultrawide 21:9**, no campo e na batalha, com o chão das arenas indo até a borda da tela.
+- **A luz da transformação em dragão** agora é um feixe, no lugar do retângulo chapado.
 - **Mestres, Diário e Combos** no menu novo, e os dragões do Ryu na página de Status.
 - **Letras em HD do tamanho das originais**, com ajuste nas opções.
 - **Câmera livre no mouse**, sem segurar botão.

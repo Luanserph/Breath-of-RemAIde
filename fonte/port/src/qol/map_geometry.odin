@@ -1025,6 +1025,11 @@ quad_draw :: proc(d: ^Quad_Draw, q: Quad_Code) -> Quad_End {
 		cpu.state.cycles += d.colour_cost
 	}
 
+	rgb := d.rgb
+	rim: scene.World_Rim
+	if q.mid == TILE_QUAD.mid && !d.semi {
+		rim = rim_tile(d.v, &rgb)
+	}
 	p := d.packet
 	spend(q.packet[0][0], q.packet[0][1])
 	cpu.w8(p + 3, 12)
@@ -1040,11 +1045,11 @@ quad_draw :: proc(d: ^Quad_Draw, q: Quad_Code) -> Quad_End {
 	for i in 0 ..< 4 {
 		at := p + 4 + 12 * u32(i)
 		if i == 0 {
-			cpu.w8(at, d.rgb[0][0])
-			cpu.w8(at + 1, d.rgb[0][1])
-			cpu.w8(at + 2, d.rgb[0][2])
+			cpu.w8(at, rgb[0][0])
+			cpu.w8(at + 1, rgb[0][1])
+			cpu.w8(at + 2, rgb[0][2])
 		} else {
-			cpu.w32(at, u32(d.rgb[i][0]) | u32(d.rgb[i][1]) << 8 | u32(d.rgb[i][2]) << 16 | u32(d.tail[i]) << 24)
+			cpu.w32(at, u32(rgb[i][0]) | u32(rgb[i][1]) << 8 | u32(rgb[i][2]) << 16 | u32(d.tail[i]) << 24)
 		}
 		cpu.w32(at + 4, sxy[i])
 		cpu.w16(at + 8, d.uv[i])
@@ -1090,8 +1095,13 @@ quad_draw :: proc(d: ^Quad_Draw, q: Quad_Code) -> Quad_End {
 		}
 		spend(0x8014448c + l, 0x801444e8 + l)
 	}
-	if world {
-		scene.world_quad_add(p, at, water = water_quad(d.v, d.uv, d.rgb, d.clut, d.tpage))
+	if world || rim != {} {
+		if !world {
+			for &c, i in at {
+				c = scene.world_view(d.v[i])
+			}
+		}
+		scene.world_quad_add(p, at, water = world && water_quad(d.v, d.uv, d.rgb, d.clut, d.tpage), rim = rim)
 	}
 	ot_insert(d.ot + OT_FIRST + u32(depth) * 4, p)
 	d.count += 1

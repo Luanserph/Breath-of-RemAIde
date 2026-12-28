@@ -37,7 +37,7 @@ Tudo o que mudou, versão por versão, está no [diário de mudanças](MUDANCAS.
 
 <p align="center"><img src="docs/img/launcher.jpg" alt="O launcher: o mesmo menu da tela de título, com a preparação do jogo ao lado" width="80%"></p>
 
-1. **Baixe** o projeto em **Code > Download ZIP** e extraia a pasta.
+1. **Baixe** o arquivo `Windows-x64.zip` da [última versão](https://github.com/Luanserph/Breath-of-RemAIde/releases/latest) e extraia a pasta.
 2. **Abra** o **Breath of Embers.exe** e escolha o seu disco de Breath of Fire IV de PS1 (versão americana, em `.bin`).
 3. **Clique em Preparar o jogo** e espere. Na primeira vez ele baixa uns 2 GB e leva de 5 a 20 minutos.
 4. **Clique em Jogar.**

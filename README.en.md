@@ -37,7 +37,7 @@ Everything that changed, version by version, is in the [change log](MUDANCAS.md)
 
 <p align="center"><img src="docs/img/launcher.jpg" alt="The launcher: the title screen's own menu, with the setup beside it" width="80%"></p>
 
-1. **Download** the project with **Code > Download ZIP** and extract the folder.
+1. **Download** the `Windows-x64.zip` file from the [latest release](https://github.com/Luanserph/Breath-of-RemAIde/releases/latest) and extract the folder.
 2. **Open** **Breath of Embers.exe** and choose your Breath of Fire IV disc (PS1, US release, as `.bin`).
 3. **Click Set up the game** and wait. The first time it downloads about 2 GB and takes 5 to 20 minutes.
 4. **Click Play.**

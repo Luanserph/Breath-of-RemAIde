@@ -3,6 +3,12 @@ name: versao
 on:
   push:
     tags: ['v*']
+  # Refaz o .zip de uma versao que ja existe, com o que esta no ramo principal.
+  workflow_dispatch:
+    inputs:
+      etiqueta:
+        description: 'Etiqueta da versao, como v0.37'
+        required: true
 permissions:
   contents: write
 jobs:
@@ -13,10 +19,12 @@ jobs:
       - name: Montar o .zip e publicar
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.etiqueta || github.ref_name }}
         run: |
-          V="${GITHUB_REF_NAME#v}"
+          V="${TAG#v}"
           mkdir "Breath of Embers"
           git archive HEAD | tar -x -C "Breath of Embers"
+          test -f "Breath of Embers/Breath of Embers.exe"
           rm -rf "Breath of Embers/docs/img" "Breath of Embers/.github" "Breath of Embers"/docs/*.mp4
           zip -qr "Breath-of-RemAIde-$V-Windows-x64.zip" "Breath of Embers"
           U="https://github.com/$GITHUB_REPOSITORY/blob/main/docs"
@@ -28,5 +36,5 @@ jobs:
             echo "## O que mudou"
             awk -v v="## $V" '$0==v{p=1;next} /^## /{p=0} p' MUDANCAS.md
           } > notas.md
-          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 && gh release edit "$GITHUB_REF_NAME" --title "$V" --notes-file notas.md || gh release create "$GITHUB_REF_NAME" --title "$V" --notes-file notas.md
-          gh release upload "$GITHUB_REF_NAME" "Breath-of-RemAIde-$V-Windows-x64.zip" --clobber
+          gh release view "$TAG" >/dev/null 2>&1 && gh release edit "$TAG" --title "$V" --notes-file notas.md || gh release create "$TAG" --title "$V" --notes-file notas.md
+          gh release upload "$TAG" "Breath-of-RemAIde-$V-Windows-x64.zip" --clobber

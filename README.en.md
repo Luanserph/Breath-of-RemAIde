@@ -4,7 +4,7 @@
 
 <p align="center"><b>A fan-made HD-2D remake, built on top of Breath of Fire IV.</b><br><a href="README.md">Português</a></p>
 
-<p align="center"><img src="docs/img/selos/version.svg" alt="Version 0.35"> <img src="docs/img/selos/windows.svg" alt="Windows 10/11 x64, Vulkan 1.3"> <img src="docs/img/selos/disc.svg" alt="US PS1 disc, SLUS-01324"> <img src="docs/img/selos/languages.svg" alt="English and Brazilian Portuguese"> <img src="docs/img/selos/license.svg" alt="GPL-3.0"></p>
+<p align="center"><img src="docs/img/selos/version.svg" alt="Version 0.36"> <img src="docs/img/selos/windows.svg" alt="Windows 10/11 x64, Vulkan 1.3"> <img src="docs/img/selos/disc.svg" alt="US PS1 disc, SLUS-01324"> <img src="docs/img/selos/languages.svg" alt="English and Brazilian Portuguese"> <img src="docs/img/selos/license.svg" alt="GPL-3.0"></p>
 
 <p align="center">
   <a href="#playing-it"><b>Play</b></a> · <a href="docs/trailer_en.mp4"><b>Trailer</b></a> · <a href="#the-same-place-one-layer-at-a-time">Before and after</a> · <a href="docs/INSTALL.md">Installing</a> · <a href="MUDANCAS.md">Changes</a> (Portuguese) · <a href="https://github.com/Luanserph/breath-of-embers/issues">Report a problem</a>
@@ -23,6 +23,7 @@ That is where the repository's name, Breath of Embers, comes from. The fire was 
 
 ## Latest additions
 
+- **Weight on a perfect hit**: a ring of light, the camera closing in and a short pause, on attacks and parries.
 - **21:9 ultrawide**, in the field and in battle, with the arena's ground reaching the edge of the screen.
 - **The light of the dragon transformation** is now a beam instead of a flat rectangle.
 - **Masters, Journal and Combos** in the new menu, and Ryu's dragons on the Status page.
@@ -130,6 +131,10 @@ The time of day can follow the map, as in the original, or run on its own in a 2
 <p align="center"><img src="docs/img/batalha.webp" alt="Nina casting a wind spell in battle, with the new numbers and impact effects" width="100%"></p>
 
 Blows have weight now: sparks, a short flash and a shake. The damage numbers were redrawn, and they jump before they settle.
+
+<p align="center"><img src="docs/img/golpe.webp" alt="Nina times her attack and a golden ring runs out of the impact; then Ryu parries and the ring is blue" width="100%"></p>
+
+You can also turn on timed hits. Press as the blow lands for more damage, or to parry on the enemy's turn. On a perfect one, time holds for a moment, the camera closes in and a ring of light runs out of the impact.
 
 We nearly ruined something here. I sent a screenshot of some coloured columns around Nina as she cast a spell, thinking the textures were broken, and Claude agreed with me. We checked the disc and we were both wrong: they are the game's original casting ring, made of tiles in her own colours. Instead of going away, the ring became light.
 

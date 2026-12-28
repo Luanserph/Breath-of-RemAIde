@@ -1,13 +1,17 @@
 // What a blow looks like where it lands (not a game feature): sparks fly, the
 // spot flashes and the picture jolts, the more the blow is worth; lights rise
 // from who is healed. All of it is laid on the scene's finish
-// (ambience.odin), so the game's own strike is drawn as it always was. Like
+// (ambience.odin), so the game's own strike is drawn as it always was. One
+// struck or parried in time (timed.odin) sends out a ring, the lens closes in
+// on it and time holds a moment. Like
 // the air's particles, it follows from the time alone.
 package qol
 
 import "core:math"
 import "core:math/linalg"
 
+import cpu "ps:psx/cpu"
+import host "ps:psx/host"
 import render "ps:psx/render"
 
 @(private = "file")
@@ -51,6 +55,77 @@ impact_add :: proc(at: [2]f32, value: i32, party: bool) {
 		set     = true,
 	}
 	blows.next = (blows.next + 1) % len(blows.all)
+}
+
+// The last blow struck or parried in time (timed.odin).
+@(private = "file")
+great: struct {
+	set, attack, perfect: bool,
+	at:      [2]f32,
+	seconds: f32,
+	chain:   int, // how many in a row, in one action
+	hold:    int, // vblanks time still holds
+}
+
+@(private = "file")
+GREAT_S :: 0.55
+// How long time holds at a perfect one, in vblanks of the slowed clock, and
+// how slow it runs then.
+@(private = "file")
+HOLD_VBLANKS :: 5
+@(private = "file")
+HOLD_SPEED :: 0.3
+
+// A blow at `target` was timed: the chain-th in a row.
+@(private)
+impact_timed :: proc(target: u32, attack, perfect: bool, chain: int) {
+	if !config.window_hit_effects || !render.finish_on {
+		return
+	}
+	spot := ACTOR_SPOTS + (target + 8) * ACTOR_SPOT_SIZE
+	great.set, great.attack, great.perfect, great.chain = true, attack, perfect, chain
+	great.at = {f32(i16(cpu.lhu(spot + 8))) + 9, f32(i16(cpu.lhu(spot + 10))) + 6}
+	great.seconds = view_seconds()
+	great.hold = perfect ? HOLD_VBLANKS : 0
+	title_sound(perfect ? (attack ? .Struck : .Parried) : .Blocked)
+}
+
+// Once a vblank: how fast time runs, for the weight of a perfect blow.
+@(private)
+impact_pace :: proc() -> f64 {
+	if great.hold <= 0 {
+		return 1
+	}
+	great.hold -= 1
+	return great.hold > 0 && host.turbo == 1 ? HOLD_SPEED : 1
+}
+
+// Lay it on the look.
+@(private)
+impact_great :: proc(l: ^render.Finish_Look, seconds: f32) {
+	t := seconds - great.seconds
+	if !great.set || t < -0.1 || t > GREAT_S {
+		great.set = great.set && t >= -0.1 && t <= GREAT_S
+		return
+	}
+	t = max(t, 0)
+	k := 1 - t / GREAT_S
+	more := 1 + 0.18 * f32(min(great.chain - 1, 4))
+	open := 1 - math.pow(1 - t / GREAT_S, 2.6)
+	l.punched, l.punch = true, great.at
+	l.ring = 8 + (great.perfect ? f32(64) : 38) * more * open
+	l.ring_wide = (great.perfect ? f32(2.2) : 1.5) + 3.5 * open
+	l.ring_light = (great.attack ? [3]f32{1.5, 1.02, 0.42} : [3]f32{0.55, 1.05, 1.6}) * (great.perfect ? f32(1.25) : 0.55) * k * k
+	l.ring_bend = (great.perfect ? f32(5) : 2) * k
+	if !great.perfect {
+		return
+	}
+	// In at once, out slowly.
+	near := min(t / 0.04, 1) * math.pow(k, 1.6)
+	l.zoom = 0.075 * more * near
+	l.dim, l.dim_reach = 0.5 * near, 150
+	l.flash, l.flash_reach = great.at, 58 * more
+	l.flash_light += (great.attack ? [3]f32{1.6, 1.15, 0.6} : [3]f32{0.7, 1.15, 1.7}) * max(1 - t / 0.18, 0) * 0.55
 }
 
 // Lay the blows standing at `seconds` on the look, their sparks into parts

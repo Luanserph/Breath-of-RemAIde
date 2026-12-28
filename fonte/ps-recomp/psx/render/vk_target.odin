@@ -1121,7 +1121,8 @@ Vk_Finish_Uni :: struct {
 	grade:                        [4][4]i32,
 	haze, drift, wet, flash:      [4]f32,
 	flash_col, mirror:            [4]f32,
-	shade, gust, glow:            [4]f32,
+	shade, gust:                  [4]f32,
+	wave, wave_col, punch, glow:  [4]f32,
 }
 
 // Bloom's halvings.
@@ -1261,6 +1262,11 @@ vk_finish_record :: proc(t: ^Target) {
 	}
 	u.shade.w = l.shade
 	u.gust = {l.leaf_wind.x, l.leaf_wind.y, l.leaves, 0}
+	if l.punched {
+		u.wave = {(l.punch.x - left) / across, (l.punch.y - top) / unit, l.ring / unit, l.ring_wide / unit}
+		u.wave_col = {l.ring_light.x, l.ring_light.y, l.ring_light.z, l.ring_bend / unit}
+		u.punch = {l.zoom, l.dim, max(l.dim_reach, 1) / unit, across / unit}
+	}
 	u.glow = {l.fires, l.daylight, l.fire_reach, l.fire_least}
 	if grade.on && cpu.vblanks() - grade.stamp <= GRADE_VBLANKS {
 		for j in 0 ..< 3 {

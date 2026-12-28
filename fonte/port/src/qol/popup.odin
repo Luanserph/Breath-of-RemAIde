@@ -73,9 +73,9 @@ TEXT_PACKETS :: 0x80116cc0
 
 // Where each fighter stands on the screen (s16 x, y at +8, +10; the target's
 // from the ninth on), as the popups' handlers read it.
-@(private = "file")
+@(private)
 ACTOR_SPOTS :: 0x8011db9c
-@(private = "file")
+@(private)
 ACTOR_SPOT_SIZE :: 24
 
 // How much larger a figure is drawn, by the frames since it sprang out.

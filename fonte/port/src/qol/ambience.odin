@@ -477,6 +477,7 @@ finish_look :: proc(l: ^render.Finish_Look) -> bool {
 	defer l.parts = parts[:n]
 	if fight && config.window_hit_effects {
 		n = impact_look(l, parts[:], n, v.seconds)
+		impact_great(l, v.seconds)
 	}
 	if config.window_particles {
 		e := &ENVS[env]

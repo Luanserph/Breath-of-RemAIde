@@ -214,6 +214,7 @@ timed: struct {
 	hits:        int, // distinct hit frames so far this action
 	last_hit:    u32,
 	last_grade:  Timed_Grade,
+	chain:       int, // hits timed in a row in this action
 	presses:     [PRESS_COUNT]u32,
 	press_next:  int,
 	result:      Timed_Grade,
@@ -255,6 +256,7 @@ action_start :: proc(frame: u32) {
 	timed.learned = nil
 	timed.learning = {key = timed.key}
 	timed.hits = 0
+	timed.chain = 0
 	if .Game in core.trace.active {
 		core.tracef(.Game, "timed: actor %d kind %d skill %d starts", cpu.lbu(ACTION), cpu.lbu(ACTION + ACTION_KIND), cpu.lhu(ACTION + ACTION_SKILL))
 	}
@@ -398,6 +400,10 @@ timed_rate :: proc(target: u32) -> f64 {
 			timed_art_barred()
 		} else if timed.last_grade != .Miss || timed.learned != nil {
 			timed_art_result(timed.last_grade, before >= 0, attack)
+			timed.chain = timed.last_grade == .Miss ? 0 : timed.chain + 1
+			if timed.last_grade != .Miss {
+				impact_timed(target, attack, timed.last_grade == .Perfect, timed.chain)
+			}
 		}
 		if .Game in core.trace.active {
 			core.tracef(.Game, "timed: actor %d target %d hit at +%d, press %d before, %v", actor, target, frame - timed.start, before, timed.last_grade)

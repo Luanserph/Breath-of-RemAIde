@@ -502,11 +502,26 @@ title_menu_up :: proc() -> bool {
 Menu_Sound :: enum u8 {
 	Move,
 	Pick,
+	// A blow struck, parried or blocked in time (impact.odin).
+	Struck,
+	Parried,
+	Blocked,
 }
 
 @(private)
 title_sound :: proc(s: Menu_Sound) {
-	sound_play(s == .Pick ? &pick : &move)
+	switch s {
+	case .Move:
+		sound_play(&move)
+	case .Pick:
+		sound_play(&pick)
+	case .Struck:
+		sound_play(&struck)
+	case .Parried:
+		sound_play(&parried)
+	case .Blocked:
+		sound_play(&blocked)
+	}
 }
 
 @(private = "file")
@@ -517,6 +532,12 @@ move := #load("title_move.pcm")
 pick := #load("title_pick.pcm")
 @(private = "file", rodata)
 cut := #load("title_cut.pcm")
+@(private = "file", rodata)
+struck := #load("blow_struck.pcm")
+@(private = "file", rodata)
+parried := #load("blow_parried.pcm")
+@(private = "file", rodata)
+blocked := #load("blow_blocked.pcm")
 
 @(private = "file")
 sound_play :: proc(s: ^[]u8) {

@@ -4,7 +4,7 @@
 
 <p align="center"><b>Um remake HD-2D de fã, feito em cima de Breath of Fire IV.</b><br><a href="README.en.md">English</a></p>
 
-<p align="center"><img src="docs/img/selos/versao.svg" alt="Versão 0.35"> <img src="docs/img/selos/windows.svg" alt="Windows 10/11 x64, Vulkan 1.3"> <img src="docs/img/selos/disco.svg" alt="Disco de PS1 americano, SLUS-01324"> <img src="docs/img/selos/idiomas.svg" alt="Português do Brasil e inglês"> <img src="docs/img/selos/licenca.svg" alt="GPL-3.0"></p>
+<p align="center"><img src="docs/img/selos/versao.svg" alt="Versão 0.36"> <img src="docs/img/selos/windows.svg" alt="Windows 10/11 x64, Vulkan 1.3"> <img src="docs/img/selos/disco.svg" alt="Disco de PS1 americano, SLUS-01324"> <img src="docs/img/selos/idiomas.svg" alt="Português do Brasil e inglês"> <img src="docs/img/selos/licenca.svg" alt="GPL-3.0"></p>
 
 <p align="center">
   <a href="#para-jogar"><b>Jogar</b></a> · <a href="docs/trailer.mp4"><b>Trailer</b></a> · <a href="#o-mesmo-lugar-camada-por-camada">Antes e depois</a> · <a href="docs/INSTALAR.md">Instalar</a> · <a href="MUDANCAS.md">Mudanças</a> · <a href="https://github.com/Luanserph/breath-of-embers/issues">Avisar um problema</a>
@@ -23,6 +23,7 @@ O nome do repositório, Breath of Embers, vem daí. O fogo ficou esquecido, mas 
 
 ## O que entrou por último
 
+- **Peso no golpe perfeito**: anel de luz, câmera e uma pausa curta, no ataque e na defesa.
 - **Ultrawide 21:9**, no campo e na batalha, com o chão das arenas indo até a borda da tela.
 - **A luz da transformação em dragão** agora é um feixe, no lugar do retângulo chapado.
 - **Mestres, Diário e Combos** no menu novo, e os dragões do Ryu na página de Status.
@@ -128,6 +129,10 @@ A hora do dia pode seguir o mapa, como no original, ou correr sozinha num ciclo 
 <p align="center"><img src="docs/img/batalha.webp" alt="A Nina usando Brisa contra um OlhoGoo e um Cap, com os números novos e os efeitos de impacto" width="100%"></p>
 
 O golpe agora tem peso: faísca, um clarão curto e um tremor. Os números de dano foram redesenhados e saltam antes de assentar.
+
+<p align="center"><img src="docs/img/golpe.webp" alt="Nina acerta o golpe no tempo certo e um anel dourado sai do impacto; depois o Ryu defende e o anel é azul" width="100%"></p>
+
+Quem quiser pode ligar o golpe no tempo certo. Apertar na hora aumenta o dano, e na vez do inimigo defende. No acerto perfeito o tempo segura por um instante, a câmera chega perto e um anel de luz sai do impacto.
 
 Aqui quase estragamos uma coisa do jogo. Eu mandei um print de umas colunas coloridas em volta da Nina quando ela conjurava, achando que era problema de textura, e o Claude concordou comigo. Fomos olhar o disco e nós dois estávamos errados: elas são o anel de conjuração original, feito de ladrilhos com as cores dela. Em vez de sumir, o anel virou luz.
 

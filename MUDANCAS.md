@@ -2,6 +2,13 @@
 
 O que o Breath of Embers foi acrescentando ao [bof4-recomp](https://github.com/plaught-armor/bof4-recomp), da versão mais nova para a mais antiga. O detalhe técnico fica em [`fonte/docs/port-changes.md`](fonte/docs/port-changes.md).
 
+## 0.36
+
+- O golpe no tempo certo ganhou peso. No acerto perfeito, o tempo segura por um instante, a câmera chega perto e um anel de luz sai do impacto: dourado no ataque, azul na defesa. No bom, o anel é menor e o tempo não para.
+- Em ataques de vários golpes, cada defesa seguida deixa o anel maior.
+- Sons novos para acerto perfeito, defesa perfeita e defesa boa.
+- Tudo isso faz parte da opção Impacto dos golpes e só aparece com o visual HD-2D ligado.
+
 ## 0.35
 
 - A luz que desce sobre o Ryu na transformação em dragão era um retângulo amarelo chapado. Agora é um feixe, mais forte no meio e sumindo nas bordas.

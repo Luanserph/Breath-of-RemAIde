@@ -133,7 +133,7 @@ speed_follow_mode :: proc() {
 		speed = config.minigame_speed
 	}
 	fast_vblank()
-	host.set_speed(speed * f64(host.turbo))
+	host.set_speed(max(speed * f64(host.turbo) * impact_pace(), 0.25))
 }
 
 @(private = "file")

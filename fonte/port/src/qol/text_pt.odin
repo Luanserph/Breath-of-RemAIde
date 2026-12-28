@@ -193,7 +193,7 @@ TEXT_PT := [?][2]string {
 	{"Water", "Agua"},
 	{"Water mirrors what stands over it", "A água reflete o que está em cima"},
 	{"Hit effects", "Impacto"},
-	{"Sparks, a flash and a shake at a blow", "Faísca, clarão e tremor no golpe"},
+	{"Sparks, shake, and a hold on perfect blows", "Faíscas, tremor e pausa no golpe perfeito"},
 	// Display.
 	{"Fullscreen", "Tela cheia"},
 	{"Fill the screen (F11 also toggles)", "Ocupa a tela toda (ou aperte F11)"},

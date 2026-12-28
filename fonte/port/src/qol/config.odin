@@ -56,7 +56,9 @@
 //                          ; clear, rain, snow, or changing (rain now and
 //                          ; then where it can)
 //   water = true           ; with hd2d: water mirrors what stands over it
-//   hit_effects = true     ; with hd2d: sparks, a flash and a shake at a blow
+//   hit_effects = true     ; with hd2d: sparks, a flash and a shake at a blow;
+//                          ; one timed perfectly sends out a ring, the lens
+//                          ; closes in and time holds a moment
 //   vignette = false       ; third-person field: darkened corners
 //   new_menu = false       ; the port's own options and camp menus (ember.odin)
 //   skin = classic         ; the menus' windows: classic (paper and brass),

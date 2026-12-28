@@ -110,6 +110,16 @@ Finish_Look :: struct {
 	flash:           [2]f32,
 	flash_reach:     f32,
 	flash_light:     [3]f32,
+	// A great blow, on when `punched`: where (packet pixels), its ring's
+	// radius and breadth there, its light, how far it bends the picture, how
+	// much the lens closes in on it, and the dark round it with its reach.
+	punched:         bool,
+	punch:           [2]f32,
+	ring, ring_wide: f32,
+	ring_light:      [3]f32,
+	ring_bend:       f32,
+	zoom:            f32,
+	dim, dim_reach:  f32,
 	parts:           []Finish_Part,
 }
 

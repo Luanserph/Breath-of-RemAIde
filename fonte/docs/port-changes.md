@@ -347,6 +347,12 @@ up, fix or open up what it already does.
   (`qol/ember_book.odin`); `skip_black` leaves alone a window drawn over
   whole (`host.cover_whole`); the new menu's icons and portraits come from
   the packs (`render.hd_art_at`).
+- 0.36: a blow timed right (`qol/impact.odin` `impact_timed`, with
+  `hit_effects` and `hd2d`) sends out a ring that bends the picture; a perfect
+  one also closes the lens in on it, darkens what is round it and slows time
+  to 0.3 for five vblanks (finish.comp `out_stage`, `Finish_Look.punch`). Hits
+  timed in a row within one action make it larger. Its sounds come from
+  `tools/blow_sounds.py`.
 - 0.35: a column of light (a ring of 24 or more tall additive strips) takes a
   round column's thickness as its brightness, so it reads as a beam
   (`column_light`, with `smooth_effects`). In the wide views a battlefield's

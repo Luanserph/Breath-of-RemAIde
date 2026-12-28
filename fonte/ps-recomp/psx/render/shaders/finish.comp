@@ -47,6 +47,9 @@ layout(buffer_reference, std430, buffer_reference_align = 16) readonly buffer Un
 	vec4 mirror; // the sky water mirrors, and how much of it
 	vec4 shade;  // toward the sun (view), and how dark the scenery's shadow
 	vec4 gust;   // the wind in the leaves: its way x, z, how far it moves them
+	vec4 wave;   // a blow's ring: middle and radius (target pixels, across them), its breadth
+	vec4 wave_col; // its light, and how far it bends the picture
+	vec4 punch;  // the lens closing in on the ring's middle, the dark round it, its reach, across over down
 	vec4 glow;   // what shines in the scene: how much fire lights, daylight in a room, its reach, the least red that is fire
 };
 layout(push_constant) uniform Push {
@@ -1012,12 +1015,27 @@ void out_stage() {
 	if (pc.u.wet.z != 0.0 || pc.u.wet.w != 0.0) {
 		from = clamp(I + ivec2(round(pc.u.wet.zw)), ivec2(0), ivec2(W, HH) - 1);
 	}
-	vec3 c = got(pc.hdr.v[from.y * W + from.x]).rgb;
+	vec3 c;
 	vec2 p = vec2(I) + 0.5;
+	float ring = 0.0;
+	if (pc.u.punch.w > 0.0) {
+		// A great blow: the lens closes in on it and a ring runs out, bending
+		// what it passes over.
+		vec2 q = mix(p + pc.u.wet.zw, pc.u.wave.xy, pc.u.punch.x);
+		vec2 d = (p - pc.u.wave.xy) * vec2(pc.u.punch.w, 1.0);
+		float r = max(length(d), 1e-3), e = (r - pc.u.wave.z) / max(pc.u.wave.w, 1.0);
+		ring = exp(-e * e) + 0.25 * exp(-abs(e) * 0.7) * step(e, 0.0);
+		vec2 bend = d / r * exp(-e * e) * pc.u.wave_col.w;
+		c = pick(pc.hdr, 0, W, HH, q - bend / vec2(pc.u.punch.w, 1.0), 1.0).rgb;
+		c *= 1.0 - pc.u.punch.y * smoothstep(pc.u.punch.z * 0.35, pc.u.punch.z, r);
+	} else {
+		c = got(pc.hdr.v[from.y * W + from.x]).rgb;
+	}
 	if (pc.u.look.y > 0.0) {
 		ivec3 m = mip(1);
 		c += pick(pc.mips, m.z, m.x, m.y, p, 2.0).rgb * pc.u.look.y;
 	}
+	c += pc.u.wave_col.rgb * ring;
 	// Back to the screen's values, lights bending over instead of clipping.
 	c = sqrt(max(c, 0.0));
 	vec3 hot = max(c - 0.76, 0.0);

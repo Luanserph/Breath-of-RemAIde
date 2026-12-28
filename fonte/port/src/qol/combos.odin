@@ -11,6 +11,7 @@ package qol
 
 import "core:fmt"
 import "core:strconv"
+import "core:strings"
 
 import cpu "ps:psx/cpu"
 import host "ps:psx/host"
@@ -180,6 +181,10 @@ combos_book :: proc() -> []Book_Line {
 	for _, i in specials {
 		name, r, _ := special(i)
 		put(&out, seen & (1 << uint(SPECIALS_BIT + i)) != 0, name, fmt.tprintf(tr("%s, after %s then %s"), r.who, tr(r.first), tr(r.second)))
+	}
+	// The game's letters have no capital with this accent.
+	for &l in out {
+		l.text, _ = strings.replace_all(l.text, "Agua", "Água", context.temp_allocator)
 	}
 	return out[:]
 }

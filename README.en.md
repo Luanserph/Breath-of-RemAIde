@@ -2,19 +2,53 @@
   <img src="docs/img/remaide.png" alt="Breath of Fire IV RemAIde, in English and Brazilian Portuguese. HD-2D look, widescreen, real-time light and shadow, third-person camera. A fan project, not affiliated with Capcom" width="720">
 </p>
 
-<p align="center"><b>A fan-made HD-2D remake, built on top of Breath of Fire IV.</b></p>
+<p align="center"><b>A fan-made HD-2D remake, built on top of Breath of Fire IV.</b><br><a href="README.md">Português</a></p>
+
+<p align="center"><img src="docs/img/selos/version.svg" alt="Version 0.34"> <img src="docs/img/selos/windows.svg" alt="Windows 10/11 x64, Vulkan 1.3"> <img src="docs/img/selos/disc.svg" alt="US PS1 disc, SLUS-01324"> <img src="docs/img/selos/languages.svg" alt="English and Brazilian Portuguese"> <img src="docs/img/selos/license.svg" alt="GPL-3.0"></p>
 
 <p align="center">
-  Version 0.33 · in development · <a href="README.md">Português</a> · <a href="docs/INSTALL.md">Install</a>
+  <a href="#playing-it"><b>Play</b></a> · <a href="docs/trailer_en.mp4"><b>Trailer</b></a> · <a href="#the-same-place-one-layer-at-a-time">Before and after</a> · <a href="docs/INSTALL.md">Installing</a> · <a href="MUDANCAS.md">Changes</a> (Portuguese) · <a href="https://github.com/Luanserph/breath-of-embers/issues">Report a problem</a>
 </p>
 
-<p align="center"><img src="docs/img/dragao.webp" alt="The red dragon rises from the magic circle, passes in front of the moon and breathes fire" width="100%"></p>
+<p align="center"><a href="docs/trailer_en.mp4"><img src="docs/img/trailer_en.webp" alt="The small PlayStation picture cracks, shatters and opens into the remake. Click to watch the trailer" width="100%"></a></p>
+<p align="center"><sub>Click to watch the trailer, 2 minutes with sound.</sub></p>
+
+> **There is no game in here**, nor music, movies or textures. The launcher builds everything on your PC, from your own disc.
 
 Breath of Fire IV was part of my childhood. It is where I fell in love with pixel art, and to me its animations are still among the best I have ever seen.
 
 It is a shame the series was forgotten. I wanted to see something new, so I set out on this journey with Claude, and it has been a great experience. I just wanted to make, on top of BoF IV, something that felt like mine.
 
 That is where the repository's name, Breath of Embers, comes from. The fire was forgotten, but the ember still glows.
+
+## Latest additions
+
+- **21:9 ultrawide**, in the field and in battle.
+- **Masters, Journal and Combos** in the new menu, and Ryu's dragons on the Status page.
+- **HD text at the original's size**, adjustable in the options.
+- **Free mouse camera**, with no button held.
+
+Everything that changed, version by version, is in the [change log](MUDANCAS.md) (Portuguese).
+
+## Playing it
+
+<p align="center"><img src="docs/img/launcher.jpg" alt="The launcher: the title screen's own menu, with the setup beside it" width="80%"></p>
+
+Download the repository, extract the folder and open **Breath of Embers.exe**. It asks for your Breath of Fire IV disc (PS1, US release, as `.bin`), downloads what is missing, builds the game and opens it. The steps are in [Installing](docs/INSTALL.md).
+
+| | |
+|---|---|
+| **Disc** | Breath of Fire IV for PS1, US version (SLUS-01324), as `.bin` |
+| **Language** | English with the original disc. Brazilian Portuguese with an image that already has the fan translation |
+| **System** | 64-bit Windows 10 or 11 |
+| **Graphics card** | Vulkan 1.3. Without it the game opens, but without the HD-2D finish |
+| **Controls** | PlayStation, Xbox and Nintendo Switch Pro pads, keyboard and mouse |
+| **Screen** | 4:3, 16:9 and 21:9 |
+| **Saves** | PS1 memory cards, the same with the look on or off |
+
+The text comes from your disc, so an untouched US disc plays in English. What this project adds, the debug panel and its notices, follows your computer's language, and you can set it in F10 > Game > Language.
+
+The HD packs for scenery, frames, portraits, movie and title screen seen in the pictures are not in the download, because they are made from Capcom's art. The game works without them, and you still get the sprites, light, weather, water, particles, effects, high-resolution lettering and the new menus. The next step is for the launcher to make those packs on your own PC, from your own disc, if you want them.
 
 ## The same place, one layer at a time
 
@@ -34,11 +68,17 @@ Any of these can be turned off. Turn them all off and you are back at the first 
 
 Widescreen shows more of the scene instead of stretching the picture, in 16:9 or, on an ultrawide monitor, in 21:9.
 
+<p align="center"><img src="docs/img/telas.webp" alt="The same scene opening from 4:3 to 16:9 and to 21:9" width="100%"></p>
+
 ## Walking
 
 <p align="center"><img src="docs/img/andando.webp" alt="Split screen: Ryu and Nina walking through Noritake's Town in the original and in the remake, at the same time" width="100%"></p>
 
 Ryu and Nina in Noritake's Town, with the same button presses, on both sides of the bar. It is a village that was cut from the game and is still on the disc. To drag the bar yourself, download the repository and open [`docs/comparador.html`](docs/comparador.html) in your browser. There are nine scenes.
+
+<p align="center"><img src="docs/img/orbita.webp" alt="The camera turning around Nina in Sarai" width="100%"></p>
+
+The camera turns all the way round, with the right stick or the mouse.
 
 ## Sprites stay sprites
 
@@ -56,9 +96,11 @@ A friend asked for a pixel-perfect option, so it is there, along with CRT scanli
 
 ## The dragons
 
+<p align="center"><img src="docs/img/dragao.webp" alt="The red dragon rises from the magic circle, passes in front of the moon and breathes fire" width="100%"></p>
+
 The dragon scenes are filmed up close, so they suffered the most on a big screen.
 
-The dragon at the top of this page is Ryu's fire dragon (Wyvern, which grows into Weyr). It is a single 256 by 256 drawing that holds wings, scales, claws and teeth. The game paints it with seven palettes of sixteen colours, one for each part of the body. On the first try at HD, the program mixed up two similar palettes and the throat came out emerald green. Now each part gets its own. The other dragon scenes were done the same way: sixteen of them in all.
+The dragon above is Ryu's fire dragon (Wyvern, which grows into Weyr). It is a single 256 by 256 drawing that holds wings, scales, claws and teeth. The game paints it with seven palettes of sixteen colours, one for each part of the body. On the first try at HD, the program mixed up two similar palettes and the throat came out emerald green. Now each part gets its own. The other dragon scenes were done the same way: sixteen of them in all.
 
 The trail behind the wings took work too. The game makes it by copying the previous picture and turning it a little, frame after frame. In widescreen the copy ended in a straight line; now it fades into the dark. Some scenes have a sky painted to the exact size of a TV from 2000, and those stay in 4:3, whole, the way they were made.
 
@@ -104,7 +146,7 @@ Inside, windows, letters, numbers and icons were redone one by one, in the same 
 
 The game starts with the classic menus. If you want it, there is a new version of the whole camp menu: items, magic, equipment, status, party, masters and journal. The options open over the game (F1), each explained, and holding a button brings the PlayStation picture back.
 
-<p align="center"><img src="docs/img/hud.jpg" alt="The battle menu in its three looks: Classic, Night and Clear" width="100%"></p>
+<p align="center"><img src="docs/img/hud.jpg" alt="The battle menu in its four looks: Classic, Night, Clear and Ember" width="100%"></p>
 
 The look of the windows can be changed in the middle of the game. Classic is the paper it always had, and still the default.
 
@@ -132,16 +174,6 @@ For testing, the game has its own panel (F10) that goes to any map, starts any b
 ## What comes next
 
 HD packs made on your own PC, from your own disc. Then the spells, which have not had the treatment the dragons got, the world map, and windows lit at night.
-
-## If you want to play
-
-<p align="center"><img src="docs/img/launcher.jpg" alt="The launcher: the title screen's own menu, with the setup beside it" width="80%"></p>
-
-Download the repository, extract the folder and open **Breath of Embers.exe**. It asks for your Breath of Fire IV disc (PS1, US release, as `.bin`), downloads what is missing, builds the game and opens it. The steps are in [Installing](docs/INSTALL.md).
-
-The text comes from your disc, so an untouched US disc plays in English. What this project adds, the debug panel and its notices, follows your computer's language, and you can set it in F10 > Game > Language.
-
-This repository **does not contain the game**, nor its music, movie or textures. The HD packs for scenery, frames, portraits, movie and title screen seen in the pictures are left out too, because they are made from Capcom's art. The game works without them, and you still get the sprites, light, weather, water, particles, effects, high-resolution lettering and the new menus. The next step is for the launcher to make those packs on your own PC, from your own disc, if you want them.
 
 ## A note from me
 

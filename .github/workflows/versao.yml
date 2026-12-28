@@ -1,0 +1,23 @@
+# Uma etiqueta vX.YZ vira uma versão para baixar, com o repositório em um .zip.
+name: versao
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Montar o .zip e publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          mkdir "Breath of Embers"
+          git archive HEAD | tar -x -C "Breath of Embers"
+          rm -rf "Breath of Embers/docs/img" "Breath of Embers/.github" "Breath of Embers"/docs/*.mp4
+          zip -qr "breath-of-embers-$V.zip" "Breath of Embers"
+          awk -v v="## $V" '$0==v{p=1;next} /^## /{p=0} p' MUDANCAS.md > notas.md
+          gh release create "$GITHUB_REF_NAME" "breath-of-embers-$V.zip" --title "$V" --notes-file notas.md

@@ -2,19 +2,51 @@
   <img src="docs/img/remaide.png" alt="Breath of Fire IV RemAIde, em inglês e português do Brasil. Visual HD-2D, tela larga, luz e sombra em tempo real, câmera em terceira pessoa. Projeto de fã, sem ligação com a Capcom" width="720">
 </p>
 
-<p align="center"><b>Um remake HD-2D de fã, feito em cima de Breath of Fire IV.</b></p>
+<p align="center"><b>Um remake HD-2D de fã, feito em cima de Breath of Fire IV.</b><br><a href="README.en.md">English</a></p>
+
+<p align="center"><img src="docs/img/selos/versao.svg" alt="Versão 0.34"> <img src="docs/img/selos/windows.svg" alt="Windows 10/11 x64, Vulkan 1.3"> <img src="docs/img/selos/disco.svg" alt="Disco de PS1 americano, SLUS-01324"> <img src="docs/img/selos/idiomas.svg" alt="Português do Brasil e inglês"> <img src="docs/img/selos/licenca.svg" alt="GPL-3.0"></p>
 
 <p align="center">
-  Versão 0.33 · em desenvolvimento · <a href="README.en.md">English</a> · <a href="docs/INSTALAR.md">Instalar</a> · <a href="MUDANCAS.md">Diário de mudanças</a>
+  <a href="#para-jogar"><b>Jogar</b></a> · <a href="docs/trailer.mp4"><b>Trailer</b></a> · <a href="#o-mesmo-lugar-camada-por-camada">Antes e depois</a> · <a href="docs/INSTALAR.md">Instalar</a> · <a href="MUDANCAS.md">Mudanças</a> · <a href="https://github.com/Luanserph/breath-of-embers/issues">Avisar um problema</a>
 </p>
 
-<p align="center"><img src="docs/img/dragao.webp" alt="O dragão de fogo do Ryu nasce do círculo mágico, passa na frente da lua e solta a GigaFlama" width="100%"></p>
+<p align="center"><a href="docs/trailer.mp4"><img src="docs/img/trailer.webp" alt="A imagem pequena do PlayStation racha, quebra e abre no remake. Clique para ver o trailer" width="100%"></a></p>
+<p align="center"><sub>Clique para ver o trailer, 2 minutos, com som.</sub></p>
+
+> **Aqui não tem o jogo**, nem música, filme ou texturas. O launcher monta tudo no seu PC, a partir do seu próprio disco.
 
 Breath of Fire IV fez parte da minha infância. Foi nele que me apaixonei por pixel art, e até hoje, para mim, as animações dele estão entre as melhores que já vi.
 
 É uma pena que a franquia tenha sido esquecida. Para matar essa vontade de ver algo novo, decidi embarcar nesta jornada junto com o Claude, e está sendo uma experiência muito boa. Eu só queria fazer, em cima do BoF IV, algo que tivesse a minha cara.
 
 O nome do repositório, Breath of Embers, vem daí. O fogo ficou esquecido, mas a brasa continua acesa.
+
+## O que entrou por último
+
+- **Ultrawide 21:9**, no campo e na batalha.
+- **Mestres, Diário e Combos** no menu novo, e os dragões do Ryu na página de Status.
+- **Letras em HD do tamanho das originais**, com ajuste nas opções.
+- **Câmera livre no mouse**, sem segurar botão.
+
+Tudo o que mudou, versão por versão, está no [diário de mudanças](MUDANCAS.md).
+
+## Para jogar
+
+<p align="center"><img src="docs/img/launcher.jpg" alt="O launcher: o mesmo menu da tela de título, com a preparação do jogo ao lado" width="80%"></p>
+
+Baixe o repositório, extraia a pasta e abra o **Breath of Embers.exe**. Ele pede o seu disco de Breath of Fire IV de PS1 (versão americana, em `.bin`), baixa o que falta, monta o jogo e abre. O passo a passo está em [`docs/INSTALAR.md`](docs/INSTALAR.md).
+
+| | |
+|---|---|
+| **Disco** | Breath of Fire IV de PS1, versão americana (SLUS-01324), em `.bin` |
+| **Idioma** | Inglês com o disco original. Português com uma imagem que já tenha a tradução de fã aplicada |
+| **Sistema** | Windows 10 ou 11 de 64 bits |
+| **Placa de vídeo** | Vulkan 1.3. Sem ela o jogo abre, mas sem o acabamento HD-2D |
+| **Controles** | PlayStation, Xbox e Nintendo Switch Pro, teclado e mouse |
+| **Tela** | 4:3, 16:9 e 21:9 |
+| **Saves** | Memory card de PS1, os mesmos com o visual ligado ou desligado |
+
+Ficam de fora do download os pacotes em HD de cenário, molduras, retratos, filme e tela de título que aparecem nas imagens, porque são feitos em cima da arte da Capcom. Sem eles o jogo funciona, e continuam valendo sprites, luz, clima, água, partículas, efeitos, letras em alta resolução e os menus novos. O próximo passo é o próprio launcher criar esses pacotes no seu PC, a partir do seu disco, para quem quiser.
 
 ## O mesmo lugar, camada por camada
 
@@ -34,11 +66,17 @@ Qualquer uma dessas camadas pode ser desligada. Desligando todas, você volta pa
 
 A tela larga mostra mais do cenário em vez de esticar a imagem, em 16:9 ou, para monitor ultrawide, em 21:9.
 
+<p align="center"><img src="docs/img/telas.webp" alt="A mesma cena abrindo de 4:3 para 16:9 e para 21:9" width="100%"></p>
+
 ## Andando
 
 <p align="center"><img src="docs/img/andando.webp" alt="Tela dividida: Ryu e Nina andando pela Vila do Noritake, no original e no remake, ao mesmo tempo" width="100%"></p>
 
 Ryu e Nina na Vila do Noritake, com os mesmos comandos, nos dois lados da barra. É uma vila que ficou de fora do jogo e continua guardada no disco. Para puxar a barra você mesmo, baixe o repositório e abra o [`docs/comparador.html`](docs/comparador.html) no navegador. São nove cenas.
+
+<p align="center"><img src="docs/img/orbita.webp" alt="A câmera girando em volta da Nina em Sarai" width="100%"></p>
+
+A câmera dá a volta inteira, no analógico direito ou no mouse.
 
 ## Os sprites continuam sprites
 
@@ -56,9 +94,11 @@ Um amigo pediu a opção de pixel perfeito, e ela está lá, junto com as linhas
 
 ## Os dragões
 
+<p align="center"><img src="docs/img/dragao.webp" alt="O dragão de fogo do Ryu nasce do círculo mágico, passa na frente da lua e solta a GigaFlama" width="100%"></p>
+
 As cenas de dragão são filmadas de perto, e por isso eram a parte que mais sofria numa tela grande.
 
-O dragão que abre esta página é o de fogo do Ryu (Wyvern, que evolui para Weyr), na cena da GigaFlama. Ele é um desenho só, de 256 por 256 pixels, onde cabem asa, escama, garra e dente. O jogo pinta esse desenho com sete paletas de dezesseis cores, uma para cada parte do corpo. Na primeira tentativa de passar para HD, o programa confundiu duas paletas parecidas e a garganta saiu verde-esmeralda. Agora cada parte usa a sua. O mesmo foi feito nas outras cenas de dragão: são dezesseis ao todo.
+O dragão acima é o de fogo do Ryu (Wyvern, que evolui para Weyr), na cena da GigaFlama. Ele é um desenho só, de 256 por 256 pixels, onde cabem asa, escama, garra e dente. O jogo pinta esse desenho com sete paletas de dezesseis cores, uma para cada parte do corpo. Na primeira tentativa de passar para HD, o programa confundiu duas paletas parecidas e a garganta saiu verde-esmeralda. Agora cada parte usa a sua. O mesmo foi feito nas outras cenas de dragão: são dezesseis ao todo.
 
 O rastro das asas também deu trabalho. O jogo faz esse efeito copiando a imagem anterior e girando um pouquinho, quadro após quadro. Em tela larga a cópia acabava numa linha reta; hoje ela se apaga no escuro. Algumas cenas têm o céu pintado no tamanho exato da TV de 2000, e essas ficam em 4:3, inteiras, como foram feitas.
 
@@ -100,11 +140,11 @@ Por dentro, janelas, letras, números e ícones foram refeitos um por um, no mes
 
 <p align="center"><img src="docs/img/menu.png" alt="Menu do acampamento, antes e depois" width="100%"></p>
 
-<p align="center"><img src="docs/img/menu-novo.webp" alt="O menu de acampamento novo, com Equipar e Status, e o menu de opções por cima do jogo" width="100%"></p>
+<p align="center"><img src="docs/img/menu-novo.webp" alt="O menu de acampamento novo, com Equipar, Combos e Status, e o menu de opções por cima do jogo" width="100%"></p>
 
 O jogo começa com os menus clássicos. Para quem quiser, há uma versão nova do menu de acampamento inteiro: itens, magias, equipamento, status, grupo, mestres e diário. As opções abrem por cima do jogo (F1), cada uma com a sua explicação, e segurando um botão a imagem volta à do PlayStation.
 
-<p align="center"><img src="docs/img/hud.jpg" alt="O menu de batalha nos três estilos: Clássico, Noturno e Limpo" width="100%"></p>
+<p align="center"><img src="docs/img/hud.jpg" alt="O menu de batalha nos quatro estilos: Clássico, Noturno, Limpo e Brasa" width="100%"></p>
 
 Quem quiser mudar de ares troca o estilo das janelas no meio do jogo. O Clássico é o papel de sempre e continua sendo o padrão.
 
@@ -134,14 +174,6 @@ Para testar, o jogo tem um painel próprio (F10), que vai para qualquer mapa, co
 ## O que vem agora
 
 Os pacotes em HD criados no seu próprio PC, a partir do seu disco. Depois as magias, que ainda não passaram pelo tratamento que os dragões tiveram, o mapa-múndi e as janelas acesas à noite.
-
-## Se você quiser jogar
-
-<p align="center"><img src="docs/img/launcher.jpg" alt="O launcher: o mesmo menu da tela de título, com a preparação do jogo ao lado" width="80%"></p>
-
-Baixe o repositório, extraia a pasta e abra o **Breath of Embers.exe**. Ele pede o seu disco de Breath of Fire IV de PS1 (versão americana, em `.bin`), baixa o que falta, monta o jogo e abre. O passo a passo está em [`docs/INSTALAR.md`](docs/INSTALAR.md).
-
-Este repositório **não tem o jogo**, nem música, filme ou texturas. Também ficam de fora os pacotes em HD de cenário, molduras, retratos, filme e tela de título que aparecem nas imagens, porque são feitos em cima da arte da Capcom. Sem eles o jogo funciona, e continuam valendo sprites, luz, clima, água, partículas, efeitos, letras em alta resolução e os menus novos. O próximo passo é o próprio launcher criar esses pacotes no seu PC, a partir do seu disco, para quem quiser.
 
 ## Um recado
 

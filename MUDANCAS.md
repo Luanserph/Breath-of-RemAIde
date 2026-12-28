@@ -2,6 +2,11 @@
 
 O que o Breath of Embers foi acrescentando ao [bof4-recomp](https://github.com/plaught-armor/bof4-recomp), da versão mais nova para a mais antiga. O detalhe técnico fica em [`fonte/docs/port-changes.md`](fonte/docs/port-changes.md).
 
+## 0.34
+
+- Na página de Combos, "Agua" agora é "Água".
+- Trailer novo e página do projeto arrumada: resumo e requisitos no começo, e imagens de tudo que entrou nas últimas versões.
+
 ## 0.33
 
 - Ultrawide: quem tem monitor 21:9 pode usar a tela inteira, no campo e na batalha. É só ligar em Opções > Imagem > Ultrawide 21:9. Em algumas arenas de batalha o cenário acaba antes da borda, e os cantos ficam escuros.

@@ -2,6 +2,11 @@
 
 O que o Breath of Embers foi acrescentando ao [bof4-recomp](https://github.com/plaught-armor/bof4-recomp), da versão mais nova para a mais antiga. O detalhe técnico fica em [`fonte/docs/port-changes.md`](fonte/docs/port-changes.md).
 
+## 0.42
+
+- Na floresta da montanha por onde o Fou-Lu passa, com a câmera em terceira pessoa, o chão sumia e ficava tudo preto. O jogo reserva espaço para um número fixo de pedaços de cenário por quadro, e as folhas gastavam tudo antes de chegar a vez do chão. Agora só entra na conta o que aparece na tela.
+- O mesmo defeito escondia pedaços de outros mapas que mudam a luz ou fazem o chão ondular, como o da lava.
+
 ## 0.41
 
 - Quando o Fou-Lu vira dragão, a tela larga fechava em 4:3 e ele subia entre duas margens pretas. Agora a parede de luz continua até as bordas e a cena toda fica em tela larga. Vale para as formas do Ryu também.

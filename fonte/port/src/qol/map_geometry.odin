@@ -368,11 +368,75 @@ map_geometry_init :: proc() -> bool {
 }
 
 // The optional per-polygon helpers read the game's own working words, so
-// with any in use the game draws.
+// with any in use the game draws. In 3D only the native passes will do: the
+// game's leave no tile out there, a forest's spend the frame's packets before
+// its ground is reached, and that then shows black. The first helper, which
+// moves a polygon's corners (waves), and the second, which tints them, they
+// call themselves (quad_move, quad_tint).
 @(private = "file")
 map_helpers :: proc() -> bool {
 	sc := &cpu.scratch
+	if scene.world_on() && sc[SC_HELPERS + 2] == 0 {
+		return false
+	}
 	return sc[SC_HELPERS] | sc[SC_HELPERS + 1] | sc[SC_HELPERS + 2] != 0
+}
+
+@(private = "file")
+MOVE_HELPER :: 0x8014bc44
+@(private = "file")
+TINT_HELPER :: 0x8014bc84
+
+// The quad's corners and colours where the game's passes keep them.
+@(private = "file")
+quad_lay :: proc(d: ^Quad_Draw, rgb: [4][3]u8) {
+	for i in u32(0) ..< 4 {
+		v := d.v[i]
+		sc_w16(8 * i, u16(v[0]))
+		sc_w16(8 * i + 2, u16(v[1]))
+		sc_w16(8 * i + 4, u16(v[2]))
+		sc_w32(0x20 + 4 * i, u32(rgb[i][0]) | u32(rgb[i][1]) << 8 | u32(rgb[i][2]) << 16 | u32(d.tail[i]) << 24)
+	}
+}
+
+// Call one of the helpers from the pass, at no cost in emulated time.
+@(private = "file")
+quad_help :: proc(helper, ra: u32) {
+	c := &cpu.state
+	kept := c^
+	c.r[16] = cpu.SCRATCH_BASE
+	c.r[31] = ra
+	cpu.call(helper)
+	c^ = kept
+}
+
+// Have the map's own code move the quad's corners.
+@(private = "file")
+quad_move :: proc(d: ^Quad_Draw) {
+	quad_lay(d, d.rgb)
+	quad_help(MOVE_HELPER, 0x80143ad8)
+	for &v, i in d.v {
+		at := 8 * u32(i)
+		v = {i16(sc_u16(at)), i16(sc_u16(at + 2)), i16(sc_u16(at + 4))}
+	}
+}
+
+// Have the map's own code tint the quad, packet p, at `depth`: it finds the
+// corners, their colours and where they are on screen in the scratchpad, as
+// the game's passes leave them.
+@(private = "file")
+quad_tint :: proc(d: ^Quad_Draw, rgb: ^[4][3]u8, sxy: [4]u32, depth: i32, p: u32) {
+	quad_lay(d, rgb^)
+	for at, i in sxy {
+		sc_w32(0x30 + 4 * u32(i), at)
+	}
+	sc_w32(0x68, u32(depth))
+	sc_w32(SC_PACKET, p)
+	quad_help(TINT_HELPER, 0x80144294)
+	for &to, i in rgb {
+		at := 0x20 + 4 * i
+		to = {cpu.scratch[at], cpu.scratch[at + 1], cpu.scratch[at + 2]}
+	}
 }
 
 @(private = "file")
@@ -590,6 +654,7 @@ tiles_draw_native :: proc() {
 	visits := sc_u16(SC_VISITS)
 
 	// Pass 1: the heightfield quads.
+	sc[SC_PASS] = 0
 	events()
 	spend(0x80143958, 0x80143998)
 	run_at := u32(TILE_RUN_LIST)
@@ -614,6 +679,7 @@ tiles_draw_native :: proc() {
 				spend(0x80143a04, 0x80143a28)
 				t := (^Map_Tile)(ram_ptr(tile_at))
 				if t.flags & TILE_GROUND != 0 {
+					sc_w32(0xc4, (^u32)(t)^)
 					spend(0x80143a2c, 0x80143acc)
 					xs := [4]u16{x, x + 256, x, x + 256}
 					zs := [4]u16{z, z, z + 256, z + 256}
@@ -645,6 +711,7 @@ tiles_draw_native :: proc() {
 	spend(0x80143940, 0x80143944) // and pass 2
 
 	// Pass 2: each tile's polygons.
+	sc[SC_PASS] = 1
 	events()
 	spend(0x80144800, 0x8014484c)
 	run_at = TILE_RUN_LIST
@@ -865,6 +932,9 @@ world_turn :: proc(a, b, c: [3]f32) -> i32 {
 @(private = "file")
 quad_draw :: proc(d: ^Quad_Draw, q: Quad_Code) -> Quad_End {
 	xy :: #force_inline proc(v: [3]i16) -> u32 {return u32(u16(v[0])) | u32(u16(v[1])) << 16}
+	if cpu.scratch[SC_HELPERS] != 0 {
+		quad_move(d)
+	}
 	gte.data_write(0, xy(d.v[0]))
 	gte.data_write(1, u32(u16(d.v[0][2])))
 	gte.data_write(2, xy(d.v[1]))
@@ -1036,6 +1106,9 @@ quad_draw :: proc(d: ^Quad_Draw, q: Quad_Code) -> Quad_End {
 	cpu.w8(p + 7, 0x3c | (d.semi ? 2 : 0))
 	if d.semi {
 		spend(q.semi[0], q.semi[1])
+	}
+	if cpu.scratch[SC_HELPERS + 1] != 0 {
+		quad_tint(d, &rgb, sxy, depth, p)
 	}
 	spend(q.packet[1][0], q.packet[1][1])
 	spend(q.packet[2][0], q.packet[2][1])

@@ -398,3 +398,9 @@ up, fix or open up what it already does.
   cliffs lies the scene's own colour in shadow (`arena_void`). `[window]
   auto_detail` takes the scene from 4x to 2x when drawing takes nearly all of a
   vblank for seconds (`qol/auto_detail.odin`, `host.draw_load`).
+- 0.42: with the third-person camera the port's own tile drawing also serves maps
+  that use the game's first two per-polygon helpers, waves and tints
+  (`quad_move`, `quad_tint` in `qol/map_geometry.odin`; 0400, 0401, 040c, 0410,
+  0418, 041b, 041c, 0423, 0433, 044a). The game's own passes, used there before,
+  leave out nothing in 3D: a forest took all 1024 packets and the ground, drawn
+  last, was left black.

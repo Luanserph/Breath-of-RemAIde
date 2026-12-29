@@ -12,6 +12,7 @@
 //   filter = nearest       ; nearest (sharp pixels) or linear (smoothed)
 //   detail = 2             ; draw the scene at 1, 2 or 4 times the PS1's
 //                          ; resolution
+//   auto_detail = true     ; go from 4 to 2 when the card falls short of time
 //   widescreen = true      ; 16:9, with more of the scene at the sides, at
 //                          ; detail 2 and 4; false = the PS1's 4:3
 //   pause_unfocused = true ; pause while another window has focus
@@ -257,6 +258,7 @@ import "ps:core"
 Config :: struct {
 	window:                host.Window_Options,
 	window_smooth_motion:  bool,
+	window_auto_detail:    bool,
 	window_hardware:       bool,
 	window_smooth_effects: bool,
 	window_smooth_textures: bool,
@@ -356,6 +358,7 @@ Config :: struct {
 }
 
 config := Config {
+	window_auto_detail     = true,
 	window                 = {pause_unfocused = true, detail = .X2, widescreen = true},
 	window_hardware        = true,
 	window_hd_art          = true,
@@ -516,6 +519,7 @@ skin_apply :: proc() {
 @(private = "file")
 vblank :: proc() {
 	speed_follow_mode()
+	auto_detail_step()
 	camera_look_vblank()
 	letters_vblank()
 	// The menus, when no picture behind them came with the HD packs.
@@ -835,6 +839,8 @@ apply_window_setting :: proc(key, value: string) -> bool {
 		return parse_bool(value, &w.pause_unfocused)
 	case "ultrawide":
 		return parse_bool(value, &w.ultrawide)
+	case "auto_detail":
+		return parse_bool(value, &config.window_auto_detail)
 	case "widescreen":
 		return parse_bool(value, &w.widescreen)
 	case "scale":

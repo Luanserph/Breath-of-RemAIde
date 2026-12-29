@@ -260,6 +260,105 @@ wide_spread :: proc(vs: []Vertex) -> bool {
 	return true
 }
 
+// The light round a dragon taking shape: a round wall seen from inside, laid
+// as columns of one pattern side by side over the middle of the screen, the
+// pattern lower the farther out, the first and the last column dying to black
+// at BEAM_SIDES. In the wide view that dark would be a margin with a bright
+// scene in it, so there the wall goes on past it; and its columns, each flat
+// on the console, take the curve.
+@(private = "file")
+BEAM_SIDES :: [2]i32{48, 272}
+@(private = "file")
+BEAM_COLUMN :: 14
+// The pattern repeats after as many texels, a column's height; it lies there
+// twice.
+@(private = "file")
+BEAM_TALL :: 64
+// How much lower the pattern lies in each column than in the middle one.
+@(private = "file")
+BEAM_LOWER := [16]i32{8, 6, 4, 3, 2, 1, 0, 0, 0, 0, 0, 1, 2, 3, 4, 6}
+
+@(private = "file")
+beam_seen: u64
+
+// Whether the polygon is a column of that wall.
+@(private)
+beam_part :: proc(vs: ^[4]Vertex) -> bool {
+	a, b := vs[0].x - gpu.off_x, vs[1].x - gpu.off_x
+	if b - a != BEAM_COLUMN || a < BEAM_SIDES[0] || b > BEAM_SIDES[1] || (a - BEAM_SIDES[0]) % BEAM_COLUMN != 0 {
+		return false
+	}
+	if vs[2].x != vs[0].x || vs[3].x != vs[1].x || vs[0].y != vs[1].y || vs[2].y != vs[3].y || vs[2].y - vs[0].y != BEAM_TALL {
+		return false
+	}
+	if vs[0].v != vs[1].v || vs[2].v != vs[3].v || vs[0].r != vs[2].r || vs[1].r != vs[3].r {
+		return false
+	}
+	l, r := vs[0].r | vs[0].g | vs[0].b <= 1, vs[1].r | vs[1].g | vs[1].b <= 1
+	if a == BEAM_SIDES[0] && l && !r || b == BEAM_SIDES[1] && r && !l {
+		beam_seen = cpu.vblanks()
+		return true
+	}
+	return beam_seen != 0 && cpu.vblanks() - beam_seen <= 4 && !l && !r && a > BEAM_SIDES[0] && b < BEAM_SIDES[1]
+}
+
+// Draw a column of it, and the wall on from the first and the last past the
+// wide view's sides.
+@(private)
+beam_draw :: proc(t: ^Target, e: ^Plot_Env, m: ^Prim_Mode, vs: [4]Vertex) {
+	ps := vs
+	a := vs[0].x - gpu.off_x
+	base := vs[0].v - BEAM_LOWER[(a - BEAM_SIDES[0]) / BEAM_COLUMN]
+	side: i32
+	switch a {
+	case BEAM_SIDES[0]:
+		side = -1
+	case BEAM_SIDES[1] - BEAM_COLUMN:
+		side = 1
+	}
+	if side != 0 {
+		near, far := side < 0 ? 1 : 0, side < 0 ? 0 : 1
+		for k in ([2]int{0, 2}) {
+			ps[far + k].r, ps[far + k].g, ps[far + k].b = ps[near + k].r, ps[near + k].g, ps[near + k].b
+		}
+	}
+	for _ in 0 ..< 64 {
+		top: [2]i32
+		for &v, i in top {
+			d := f32(ps[i].x - gpu.off_x - (BEAM_SIDES[0] + BEAM_SIDES[1]) / 2)
+			v = base + i32(d * d * (8.0 / (105 * 105)) + 0.5)
+		}
+		// In halves, each taken from where the pattern has all of it: it is
+		// two repeats tall.
+		mid := (ps[0].y + ps[2].y) / 2
+		for half in i32(0) ..< 2 {
+			at := top + half * BEAM_TALL / 2
+			for max(at[0], at[1]) >= BEAM_TALL * 3 / 2 {
+				at -= BEAM_TALL
+			}
+			qs := ps
+			for &v, i in qs {
+				low := i32(i >> 1)
+				v.v = at[i & 1] + low * BEAM_TALL / 2
+				if low != half {
+					v.y, v.sy = mid, mid * gte.SUB_PIXEL
+				}
+			}
+			level_group(t.vk)
+			draw_triangle(t, e, m, qs[0], qs[1], qs[2])
+			draw_triangle(t, e, m, qs[1], qs[2], qs[3])
+			level_group(false)
+		}
+		if side == 0 || side < 0 && ps[0].x < wide.x - wide_margin() || side > 0 && ps[1].x > wide.x + wide.w + wide_margin() {
+			return
+		}
+		for &v in ps {
+			v.x += side * BEAM_COLUMN
+			v.sx += side * BEAM_COLUMN * gte.SUB_PIXEL
+		}
+	}
+}
+
 // The vblank a frame buffer was last filled across.
 @(private)
 wide_cleared: u64

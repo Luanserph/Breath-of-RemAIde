@@ -80,7 +80,13 @@ backdrop_init :: proc() {
 
 @(private = "file")
 backdrop :: proc(x, y, w, h: i32, shift: u32, rows: []u32) -> bool {
-	if interior_pass || w < 256 || third_person_state().t == 0 {
+	if interior_pass || w < 256 {
+		return false
+	}
+	if cpu.lhu(GAME_MODE) == MODE_FIGHT {
+		return arena_void(rows)
+	}
+	if third_person_state().t == 0 {
 		return false
 	}
 	render.fog.on = false
@@ -125,6 +131,36 @@ backdrop :: proc(x, y, w, h: i32, shift: u32, rows: []u32) -> bool {
 		most  = sky.fog_most,
 		color = u32(h.r) << 16 | u32(h.g) << 8 | u32(h.b),
 		stamp = cpu.vblanks(),
+	}
+	return true
+}
+
+// How much of the picture's own light (linear) the dark past a battlefield
+// has, at the top and at the bottom of the picture.
+@(private = "file")
+VOID_LIGHT :: [2]f32{0.03, 0.09}
+
+@(private = "file")
+void_tone: [3]f32
+
+// Past a battlefield's cliffs the wide view meets nothing at all, a black
+// wedge in a lit scene: there it is the scene's own colour in shadow.
+@(private = "file")
+arena_void :: proc(rows: []u32) -> bool {
+	a := render.finish_average
+	if !render.wide.on || cinematic_scene() || cinematics.coming || a == {} {
+		void_tone = {}
+		return false
+	}
+	void_tone += ([3]f32{a.r, a.g, a.b} - void_tone) * 0.04
+	for &c, r in rows {
+		t := f32(r) / f32(max(len(rows) - 1, 1))
+		k := VOID_LIGHT[0] + (VOID_LIGHT[1] - VOID_LIGHT[0]) * t
+		v: [3]f32
+		for &x, i in v {
+			x = math.pow(void_tone[i] * k, 1 / 2.2) * 255
+		}
+		c = u32(clamp(v.r, 0, 255)) << 16 | u32(clamp(v.g, 0, 255)) << 8 | u32(clamp(v.b, 0, 255))
 	}
 	return true
 }

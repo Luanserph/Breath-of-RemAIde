@@ -429,7 +429,7 @@ option_toggles :: proc(o: Option) -> bool {
 	return true
 }
 
-@(private = "file")
+@(private)
 apply_window :: proc() {
 	if !host.window_apply(config.window) {
 		host.osd_toast(say("Nao consegui mudar a tela", "Display change failed"))

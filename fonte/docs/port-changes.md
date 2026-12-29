@@ -388,3 +388,13 @@ up, fix or open up what it already does.
   sixteenths in `render/exact.odin`). The canyon's cave has a cave's air
   (`cave_part`), and an echo whose corners tremble by a pixel, the heat over a
   fire, comes from the hi-res picture (`ECHO_WARP`).
+- 0.41: a page of 16-bit texels at VRAM's right end no longer counts as read past
+  the columns a draw uses (`Prim_Mode.columns`, `texture_cells`): it went on into
+  the frame buffers, so each piece of a light waited for the card (190 submits a
+  picture in a dragon form's scene, now 12). The wall of light in that scene goes
+  on past the wide view's sides and takes its curve (`beam_part`, `beam_draw` in
+  `render/wide.odin`), so forms 211 to 224 keep the wide view. Scenes and movies
+  that stay 4:3 light the window's sides (`host.sides_lit`). Past a battlefield's
+  cliffs lies the scene's own colour in shadow (`arena_void`). `[window]
+  auto_detail` takes the scene from 4x to 2x when drawing takes nearly all of a
+  vblank for seconds (`qol/auto_detail.odin`, `host.draw_load`).

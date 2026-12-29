@@ -554,6 +554,8 @@ Prim_Mode :: struct {
 	off:        [2]i32,
 	clut_x:     i32,
 	clut_y:     i32,
+	// Columns of its page it can read, 0 when not known (texture_cells).
+	columns:    i32,
 }
 
 vram_at :: #force_inline proc(x, y: i32) -> ^u16 #no_bounds_check {
@@ -2491,6 +2493,12 @@ exec_polygon :: proc(words: []u32) {
 			return
 		}
 	}
+	if m.textured && gpu.tp == 2 && gpu.tw_mask_x == 0 {
+		// One more either side, for the mix with a texel's neighbours.
+		for v in vs[:verts] {
+			m.columns = max(m.columns, v.u + 2)
+		}
+	}
 	e := plot_env()
 	m.mirror, m.off = mirror_of(vs[:verts], &m, &e.st)
 	if m.mirror != .None {
@@ -2506,7 +2514,18 @@ exec_polygon :: proc(words: []u32) {
 		art, at = hd_quad(vs[:], &m)
 		hd_pop_at(packet_now, at.x - gpu.off_x, at.y - gpu.off_y)
 	}
+	beam := false
+	if e.st.wide && verts == 4 && known == 0 && m.textured && m.gouraud && m.semi && gpu.abr == 1 {
+		beam = beam_part(&vs)
+	}
 	for &t in drawn_targets() {
+		if beam && t.shift > 0 {
+			tight := e.st.tight
+			e.st.tight = false
+			beam_draw(&t, &e, &m, vs)
+			e.st.tight = tight
+			continue
+		}
 		if art >= 0 && t.shift > 0 {
 			hd_draw(&t, &e, &m, art, at.x, at.y, at.w, at.h, at.flip, vs[0].r, vs[0].g, vs[0].b, 0)
 			continue

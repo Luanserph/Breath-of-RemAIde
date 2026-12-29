@@ -4,7 +4,7 @@
 
 <p align="center"><b>Um remake HD-2D de fã, feito em cima de Breath of Fire IV.</b><br><a href="README.en.md">English</a></p>
 
-<p align="center"><img src="docs/img/selos/versao.svg" alt="Versão 0.40"> <img src="docs/img/selos/windows.svg" alt="Windows 10/11 x64, Vulkan 1.3"> <img src="docs/img/selos/disco.svg" alt="Disco de PS1 americano, SLUS-01324"> <img src="docs/img/selos/idiomas.svg" alt="Português do Brasil e inglês"> <img src="docs/img/selos/licenca.svg" alt="GPL-3.0"></p>
+<p align="center"><img src="docs/img/selos/versao.svg" alt="Versão 0.41"> <img src="docs/img/selos/windows.svg" alt="Windows 10/11 x64, Vulkan 1.3"> <img src="docs/img/selos/disco.svg" alt="Disco de PS1 americano, SLUS-01324"> <img src="docs/img/selos/idiomas.svg" alt="Português do Brasil e inglês"> <img src="docs/img/selos/licenca.svg" alt="GPL-3.0"></p>
 
 <p align="center">
   <a href="#para-jogar"><b>Jogar</b></a> · <a href="docs/trailer.mp4"><b>Trailer</b></a> · <a href="#o-mesmo-lugar-camada-por-camada">Antes e depois</a> · <a href="docs/INSTALAR.md">Instalar</a> · <a href="MUDANCAS.md">Mudanças</a> · <a href="https://github.com/Luanserph/Breath-of-RemAIde/issues">Avisar um problema</a>
@@ -109,7 +109,7 @@ As cenas de dragão são filmadas de perto, e por isso eram a parte que mais sof
 
 O dragão acima é o de fogo do Ryu (Wyvern, que evolui para Weyr), na cena da GigaFlama. Ele é um desenho só, de 256 por 256 pixels, onde cabem asa, escama, garra e dente. O jogo pinta esse desenho com sete paletas de dezesseis cores, uma para cada parte do corpo. Na primeira tentativa de passar para HD, o programa confundiu duas paletas parecidas e a garganta saiu verde-esmeralda. Agora cada parte usa a sua. O mesmo foi feito nas outras cenas de dragão: são dezesseis ao todo.
 
-O rastro das asas também deu trabalho. O jogo faz esse efeito copiando a imagem anterior e girando um pouquinho, quadro após quadro. Em tela larga a cópia acabava numa linha reta; hoje ela se apaga no escuro. Algumas cenas têm o céu pintado no tamanho exato da TV de 2000, e essas ficam em 4:3, inteiras, como foram feitas.
+O rastro das asas também deu trabalho. O jogo faz esse efeito copiando a imagem anterior e girando um pouquinho, quadro após quadro. Em tela larga a cópia acabava numa linha reta; hoje ela se apaga no escuro. Algumas cenas têm o céu pintado no tamanho exato da TV de 2000, e essas ficam em 4:3, inteiras, como foram feitas, com a luz da cena nos lados.
 
 ### Uma carinha escondida desde 2000
 

@@ -2,6 +2,14 @@
 
 O que o Breath of Embers foi acrescentando ao [bof4-recomp](https://github.com/plaught-armor/bof4-recomp), da versão mais nova para a mais antiga. O detalhe técnico fica em [`fonte/docs/port-changes.md`](fonte/docs/port-changes.md).
 
+## 0.41
+
+- Quando o Fou-Lu vira dragão, a tela larga fechava em 4:3 e ele subia entre duas margens pretas. Agora a parede de luz continua até as bordas e a cena toda fica em tela larga. Vale para as formas do Ryu também.
+- Essa mesma cena engasgava em qualquer placa de vídeo. Cada pedaço da luz esperava o desenho inteiro acabar antes de começar, umas 190 vezes por quadro. Agora são 12.
+- As cenas de dragão com fundo pintado para TV antiga e o filme de abertura continuam em 4:3, mas os lados pegam a luz da cena em vez de ficarem pretos.
+- Nas arenas de penhasco sobrava um canto preto onde o cenário acaba. Ele ficou na sombra, na cor do lugar.
+- Se a placa de vídeo passar muito tempo sem dar conta, a resolução da cena desce sozinha de 4 para 2 vezes e o jogo avisa. Quem subir de volta fica com o que escolheu.
+
 ## 0.40
 
 - Quem baixa agora joga com tudo o que aparece nas imagens. O launcher ganhou a etapa Artes em HD: ele tira os cenários, os retratos, o fundo do acampamento e o filme de abertura do seu disco e refaz tudo na sua placa de vídeo. É uma vez só, e dá para parar e continuar depois.

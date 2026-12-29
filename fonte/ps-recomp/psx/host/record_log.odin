@@ -72,13 +72,33 @@ record_log_open :: proc(name, before: string, head: string) {
 	thread.create_and_start(watch, runtime.default_context(), self_cleanup = true)
 }
 
+@(private = "file")
+draw_part: f64
+@(private = "file")
+draw_known: int
+
+// The part of a vblank's time drawing takes of late, and whether that is
+// known: not while time is hurried, or just after.
+draw_load :: proc() -> (part: f64, known: bool) {
+	return draw_part, draw_known >= 64
+}
+
 // At a vblank's end, before its pause: `work` is the time it took of `field`.
 @(private)
 record_log_vblank :: proc(work, field: time.Duration) {
+	spent, submits, layers := render.spent_take()
+	if field > 0 && !host.fast && !host.unpaced && !window.paused {
+		// A card drawing is waited for; without one the work is all ours.
+		busy := render.hardware_drawing() ? spent[.Placa] : work - spent[.Tela]
+		now := min(f64(busy) / f64(field), 4)
+		draw_part += (now - draw_part) / 32
+		draw_known = min(draw_known + 1, 64)
+	} else {
+		draw_known = 0
+	}
 	if rec.file == nil {
 		return
 	}
-	spent, submits, layers := render.spent_take()
 	rec.n += 1
 	if rec.last != {} {
 		gap := time.tick_since(rec.last)

@@ -323,7 +323,8 @@ view_fit :: proc() {
 	ww, wh: i32
 	sdl.GetWindowSize(host.window, &ww, &wh)
 	flags := sdl.GetWindowFlags(host.window)
-	if !window.opts.fullscreen && .MAXIMIZED not_in flags && abs(ww * WINDOW_H - wh * view_w) <= 2 * WINDOW_H {
+	// (A scene that is 4:3 for a while leaves the window as it is.)
+	if !sides_lit && !window.opts.fullscreen && .MAXIMIZED not_in flags && abs(ww * WINDOW_H - wh * view_w) <= 2 * WINDOW_H {
 		sdl.SetWindowSize(host.window, wh * w / WINDOW_H, wh)
 		sdl.SetWindowPosition(host.window, sdl.WINDOWPOS_CENTERED, sdl.WINDOWPOS_CENTERED)
 	}
@@ -379,6 +380,85 @@ sides_draw :: proc(at: sdl.Rect) {
 	sdl.SetTextureColorMod(sides.texture, light, light, light)
 	// Whole, under the game's: no seam shows between them.
 	sdl.RenderCopy(host.renderer, sides.texture, nil, nil)
+}
+
+// The game says, each vblank, that a 4:3 picture is up in a view that is
+// wide otherwise (a dragon's painted scene, a movie): the window's sides then
+// take its light, soft and dim, instead of black.
+sides_lit: bool
+
+@(private = "file")
+GLOW :: [2]int{32, 18}
+// How bright it is, in 255ths.
+@(private = "file")
+GLOW_LIGHT :: 104
+
+@(private = "file")
+glow: struct {
+	texture: ^sdl.Texture,
+	at:      [GLOW.x * GLOW.y][3]f32,
+	live:    bool,
+}
+
+@(private = "file")
+glow_draw :: proc(fw, fh: i32) {
+	if !sides_lit || fw < i32(GLOW.x) || fh < i32(GLOW.y) {
+		glow.live = false
+		return
+	}
+	r := host.renderer
+	ow, oh: i32
+	sdl.GetRendererOutputSize(r, &ow, &oh)
+	if ow * 3 <= oh * 4 + 16 {
+		return
+	}
+	if glow.texture == nil {
+		glow.texture = sdl.CreateTexture(r, .XRGB8888, .STREAMING, i32(GLOW.x), i32(GLOW.y))
+		if glow.texture == nil {
+			return
+		}
+		sdl.SetTextureScaleMode(glow.texture, .Linear)
+		sdl.SetTextureColorMod(glow.texture, GLOW_LIGHT, GLOW_LIGHT, GLOW_LIGHT)
+	}
+	// A few pixels of each part, taken over time: it follows the scene
+	// without its flicker.
+	px := frame_pixels()
+	k: f32 = glow.live ? 0.12 : 1
+	glow.live = true
+	for y in 0 ..< GLOW.y {
+		for x in 0 ..< GLOW.x {
+			sum: [3]f32
+			for j in 0 ..< 16 {
+				sx := (x * 4 + j % 4) * int(fw) / (GLOW.x * 4)
+				sy := (y * 4 + j / 4) * int(fh) / (GLOW.y * 4)
+				c := px[sy * int(fw) + sx]
+				sum += {f32(c >> 16 & 255), f32(c >> 8 & 255), f32(c & 255)}
+			}
+			g := &glow.at[y * GLOW.x + x]
+			g^ += (sum / 16 - g^) * k
+		}
+	}
+	out: [GLOW.x * GLOW.y]u32
+	for y in 0 ..< GLOW.y {
+		for x in 0 ..< GLOW.x {
+			sum: [3]f32
+			n: f32
+			for dy in -2 ..= 2 {
+				for dx in -2 ..= 2 {
+					w := f32((3 - abs(dx)) * (3 - abs(dy)))
+					sum += glow.at[clamp(y + dy, 0, GLOW.y - 1) * GLOW.x + clamp(x + dx, 0, GLOW.x - 1)] * w
+					n += w
+				}
+			}
+			c := sum / n
+			out[y * GLOW.x + x] = u32(c.r) << 16 | u32(c.g) << 8 | u32(c.b)
+		}
+	}
+	sdl.UpdateTexture(glow.texture, nil, &out[0], i32(GLOW.x) * 4)
+	// The sides may lie outside the picture's own units.
+	sdl.RenderSetLogicalSize(r, 0, 0)
+	sdl.RenderCopy(r, glow.texture, nil, nil)
+	sdl.RenderSetLogicalSize(r, view_w, WINDOW_H)
 }
 
 // Whether the display's picture is a wide one, to be stretched to 16:9.
@@ -471,6 +551,11 @@ compose :: proc() {
 		sdl.SetTextureAlphaMod(host.texture, 255)
 		at := picture_place(frame_wide())
 		sides_draw(at)
+		if !frame_wide() {
+			glow_draw(fw, fh)
+		} else {
+			glow.live = false
+		}
 		sdl.RenderCopy(host.renderer, host.texture, &src, &at)
 		if host.fade > 0 {
 			// Eased both ends (smoothstep), so neither picture pops.

@@ -15,6 +15,7 @@ import "core:strconv"
 
 import cpu "ps:psx/cpu"
 import host "ps:psx/host"
+import mdec "ps:psx/mdec"
 import render "ps:psx/render"
 import spu "ps:psx/spu"
 
@@ -80,7 +81,13 @@ cinematics: struct {
 	narrow:   bool,
 }
 
-// The skills whose scenes fill the wide view.
+// The dragon forms, Ryu's and Fou-Lu's: one scene for them all, whose wall of
+// light the wide view goes on with (render/wide.odin, beam_draw).
+@(private = "file")
+FORM_FIRST :: 211
+@(private = "file")
+FORM_LAST :: 224
+// The other skills whose scenes fill the wide view.
 @(private = "file")
 SCENES_WIDE := [?]u32{60, 64, 66, 69, 74, 245, 249}
 // Vblanks the wide view waits at most for the flash that hides its change.
@@ -108,6 +115,7 @@ scene_begin :: proc() {
 scene_view :: proc() {
 	on := cinematic_scene() || cinematics.coming && cpu.lhu(GAME_MODE) == MODE_BATTLE
 	cinematics.since += 1
+	host.sides_lit = config.window.widescreen && (cinematics.narrow || mdec.movie_playing())
 	if !on || !config.window.widescreen {
 		if cinematics.narrow {
 			cinematics.narrow = false
@@ -118,7 +126,8 @@ scene_view :: proc() {
 	a := render.finish_average
 	light := (a.r + a.g + a.b) / 3
 	dark := light > 0 && light < 0.004
-	fills := slice.contains(SCENES_WIDE[:], cpu.lhu(ACTION_SKILL))
+	skill := cpu.lhu(ACTION_SKILL)
+	fills := skill >= FORM_FIRST && skill <= FORM_LAST || slice.contains(SCENES_WIDE[:], skill)
 	if cinematics.narrow {
 		// A scene that fills the wide view takes it back in the dark.
 		if fills && cinematics.since - cinematics.at > 20 && (dark || cinematics.since - cinematics.at > NARROW_WAIT) {

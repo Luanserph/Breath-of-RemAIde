@@ -212,10 +212,15 @@ vram_tiles :: proc(x, y, w, h: i32) -> u128 {
 }
 
 // Whether a textured draw under st reads any cell of c, and with add, add
-// the cells it reads to c.
+// the cells it reads to c. A page of 16-bit texels at VRAM's right end goes on
+// into the frame buffers at its left: what the draw does not read of it does
+// not count, or each piece of a light would wait for the picture under it.
 @(private)
 texture_cells :: proc(c: ^Cells, st: ^Draw_State, m: ^Prim_Mode, add := false) -> bool {
 	w := i32(64) << min(st.tp, 2)
+	if m.columns > 0 {
+		w = min(w, m.columns)
+	}
 	clut_w := st.tp == 0 ? i32(16) : 256
 	if add {
 		cells_add(c, st.tex_x, st.tex_y, w, 256)

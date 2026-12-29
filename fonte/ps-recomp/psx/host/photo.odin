@@ -37,6 +37,8 @@ photo_end :: proc() {
 	}
 	pacing_rebase()
 	core.audio_settle()
+	// The time spent looking is no vblank's work.
+	host.work_mark = {}
 }
 
 // Read the window's events; the seconds since the last call (0.1 at most),

@@ -4,7 +4,7 @@
 
 <p align="center"><b>A fan-made HD-2D remake, built on top of Breath of Fire IV.</b><br><a href="README.md">Português</a></p>
 
-<p align="center"><img src="docs/img/selos/version.svg" alt="Version 0.37"> <img src="docs/img/selos/windows.svg" alt="Windows 10/11 x64, Vulkan 1.3"> <img src="docs/img/selos/disc.svg" alt="US PS1 disc, SLUS-01324"> <img src="docs/img/selos/languages.svg" alt="English and Brazilian Portuguese"> <img src="docs/img/selos/license.svg" alt="GPL-3.0"></p>
+<p align="center"><img src="docs/img/selos/version.svg" alt="Version 0.40"> <img src="docs/img/selos/windows.svg" alt="Windows 10/11 x64, Vulkan 1.3"> <img src="docs/img/selos/disc.svg" alt="US PS1 disc, SLUS-01324"> <img src="docs/img/selos/languages.svg" alt="English and Brazilian Portuguese"> <img src="docs/img/selos/license.svg" alt="GPL-3.0"></p>
 
 <p align="center">
   <a href="#playing-it"><b>Play</b></a> · <a href="docs/trailer_en.mp4"><b>Trailer</b></a> · <a href="#the-same-place-one-layer-at-a-time">Before and after</a> · <a href="docs/INSTALL.md">Installing</a> · <a href="MUDANCAS.md">Changes</a> (Portuguese) · <a href="https://github.com/Luanserph/Breath-of-RemAIde/issues">Report a problem</a>
@@ -28,6 +28,7 @@ That is where the repository's name, Breath of Embers, comes from. The fire was 
 - **21:9 ultrawide**, in the field and in battle, with the arena's ground reaching the edge of the screen.
 - **The light of the dragon transformation** is now a beam instead of a flat rectangle.
 - **Masters, Journal and Combos** in the new menu, and Ryu's dragons on the Status page.
+- **HD scenery, portraits and movie for everyone**, made on your PC from your disc.
 - **HD text at the original's size**, adjustable in the options.
 - **Free mouse camera**, with no button held.
 
@@ -56,7 +57,7 @@ The step by step with pictures, and what to do if something goes wrong, is in [I
 
 The text comes from your disc, so an untouched US disc plays in English. What this project adds, the debug panel and its notices, follows your computer's language, and you can set it in F10 > Game > Language.
 
-The HD packs for scenery, frames, portraits, movie and title screen seen in the pictures are not in the download, because they are made from Capcom's art. The game works without them, and you still get the sprites, light, weather, water, particles, effects, high-resolution lettering and the new menus. The next step is for the launcher to make those packs on your own PC, from your own disc, if you want them.
+The game you build is the one in the pictures. The HD scenery, portraits and movie are made from Capcom's art, so they are not in the download: the launcher takes the drawings off your disc and redraws them on your graphics card. It happens once, takes 15 minutes to 1 hour, and you can stop and carry on later.
 
 ## The same place, one layer at a time
 
@@ -185,7 +186,7 @@ For testing, the game has its own panel (F10) that goes to any map, starts any b
 
 ## What comes next
 
-HD packs made on your own PC, from your own disc. Then the spells, which have not had the treatment the dragons got, the world map, and windows lit at night.
+The spells, which have not had the treatment the dragons got, the world map, and windows lit at night.
 
 ## A note from me
 
@@ -200,6 +201,8 @@ And I think that is it. If you are going to play, enjoy it. If you are not but y
 ## Thank you
 
 To the Capcom team that drew, animated and composed Breath of Fire IV. And to whoever left that little face in Kaiser's eye.
+
+To [Xintao Wang](https://github.com/xinntao/Real-ESRGAN), author of Real-ESRGAN, the neural network that enlarges the scenery on your PC.
 
 To [plaught-armor](https://github.com/plaught-armor), author of [bof4-recomp](https://github.com/plaught-armor/bof4-recomp) and [ps-recomp](https://github.com/plaught-armor/ps-recomp). None of this would exist without that work.
 

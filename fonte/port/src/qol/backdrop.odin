@@ -96,7 +96,7 @@ backdrop :: proc(x, y, w, h: i32, shift: u32, rows: []u32) -> bool {
 			sky = &s.sky
 		}
 	}
-	if sky == nil {
+	if sky == nil || cave_part() {
 		return false
 	}
 	lens, of := render.gte_projection()

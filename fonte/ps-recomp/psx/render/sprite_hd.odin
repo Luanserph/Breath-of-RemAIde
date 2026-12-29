@@ -368,6 +368,9 @@ cel_make :: proc(g: Group, first: u32) #no_bounds_check {
 	shade: u32
 	lo, hi := [2]f32{max(f32), max(f32)}, [2]f32{}
 	scale: [2]f32
+	whole: [MAX_PARTS][2]i32
+	told := true
+	over: f32
 	// The group's packets, to stop at the last.
 	todo := 0
 	for a := g.lo; a < g.hi; a += 4 * (cpu.lbu(0x80000000 | a + 3) + 1) {
@@ -421,6 +424,12 @@ cel_make :: proc(g: Group, first: u32) #no_bounds_check {
 		s := [2]f32{f32(abs(x3 - x0)) / f32(p.w), f32(abs(y3 - y0)) / f32(p.h)}
 		scale += s * f32(p.w * p.h)
 		hi.x += f32(p.w * p.h)
+		// Laid by the port, it says itself where it lies in texels.
+		if q, past, ok := exact_whole(at, {w[1], w[3], w[5], w[7]}); ok && q[2] == p.w && q[3] == p.h {
+			whole[c.part_n], over = {q[0], q[1]}, past
+		} else {
+			told = false
+		}
 		c.parts[c.part_n] = p
 		c.part_n += 1
 	}
@@ -435,6 +444,12 @@ cel_make :: proc(g: Group, first: u32) #no_bounds_check {
 	size: [2]i32
 	at: [2][MAX_PARTS]i32
 	for k in 0 ..< 2 {
+		if told {
+			least := max(i32)
+			for q in whole[:c.part_n] {least = min(least, q[k])}
+			for q, i in whole[:c.part_n] {at[k][i] = q[k] - least + 1}
+			continue
+		}
 		parts_place(c.parts[:c.part_n], k, lo[k], scale[k], at[k][:])
 	}
 	for &p, i in c.parts[:c.part_n] {
@@ -538,6 +553,12 @@ cel_make :: proc(g: Group, first: u32) #no_bounds_check {
 		add(&hash, u64(v))
 	}
 	add(&hash, (sprite_ink ? 1 : 0) | u64(sprite_style) << 1 | (clear_ ? 8 : 0) | (bars ? 16 : 0) | (sprite_light > 0 ? 32 : 0) | u64(clamp(sprite_depth, 0, 1) * 100) << 8)
+	if !told {
+		over = 0
+	}
+	if over > 0 {
+		add(&hash, u64(transmute(u32)scale.x) | u64(transmute(u32)scale.y) << 32)
+	}
 	if head, ok := c.at[hash]; ok && int(head) / HALF * HALF == c.half {
 		c.head, c.ok = head, true
 		return
@@ -586,10 +607,15 @@ cel_make :: proc(g: Group, first: u32) #no_bounds_check {
 		for k in 0 ..< 2 {
 			// Texel t (its middle at t) of the piece lies at x of the cel:
 			// from its left, or from its right turned over.
+			// Laid past its sides, it goes on there into what lies beside
+			// it, not stretched.
+			n := f32(wide[k])
+			e := over / max(n * scale[k], 1)
+			more := 1 + 2 * e
 			if p.flip[k] {
-				h.at[k], h.by[k] = UP * (f32(corner[k] + wide[k] + from[k]) - 0.5), -UP
+				h.at[k], h.by[k] = UP * (f32(corner[k]) + n + e * n - more * (0.5 - f32(from[k]))), -UP * more
 			} else {
-				h.at[k], h.by[k] = UP * (f32(corner[k] - from[k]) + 0.5), UP
+				h.at[k], h.by[k] = UP * (f32(corner[k]) - e * n + more * (0.5 - f32(from[k]))), UP * more
 			}
 		}
 		mem.copy(&c.keep[int(c.head) + i * HEAD_WORDS], &h, size_of(Head))

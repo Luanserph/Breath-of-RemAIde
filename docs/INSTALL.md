@@ -12,7 +12,7 @@ Check that you have:
 
 - [ ] **64-bit Windows 10 or 11.**
 - [ ] **Breath of Fire IV for PS1, US release** (the disc's code is SLUS-01324), as a `.bin` file.
-- [ ] **12 GB free** on your drive. Preferably, 16 GB of memory.
+- [ ] **14 GB free** on your drive. Preferably, 16 GB of memory.
 - [ ] **An internet connection**, the first time only. It is about 2 GB.
 - [ ] **A graphics card with Vulkan 1.3.** Without one the game runs, but without the HD-2D look. If yours is from 2016 or later, update its driver and it should do.
 
@@ -37,12 +37,13 @@ The GOG and Steam versions do not work, because they are a different program. An
 | Odin | the language the remake is written in | 143 MB |
 | Microsoft's compiler | free, installed only once. **Windows asks for your permission: click Yes** | about 2 GB |
 | Build the game | done on your PC, from your disc | 5 to 20 minutes |
+| HD art | the scenery, portraits and movie from your disc, redrawn on your graphics card. Downloads 45 MB | 15 minutes to 1 hour |
 
-Your PC may be slow while it builds. You can stop and pick up later from where it was.
+Your PC may be slow while it builds. You can stop and pick up later from where it was. The HD art is the last step: to play before it is done, click **Stop** and then **Play**. **Resume the HD art** carries on with it.
 
 **6. Click Play.** Next time, just open the launcher and click Play.
 
-> **Why is it not ready-made?** The game's program comes from your disc, and it is Capcom's. So the built game cannot be shared, only the tool that builds it.
+> **Why is it not ready-made?** The game's program comes from your disc, and it is Capcom's. So neither the built game nor its art can be shared, only the tool that makes both.
 
 ## Your first time in the game
 
@@ -61,6 +62,7 @@ The launcher says under **Setup** what happened and what to do. The most common 
 | "This disc is SLES..." or another code | It is another region's release. It has to be the US one |
 | "Its program was modified" | The image has a patch that changes the game. Translations that only change the text work |
 | It ran out of memory while building | Close your browser and other programs and click again |
+| The HD art did not come out | The game works without it. Update your graphics driver and click **Make the HD art** |
 | The game opens without the new look | Update your graphics driver. F7 shows which card is in use |
 | Your antivirus blocked it | Allow the game's folder and click again |
 

@@ -12,7 +12,7 @@ Confira se você tem:
 
 - [ ] **Windows 10 ou 11 de 64 bits.**
 - [ ] **Breath of Fire IV de PS1, versão americana** (o código do disco é SLUS-01324), em um arquivo `.bin`.
-- [ ] **12 GB livres** no disco. De preferência, 16 GB de memória.
+- [ ] **14 GB livres** no disco. De preferência, 16 GB de memória.
 - [ ] **Internet**, só na primeira vez. São uns 2 GB.
 - [ ] **Placa de vídeo com Vulkan 1.3.** Sem ela o jogo abre, mas sem o visual HD-2D. Se a sua for de 2016 para cá, atualize o driver e deve servir.
 
@@ -37,12 +37,13 @@ As versões da GOG e da Steam não servem, porque são outro programa. Um `.iso`
 | Odin | a linguagem em que o remake é escrito | 143 MB |
 | Compilador da Microsoft | gratuito, instalado uma vez só. **O Windows pede a sua permissão: clique em Sim** | uns 2 GB |
 | Montar o jogo | feito no seu PC, a partir do seu disco | 5 a 20 minutos |
+| Artes em HD | cenários, retratos e filme do seu disco, refeitos na sua placa de vídeo. Baixa 45 MB | 15 minutos a 1 hora |
 
-O PC pode ficar lento enquanto monta. Dá para parar e continuar depois de onde estava.
+O PC pode ficar lento enquanto monta. Dá para parar e continuar depois de onde estava. As artes em HD são a última etapa: se quiser jogar antes, clique em **Parar** e depois em **Jogar**. Para retomar, use **Continuar as artes HD**.
 
 **6. Clique em Jogar.** Da próxima vez, é só abrir o launcher e clicar em Jogar.
 
-> **Por que não vem pronto?** O programa do jogo nasce do seu disco, e ele é da Capcom. Por isso não dá para distribuir o jogo montado, só a ferramenta que monta.
+> **Por que não vem pronto?** O programa do jogo nasce do seu disco, e ele é da Capcom. Por isso não dá para distribuir o jogo montado nem as artes dele, só a ferramenta que faz os dois.
 
 ## Primeira vez no jogo
 
@@ -61,6 +62,7 @@ O launcher diz em **Preparação** o que aconteceu e o que fazer. Os casos mais 
 | "Este disco é o SLES..." ou outro código | É a versão de outra região. Precisa ser a americana |
 | "O programa dele foi modificado" | A imagem tem um patch que muda o jogo. Traduções que só mexem nos textos funcionam |
 | Faltou memória ao montar | Feche o navegador e outros programas e clique de novo |
+| As artes em HD não saíram | O jogo funciona sem elas. Atualize o driver da placa de vídeo e clique em **Fazer as artes em HD** |
 | O jogo abre sem o visual novo | Atualize o driver da placa de vídeo. O F7 mostra qual placa está em uso |
 | O antivírus bloqueou | Libere a pasta do jogo e clique de novo |
 

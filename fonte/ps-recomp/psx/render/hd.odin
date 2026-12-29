@@ -530,6 +530,13 @@ hd_draw :: proc(t: ^Target, env: ^Plot_Env, m: ^Prim_Mode, i: i32, x, y, w, h: i
 			q.x0 += e.advance * (1 - k) / 2
 		}
 		q.sx, q.sy = e.scale / k, e.scale / k
+		if e.tx == 960 && e.v == 64 && e.u == 208 && pen == f32(x) {
+			// The colon of the world map's clock, on its own between two
+			// figures of 6 pixels: in the middle of the gap, and dark as they
+			// are (the packet says see-through, its colours do not).
+			q.x0 = f32(x) + 5 - f32(e.sw) / q.sx / 2
+			q.flags += {.Opaque}
+		}
 		q.x1, q.y1, q.x2, q.y2 = q.x0, q.y0, q.x0 + f32(e.sw) / q.sx, q.y0 + f32(e.sh) / q.sy
 	} else {
 		// The rectangle takes the entry's, stretched, but along an axis it

@@ -928,10 +928,20 @@ sprite_draw :: proc() {
 		wider := !shadow && tp.t == 0 && cpu.state.r[31] == SPRITE_LIST_RA ? wide_battle() : 1
 		if wider != 1 {
 			cpu.sb(sprite + SPRITE_SCALED, 1)
-			cpu.sw(sprite + SPRITE_SCALE_X, u32(i32((scaled != 0 ? f64(i32(sx)) : SCALE_ONE) / wider)))
-			cpu.sw(sprite + SPRITE_SCALE_Y, u32(i32((scaled != 0 ? f64(i32(sy)) : SCALE_ONE) / wider)))
+			if scaled == 0 {
+				cpu.sw(sprite + SPRITE_SCALE_X, u32(SCALE_ONE))
+				cpu.sw(sprite + SPRITE_SCALE_Y, u32(SCALE_ONE))
+			}
 		}
 		tp.sprite()
+		if wider == 1 && cpu.lbu(sprite + SPRITE_SCALED) != 0 {
+			sprite_weld(lo, cpu.lw(SPRITE_PACKETS))
+		}
+		if wider != 1 {
+			// Not by the game's scale: it rounds each piece on its own.
+			at := [2]i32{i32(i16(cpu.lhu(sprite + SPRITE_AT))), i32(i16(cpu.lhu(sprite + SPRITE_AT + 2)))}
+			sprite_shrink(lo, cpu.lw(SPRITE_PACKETS), at, 1 / wider)
+		}
 		cpu.sb(sprite + SPRITE_FLAGS, flags)
 		cpu.sw(sprite + SPRITE_COLOR, color)
 		if sprite < SHADOWS || sprite >= SHADOWS_END {
@@ -969,6 +979,7 @@ sprite_draw :: proc() {
 	clear := party && obj != leader_obj() ? fade_solid(sprite) : -1
 	lo := cpu.lw(SPRITE_PACKETS)
 	tp.sprite()
+	sprite_weld(lo, cpu.lw(SPRITE_PACKETS))
 	cpu.sb(sprite + SPRITE_FLAGS, flags)
 	cpu.sw(sprite + SPRITE_COLOR, color)
 	// People between the lens and the leader fade (render.see_through); the

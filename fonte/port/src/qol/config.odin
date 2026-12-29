@@ -57,8 +57,8 @@
 //                          ; then where it can)
 //   water = true           ; with hd2d: water mirrors what stands over it
 //   hit_effects = true     ; with hd2d: sparks, a flash and a shake at a blow;
-//                          ; one timed perfectly sends out a ring, the lens
-//                          ; closes in and time holds a moment
+//                          ; one timed perfectly sends out a ring and the
+//                          ; lens closes in
 //   vignette = false       ; third-person field: darkened corners
 //   new_menu = false       ; the port's own options and camp menus (ember.odin)
 //   skin = classic         ; the menus' windows: classic (paper and brass),
@@ -940,6 +940,10 @@ hd_init :: proc() {
 	if os.exists(path) && render.hd_load(path) {
 		render.hd.on = config.window_hd_art
 		status_pictures_load()
+	}
+	// The faces and the backdrop made on this PC, from its own disc (tools/hd).
+	if os.exists("hd/retratos.hd") {
+		render.hd_load("hd/retratos.hd")
 	}
 	// The title screen's, and its backdrop for the window's sides.
 	if os.exists("hd/mundi.hd") {

@@ -7,6 +7,19 @@ changed in game from the camp menu's Setting > Extras page. Features marked
 *(not a game feature)* add something the original never had; the rest speed
 up, fix or open up what it already does.
 
+## High resolution art made on the player's PC
+
+- `tools/hd` (its own program, built by the launcher) reads the maps'
+  textures, the portraits, the dialogue faces, the camp's backdrop, the world
+  map's ornaments and the opening movie off the player's disc, takes them
+  through Real-ESRGAN on the graphics card, corrects them so that shrunk
+  again they give the original, and writes the packs the game reads:
+  `hd/mapas.N`, `hd/retratos.hd` and `hd/filme.N`. The recipes it follows
+  (`hd/receitas`) hold only where each block and palette lies, no picture.
+- It works in small batches kept in `hd/.fazendo`, so it can be stopped and
+  goes on from there; a slow card gets the light network alone, and a page
+  that comes back wrong from the driver is left as the game's own.
+
 ## The port itself
 
 - The game's executable and its 24 overlays are statically recompiled from
@@ -353,8 +366,8 @@ up, fix or open up what it already does.
   letters` (`hd_figure`), and "Level up!", drawn in two pieces, stays whole.
 - 0.36: a blow timed right (`qol/impact.odin` `impact_timed`, with
   `hit_effects` and `hd2d`) sends out a ring that bends the picture; a perfect
-  one also closes the lens in on it, darkens what is round it and slows time
-  to 0.3 for five vblanks (finish.comp `out_stage`, `Finish_Look.punch`). Hits
+  one also closes the lens in on it, darkens what is round it (until 0.39 it also
+  slowed time, and the sound with it) (finish.comp `out_stage`, `Finish_Look.punch`). Hits
   timed in a row within one action make it larger.
 - 0.35: a column of light (a ring of 24 or more tall additive strips) takes a
   round column's thickness as its brightness, so it reads as a beam
@@ -364,3 +377,14 @@ up, fix or open up what it already does.
   `World_Rim`), and the black tiles past them are left out.
 - 0.33: `[window] ultrawide` shows 64:27 instead of 16:9 (`render.wide_shape`:
   the squeeze is num / den everywhere, shaders included).
+- 0.39: free walking takes the diagonal steps the grid allows between two
+  closed cells (`corner_cut` in `qol/free_move.odin`; canyon 0414 at 21,27 and
+  18,28). The HD maker sends small pictures in sheets of 320 x 240 and checks
+  each piece that comes back (`asks_answer` in `tools/hd/portraits.odin`). The
+  run log counts the pictures that came late (`puladas`).
+- 0.40: a program the game hands the leader to while standing (a jump, confirmed) is
+  left alone (`free_stand`). Under the wider battle lens a sprite is laid at its
+  own size and shrunk whole (`sprite_shrink` in `qol/sprite_weld.odin`, corners in
+  sixteenths in `render/exact.odin`). The canyon's cave has a cave's air
+  (`cave_part`), and an echo whose corners tremble by a pixel, the heat over a
+  fire, comes from the hi-res picture (`ECHO_WARP`).

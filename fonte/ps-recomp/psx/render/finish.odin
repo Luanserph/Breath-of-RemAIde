@@ -120,6 +120,11 @@ Finish_Look :: struct {
 	ring_bend:       f32,
 	zoom:            f32,
 	dim, dim_reach:  f32,
+	// What spells light, and what they leave on the ground.
+	casts:           [FINISH_CASTS]Finish_Light,
+	cast_n:          int,
+	marks:           [FINISH_MARKS]Finish_Mark,
+	mark_n:          int,
 	parts:           []Finish_Part,
 }
 

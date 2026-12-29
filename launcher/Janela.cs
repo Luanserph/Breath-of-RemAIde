@@ -40,7 +40,7 @@ class Janela : Form {
 	int escolha, linhas, sobre = -1, passo = -1;
 	float faixa, onda = -.3f, forca;
 	double fracao, antes; string texto = "", erro = "";
-	bool ocupado, temOdin, temVs, original;
+	bool ocupado, temOdin, temVs, original, temArtes, artesNoMeio;
 	double sai = -1;
 
 	static string T(string pt, string en) { return Idioma.T(pt, en); }
@@ -124,7 +124,7 @@ class Janela : Form {
 	void Linha(string t, Action a) { lugares.Add(new Lugar { R = new RectangleF(X - 24, Y0 + linhas * LINHA, 330, LINHA), Texto = t, Faz = a, Linha = linhas }); linhas++; }
 
 	void Confere() {
-		temOdin = motor.TemOdin; temVs = motor.TemCompilador;
+		temOdin = motor.TemOdin; temVs = motor.TemCompilador; temArtes = motor.TemArtes; artesNoMeio = motor.ArtesNoMeio;
 		lugares.Clear(); linhas = 0;
 		Action preparo = delegate { painel = painel == Painel.Preparo ? Painel.Nenhum : Painel.Preparo; Confere(); };
 		if (ocupado) {
@@ -135,6 +135,7 @@ class Janela : Form {
 			else if (Velha != "") { Linha(T("Atualizar", "Update"), Instala); Linha(T("Jogar a ", "Play ") + Velha, Joga); }
 			else if (!motor.TemDisco) Linha(T("Escolher o disco", "Choose the disc"), Escolhe);
 			else Linha(T("Preparar o jogo", "Set up the game"), Instala);
+			if (Pronto && !temArtes) Linha(artesNoMeio ? T("Continuar as artes HD", "Resume the HD art") : T("Fazer as artes em HD", "Make the HD art"), FazArtes);
 			Linha(T("Preparação", "Setup"), preparo);
 			if (motor.TemAjustes) Linha(T("Opções", "Options"), delegate { painel = painel == Painel.Opcoes ? Painel.Nenhum : Painel.Opcoes; Confere(); });
 		}
@@ -196,12 +197,15 @@ class Janela : Form {
 
 	void Para() { texto = T("Parando...", "Stopping..."); new Thread(motor.Pare) { IsBackground = true }.Start(); }
 
-	void Instala() {
+	void Instala() { Trabalha(motor.Instala); }
+	void FazArtes() { Trabalha(motor.FazArtes); }
+
+	void Trabalha(Action oque) {
 		erro = ""; ocupado = true; passo = -1; fracao = -1; texto = T("Começando", "Starting"); painel = Painel.Preparo;
 		Confere();
 		new Thread(delegate() {
 			string falha = "";
-			try { motor.Instala(); }
+			try { oque(); }
 			catch (OperationCanceledException) { falha = T("Instalação parada. Ela continua de onde estava quando você quiser.", "Installation stopped. It picks up where it was whenever you want."); }
 			catch (Aviso e) { falha = e.Message; motor.AnotaErro(e); }
 			catch (Exception e) { motor.AnotaErro(e); falha = T("Algo inesperado aconteceu: ", "Something unexpected happened: ") + e.Message; }
@@ -387,10 +391,12 @@ class Janela : Form {
 		bool disco = motor.TemDisco; const int x = PX + 28;
 		Escreve(g, T("Preparação", "Setup"), titulo, Papel, x, PY + 20);
 		Escreve(g, T("Versão ", "Version ") + Nova, corpo, Fraca, PX + PL - 28 - Mede(T("Versão ", "Version ") + Nova, corpo), PY + 30);
-		Etapa(g, 0, PY + 78, disco, T("O seu disco", "Your disc"), disco ? (motor.Disco != null ? Path.GetFileName(motor.Disco) : T("Já está na pasta do jogo.", "Already in the game's folder.")) : T("Breath of Fire IV de PS1, versão americana, em .bin. O arquivo é só lido.", "Breath of Fire IV for PS1, US release, as .bin. The file is only read."));
-		Etapa(g, 1, PY + 156, temOdin || Pronto, "Odin", temOdin || Pronto ? T("Pronto.", "Ready.") : T("A linguagem em que o remake é escrito. Baixa 143 MB.", "The language the remake is written in. Downloads 143 MB."));
-		Etapa(g, 2, PY + 234, temVs || Pronto, T("Compilador da Microsoft", "Microsoft's compiler"), temVs || Pronto ? T("Pronto.", "Ready.") : T("Gratuito, uma vez só. Baixa uns 2 GB, e o Windows pede a sua permissão.", "Free, once only. Downloads about 2 GB, and Windows asks for your permission."));
-		Etapa(g, 3, PY + 312, Pronto, T("Montar o jogo", "Build the game"), Pronto ? T("Tudo certo. É só jogar.", "All set. Just play.") : Velha != "" ? T("Instalada: ", "Installed: ") + Velha + T(". Seus saves e ajustes ficam como estão.", ". Your saves and settings stay as they are.") : T("Feito no seu PC, a partir do seu disco. De 5 a 20 minutos.", "Made on your PC, from your disc. 5 to 20 minutes."));
+		Etapa(g, 0, PY + 72, disco, T("O seu disco", "Your disc"), disco ? (motor.Disco != null ? Path.GetFileName(motor.Disco) : T("Já está na pasta do jogo.", "Already in the game's folder.")) : T("Breath of Fire IV de PS1, versão americana, em .bin. O arquivo é só lido.", "Breath of Fire IV for PS1, US release, as .bin. The file is only read."));
+		Etapa(g, 1, PY + 137, temOdin || Pronto, "Odin", temOdin || Pronto ? T("Pronto.", "Ready.") : T("A linguagem em que o remake é escrito. Baixa 143 MB.", "The language the remake is written in. Downloads 143 MB."));
+		Etapa(g, 2, PY + 202, temVs || Pronto, T("Compilador da Microsoft", "Microsoft's compiler"), temVs || Pronto ? T("Pronto.", "Ready.") : T("Gratuito, uma vez só. Baixa uns 2 GB, e o Windows pede a sua permissão.", "Free, once only. Downloads about 2 GB, and Windows asks for your permission."));
+		Etapa(g, 3, PY + 267, Pronto, T("Montar o jogo", "Build the game"), Pronto ? T("Pronto.", "Ready.") : Velha != "" ? T("Instalada: ", "Installed: ") + Velha + T(". Seus saves e ajustes ficam como estão.", ". Your saves and settings stay as they are.") : T("Feito no seu PC, a partir do seu disco. De 5 a 20 minutos.", "Made on your PC, from your disc. 5 to 20 minutes."));
+		bool artes = temArtes;
+		Etapa(g, 4, PY + 332, artes, T("Artes em HD", "HD art"), artes ? T("Prontas.", "Ready.") : artesNoMeio && !ocupado ? T("Ficaram pela metade. Continuam de onde pararam.", "Left halfway. They pick up where they stopped.") : T("Cenários, retratos e filme, refeitos na sua placa de vídeo a partir do disco. Uma vez só, de 15 minutos a 1 hora.", "Scenery, portraits and movie, redrawn on your graphics card from the disc. Once only, 15 minutes to 1 hour."));
 		const float y = PY + 402, w = PL - 56;
 		if (ocupado) {
 			Cheio(g, E(x, y, w, 12), 6, Color.FromArgb(120, 0, 0, 0));
@@ -468,6 +474,9 @@ class Janela : Form {
 #if TESTE
 			string caso = a.Length > 3 ? a[3] : "";
 			if (caso == "ocupado") { j.painel = Painel.Preparo; j.motor.Disco = "Breath of Fire IV.bin"; j.ocupado = true; j.passo = 3; j.fracao = -1; j.onda = .35f; j.texto = T("Compilando há 3:12. Costuma levar de 5 a 20 minutos.", "Compiling for 3:12. It usually takes 5 to 20 minutes."); j.Confere(); j.temOdin = j.temVs = true; }
+			if (caso == "artes") { j.painel = Painel.Preparo; j.ocupado = true; j.passo = 4; j.fracao = .31; j.texto = T("Refazendo os cenários: 702 de 1951. Faltam uns 23 minutos.", "Redrawing the scenery: 702 of 1951. About 23 minutes left."); j.Confere(); }
+			if (caso == "fazartes") { j.Shown += delegate { j.FazArtes(); }; }
+			if (caso == "titulo") { motor.Titulo(); }
 			if (caso == "erro") { j.painel = Painel.Preparo; j.motor.Disco = "Breath of Fire IV.bin"; File.WriteAllText(j.motor.Registro, ""); j.erro = T("Faltou memória para montar o jogo. Feche o navegador e outros programas e tente de novo.", ""); j.Confere(); }
 			if (caso == "opcoes") { j.painel = Painel.Opcoes; j.escolha = 2; j.Confere(); }
 			if (caso == "nada") { j.painel = Painel.Nenhum; j.Confere(); }

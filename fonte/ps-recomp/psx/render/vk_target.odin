@@ -1123,6 +1123,9 @@ Vk_Finish_Uni :: struct {
 	flash_col, mirror:            [4]f32,
 	shade, gust:                  [4]f32,
 	wave, wave_col, punch, glow:  [4]f32,
+	cast_n:                       [4]f32,
+	cast_at, cast_col:            [FINISH_CASTS][4]f32,
+	mark_at, mark_how:            [FINISH_MARKS][4]f32,
 }
 
 // Bloom's halvings.
@@ -1268,6 +1271,15 @@ vk_finish_record :: proc(t: ^Target) {
 		u.punch = {l.zoom, l.dim, max(l.dim_reach, 1) / unit, across / unit}
 	}
 	u.glow = {l.fires, l.daylight, l.fire_reach, l.fire_least}
+	u.cast_n = {f32(l.cast_n), f32(l.mark_n), 0, 0}
+	for c, i in l.casts[:l.cast_n] {
+		u.cast_at[i] = {(c.at.x - left) / across, (c.at.y - top) / unit, c.z, max(c.reach, 1)}
+		u.cast_col[i] = {c.light.x, c.light.y, c.light.z, 0}
+	}
+	for q, i in l.marks[:l.mark_n] {
+		u.mark_at[i] = {q.at.x, q.at.y, q.at.z, max(q.radius, 1)}
+		u.mark_how[i] = {f32(q.kind), q.heat, q.keep, q.seed}
+	}
 	if grade.on && cpu.vblanks() - grade.stamp <= GRADE_VBLANKS {
 		for j in 0 ..< 3 {
 			u.grade[j] = {grade.m[0][j], grade.m[1][j], grade.m[2][j], 0}

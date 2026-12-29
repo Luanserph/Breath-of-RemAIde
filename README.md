@@ -4,7 +4,7 @@
 
 <p align="center"><b>Um remake HD-2D de fã, feito em cima de Breath of Fire IV.</b><br><a href="README.en.md">English</a></p>
 
-<p align="center"><img src="docs/img/selos/versao.svg" alt="Versão 0.37"> <img src="docs/img/selos/windows.svg" alt="Windows 10/11 x64, Vulkan 1.3"> <img src="docs/img/selos/disco.svg" alt="Disco de PS1 americano, SLUS-01324"> <img src="docs/img/selos/idiomas.svg" alt="Português do Brasil e inglês"> <img src="docs/img/selos/licenca.svg" alt="GPL-3.0"></p>
+<p align="center"><img src="docs/img/selos/versao.svg" alt="Versão 0.40"> <img src="docs/img/selos/windows.svg" alt="Windows 10/11 x64, Vulkan 1.3"> <img src="docs/img/selos/disco.svg" alt="Disco de PS1 americano, SLUS-01324"> <img src="docs/img/selos/idiomas.svg" alt="Português do Brasil e inglês"> <img src="docs/img/selos/licenca.svg" alt="GPL-3.0"></p>
 
 <p align="center">
   <a href="#para-jogar"><b>Jogar</b></a> · <a href="docs/trailer.mp4"><b>Trailer</b></a> · <a href="#o-mesmo-lugar-camada-por-camada">Antes e depois</a> · <a href="docs/INSTALAR.md">Instalar</a> · <a href="MUDANCAS.md">Mudanças</a> · <a href="https://github.com/Luanserph/Breath-of-RemAIde/issues">Avisar um problema</a>
@@ -28,6 +28,7 @@ O nome do repositório, Breath of Embers, vem daí. O fogo ficou esquecido, mas 
 - **Ultrawide 21:9**, no campo e na batalha, com o chão das arenas indo até a borda da tela.
 - **A luz da transformação em dragão** agora é um feixe, no lugar do retângulo chapado.
 - **Mestres, Diário e Combos** no menu novo, e os dragões do Ryu na página de Status.
+- **Cenários, retratos e filme em HD para todo mundo**, feitos no seu PC a partir do seu disco.
 - **Letras em HD do tamanho das originais**, com ajuste nas opções.
 - **Câmera livre no mouse**, sem segurar botão.
 
@@ -54,7 +55,7 @@ O passo a passo com imagens, e o que fazer se algo der errado, está em [Instala
 | **Tela** | 4:3, 16:9 e 21:9 |
 | **Saves** | Memory card de PS1, os mesmos com o visual ligado ou desligado |
 
-Ficam de fora do download os pacotes em HD de cenário, molduras, retratos, filme e tela de título que aparecem nas imagens, porque são feitos em cima da arte da Capcom. Sem eles o jogo funciona, e continuam valendo sprites, luz, clima, água, partículas, efeitos, letras em alta resolução e os menus novos. O próximo passo é o próprio launcher criar esses pacotes no seu PC, a partir do seu disco, para quem quiser.
+O jogo que você monta é o mesmo das imagens. Os cenários, retratos e o filme em HD são feitos em cima da arte da Capcom, então não vêm no download: o launcher tira os desenhos do seu disco e refaz tudo na sua placa de vídeo. É uma vez só, leva de 15 minutos a 1 hora, e dá para parar e continuar depois.
 
 ## O mesmo lugar, camada por camada
 
@@ -185,7 +186,7 @@ Para testar, o jogo tem um painel próprio (F10), que vai para qualquer mapa, co
 
 ## O que vem agora
 
-Os pacotes em HD criados no seu próprio PC, a partir do seu disco. Depois as magias, que ainda não passaram pelo tratamento que os dragões tiveram, o mapa-múndi e as janelas acesas à noite.
+As magias, que ainda não passaram pelo tratamento que os dragões tiveram, o mapa-múndi e as janelas acesas à noite.
 
 ## Um recado
 
@@ -200,6 +201,8 @@ E eu acho que é isso. Quem for jogar, aproveite. Quem não for e gostar, deixe 
 ## Obrigado
 
 À equipe da Capcom que desenhou, animou e compôs Breath of Fire IV. E a quem deixou aquela carinha no olho do Kaiser.
+
+Ao [Xintao Wang](https://github.com/xinntao/Real-ESRGAN), autor do Real-ESRGAN, a rede neural que amplia os cenários no seu PC.
 
 Ao [plaught-armor](https://github.com/plaught-armor), autor do [bof4-recomp](https://github.com/plaught-armor/bof4-recomp) e do [ps-recomp](https://github.com/plaught-armor/ps-recomp). Sem esse trabalho, nada disto existiria.
 

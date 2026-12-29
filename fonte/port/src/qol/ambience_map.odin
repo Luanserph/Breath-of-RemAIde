@@ -200,6 +200,9 @@ EVENTS := [?]Env {
 @(private)
 env_now :: proc(room: bool, green, open: f32) -> Env {
 	id := u32(cpu.lhu(MAP_ID))
+	if cave_part() {
+		return .Cave
+	}
 	table: []Env
 	switch id & 0x1e00 {
 	case 0x1000:
@@ -215,4 +218,11 @@ env_now :: proc(room: bool, green, open: f32) -> Env {
 		return table[n]
 	}
 	return room || open < 0.5 ? .Room : green > 0.5 ? .Woods : .Dirt
+}
+
+// A part of an outdoor map that is under ground: the cave on the canyon's
+// road, where the party sleeps, is the canyon's own sections 3 and 4.
+@(private)
+cave_part :: proc() -> bool {
+	return cpu.lhu(MAP_ID) == 0x0414 && cpu.lbu(MAP_SECTION) >= 3
 }

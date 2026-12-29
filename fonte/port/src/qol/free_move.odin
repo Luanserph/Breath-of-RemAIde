@@ -39,6 +39,8 @@
 //     arrival hands the leader to the engine (an exit, a scene), it keeps the
 //     cell position; otherwise any step it starts is cancelled and the
 //     continuous position comes back.
+//   - Where the grid's only way on is a diagonal between two closed cells,
+//     the leader crosses it in a straight line (corner_cut).
 //   - An exit through a door whose room switches in at once (interiors.odin
 //     door_exit_at) is left out of both: the leader walks onto its cells,
 //     on the ground a cell back from the way through, and passing their
@@ -198,6 +200,10 @@ free: struct {
 	checked: bool,
 	check:   [3]i32,
 	bound:   bool,
+	// A corner being cut: a diagonal step the grid allows between two cells
+	// whose sides are both closed, taken in a straight line.
+	cutting:    bool,
+	cut_from, cut_to: Cell,
 	exit_check: cpu.Func_Proc, // the game's EXIT_CHECK
 }
 
@@ -230,8 +236,24 @@ Cell :: [2]i32 // x, z
 free_stand :: proc(obj: u32, stand: cpu.Func_Proc) {
 	pos := obj + OBJ_POS
 	x, z := i32(cpu.lw(pos + POS_X)), i32(cpu.lw(pos + POS_Z))
+	if free.cutting {
+		far := max(abs(x - free.cut_to.x * CELL), abs(z - free.cut_to.y * CELL))
+		if far < 2 * CELL {
+			cut_on(obj)
+			return
+		}
+		free.cutting = false // moved elsewhere by something else
+	}
+	state := cpu.lbu(obj + OBJ_STATE)
 	set_xz(pos, cell_origin(x), cell_origin(z))
 	stand()
+	if cpu.lbu(obj + OBJ_STATE) != state {
+		// Handed to another program (a jump, confirmed standing still, is
+		// state 2 from its substate 1, the number CHOOSE_STEP has here): it
+		// goes from the cell, and nothing of it is this mode's to undo.
+		free.moving, free.checked = false, false
+		return
+	}
 	set_xz(pos, x, z)
 	if cpu.lbu(obj + OBJ_SUBSTATE) != SUBSTATE_CHOOSE {
 		free.checked = false
@@ -293,12 +315,26 @@ move :: proc(obj: u32, degrees: f64) {
 
 	x, z := i32(cpu.lw(pos + POS_X)), i32(cpu.lw(pos + POS_Z))
 	from := Cell{cell_of(x), cell_of(z)}
+	direction := u32(i32(math.round(degrees / 45))) & 7
+	x0, z0 := x, z
 	x, z = slide(obj, x, z, vx, true)
 	z, x = slide(obj, z, x, vz, false)
+	// Stopped, or all but: where the grid would cut a corner, so does it.
+	gone := (f64(x - x0) * f64(vx) + f64(z - z0) * f64(vz)) / speed
+	if gone < speed * 0.3 {
+		if to, ok := corner_cut(obj, from, direction); ok {
+			free.cutting, free.cut_from, free.cut_to = true, from, to
+			set_xz(pos, x0, z0)
+			cpu.sb(obj + OBJ_GAIT, run ? GAIT_RUN : GAIT_WALK)
+			cpu.sb(obj + OBJ_GAIT_ANIM, run ? ANIM_RUN : ANIM_WALK)
+			free.moving = true
+			cut_on(obj)
+			return
+		}
+	}
 	set_xz(pos, x, z)
 	set_height(pos)
 
-	direction := u32(i32(math.round(degrees / 45))) & 7
 	cpu.sb(obj + OBJ_DIRECTION, direction)
 	cpu.sb(obj + OBJ_STEP_DIRECTION, direction)
 	cpu.sb(obj + OBJ_GAIT, run ? GAIT_RUN : GAIT_WALK)
@@ -320,6 +356,86 @@ move :: proc(obj: u32, degrees: f64) {
 	if .Game in core.trace.active {
 		core.tracef(.Game, "free: %.0f deg, v %d,%d, pos %x,%x, cell %d,%d", degrees, vx, vz, x, z, to.x, to.y)
 	}
+}
+
+// The cell a diagonal step leads to from `from`, of the directions
+// CHOOSE_STEP tries for the held one, when the way round it by either side is
+// closed: the grid cuts between two rocks there (canyon 0414, off the plank at
+// 21,27), and a square moved an axis at a time never can.
+@(private = "file")
+corner_cut :: proc(obj: u32, from: Cell, direction: u32) -> (to: Cell, ok: bool) {
+	for i in u32(0) ..< 3 {
+		d := (direction + cpu.lbu(STEP_TRIES + i)) & 7
+		step := Cell{i32(i8(cpu.lbu(DIRECTION_DELTA + 2 * d + 1))), i32(i8(cpu.lbu(DIRECTION_DELTA + 2 * d)))}
+		if step.x == 0 || step.y == 0 {
+			continue
+		}
+		to = from + step
+		if !passable(obj, from, to) || npc_stands(obj, to) {
+			continue
+		}
+		a, b := from + {step.x, 0}, from + {0, step.y}
+		if passable(obj, from, a) && passable(obj, a, to) || passable(obj, from, b) && passable(obj, b, to) {
+			continue
+		}
+		return to, true
+	}
+	return
+}
+
+// Whether someone's square is on a cell's middle.
+@(private = "file")
+npc_stands :: proc(obj: u32, at: Cell) -> bool {
+	if cpu.lbu(obj + OBJ_BOX_FLAGS) & 1 != 0 {
+		return false
+	}
+	y := i32(cpu.lw(obj + OBJ_POS + POS_Y))
+	for i in u32(0) ..< NPC_COUNT {
+		npc := NPCS + i * NPC_SIZE
+		if cpu.lbu(npc) == 0 || cpu.lbu(npc + OBJ_BOX_FLAGS) & 1 != 0 {
+			continue
+		}
+		p := npc + OBJ_POS
+		reach := (i32(cpu.lbu(obj + OBJ_BOX_HEIGHT)) + i32(cpu.lbu(npc + OBJ_BOX_HEIGHT)) + 1) * CELL
+		extent := RADIUS + NPC_RADIUS + (i32(cpu.lbu(obj + OBJ_BOX_WIDTH)) + i32(cpu.lbu(npc + OBJ_BOX_WIDTH))) * CELL
+		if abs(i32(cpu.lw(p + POS_Y)) - y) <= reach && abs(i32(cpu.lw(p + POS_X)) - at.x * CELL) < extent && abs(i32(cpu.lw(p + POS_Z)) - at.y * CELL) < extent {
+			return true
+		}
+	}
+	return false
+}
+
+// One game frame of a corner being cut: straight to the far cell's middle,
+// as sure as a step on the grid, and the arrival there.
+@(private = "file")
+cut_on :: proc(obj: u32) {
+	c := &cpu.state
+	ra, sp := c.r[31], c.r[29]
+	defer c.r[29], c.r[31] = sp, ra
+	pos := obj + OBJ_POS
+	x, z := i32(cpu.lw(pos + POS_X)), i32(cpu.lw(pos + POS_Z))
+	to := [2]i32{free.cut_to.x * CELL, free.cut_to.y * CELL}
+	speed := f64(cpu.lbu(obj + OBJ_GAIT) == GAIT_RUN ? SPEED_RUN : SPEED_WALK)
+	dx, dz := f64(to.x - x), f64(to.y - z)
+	left := math.sqrt(dx * dx + dz * dz)
+	direction := direction_of(free.cut_to - free.cut_from)
+	cpu.sb(obj + OBJ_DIRECTION, direction)
+	cpu.sb(obj + OBJ_STEP_DIRECTION, direction)
+	if left > speed {
+		// the height on the way: from the ground here to the ground there,
+		// whatever lies between
+		set_xz(pos, to.x, to.y)
+		there := ground_height(pos)
+		y := i32(cpu.lw(pos + POS_Y))
+		set_xz(pos, x + i32(dx / left * speed), z + i32(dz / left * speed))
+		cpu.sw(pos + POS_Y, u32(y + i32(f64(there - y) * speed / left)))
+		return
+	}
+	free.cutting = false
+	free.checked = false
+	set_xz(pos, to.x, to.y)
+	set_height(pos)
+	arrive(obj, free.cut_from, free.cut_to, to.x, to.y)
 }
 
 // Moves one axis by v (x when `along_x`, else z), stopping flush against

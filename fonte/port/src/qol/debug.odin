@@ -138,7 +138,7 @@ Row :: enum {
 @(private = "file")
 VISUAL := [?][3]string {
 	{"widescreen", "Tela larga 16:9", "Widescreen 16:9"},
-	{"hud", "Estilo das janelas", "Look of the windows"},
+	{"skin", "Estilo das janelas", "Look of the windows"},
 	{"hd_art", "Menus e textos em HD", "HD menus and text"},
 	{"hd_maps", "Cenários em HD", "HD maps"},
 	{"hd_sprites", "Personagens em HD", "HD characters"},

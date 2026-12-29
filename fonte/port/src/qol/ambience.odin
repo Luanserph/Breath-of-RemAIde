@@ -334,12 +334,13 @@ finish_look :: proc(l: ^render.Finish_Look) -> bool {
 		return false
 	}
 	fight := mode == MODE_FIGHT
+	render.cast_watch = SPELLS_ON && fight && config.window_hit_effects && !cinematic_scene()
 	if here := u32(cpu.lhu(MAP_ID)) | u32(mode) << 16; here != map_was {
 		map_was = here
 		render.finish_average, render.finish_depth = {}, 0
 	}
-	room := !fight && cpu.lhu(MAP_ID) & ROOMS != 0
-	render.finish_cracks = !fight && slice.contains(CRACKED[:], cpu.lhu(MAP_ID))
+	room := !fight && (cpu.lhu(MAP_ID) & ROOMS != 0 || cave_part())
+	render.finish_cracks = !fight && slice.contains(CRACKED[:], cpu.lhu(MAP_ID)) && !cave_part()
 	light, _ := light_now()
 	avg := render.finish_average / day_was
 	total := max(avg.r + avg.g + avg.b, 1e-3)
@@ -478,6 +479,10 @@ finish_look :: proc(l: ^render.Finish_Look) -> bool {
 	if fight && config.window_hit_effects {
 		n = impact_look(l, parts[:], n, v.seconds)
 		impact_great(l, v.seconds)
+		if SPELLS_ON {n = spells_look(l, parts[:], n, v.seconds)}
+		if !io.events_frozen {
+			day_was = l.day
+		}
 	}
 	if config.window_particles {
 		e := &ENVS[env]
@@ -525,6 +530,27 @@ finish_look :: proc(l: ^render.Finish_Look) -> bool {
 @(private)
 view_seconds :: proc() -> f32 {
 	return views[0].seconds
+}
+
+// Where the ground of the view last built is under a point of the screen
+// (packet pixels), in the world.
+@(private)
+view_ground :: proc(at: [2]f32) -> (w: [3]f32, ok: bool) {
+	v := &views[0]
+	if v.h <= 0 || v.stamp == 0 {
+		return
+	}
+	d := [3]f32{(at.x - v.of.x) / v.h, (at.y - v.of.y) / v.h, 1}
+	way, eye: [3]f32
+	for k in 0 ..< 3 {
+		way[k] = v.rot[0][k] * d.x + v.rot[1][k] * d.y + v.rot[2][k] * d.z
+		eye[k] = -(v.rot[0][k] * v.tr.x + v.rot[1][k] * v.tr.y + v.rot[2][k] * v.tr.z)
+	}
+	// Up is below 0; an arena's floor lies at 0.
+	if way.y < 0.02 || eye.y >= 0 {
+		return
+	}
+	return eye + way * (-eye.y / way.y), true
 }
 
 // Three numbers of 0 ..< 1 for particle i.

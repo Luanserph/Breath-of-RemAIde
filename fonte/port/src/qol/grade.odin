@@ -44,7 +44,7 @@ grade_update :: proc() {
 	look := config.window_color_grade ? LOOK_DEFAULT : Look{1, 0, 1}
 	id := u16(cpu.lhu(MAP_ID))
 	for l in LOOKS {
-		if l.map_id == id && config.window_color_grade {
+		if l.map_id == id && config.window_color_grade && !cave_part() {
 			look = l.look
 		}
 	}

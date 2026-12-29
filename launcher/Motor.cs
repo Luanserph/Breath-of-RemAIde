@@ -171,7 +171,8 @@ partial class Motor {
 		CopiaDisco();
 		Extras();
 		Monta();
-		Diga(3, 1, T("Pronto.", "Done."));
+		Artes();
+		Diga(4, 1, T("Pronto.", "Done."));
 	}
 
 	void Pasta() {
@@ -186,7 +187,7 @@ partial class Motor {
 			throw new Aviso(T("Extraia o .zip inteiro para uma pasta antes de abrir o launcher.", "Extract the whole .zip to a folder before opening the launcher."));
 		if (!Directory.Exists(Path.Combine(Base, "fonte")) && !File.Exists(Path.Combine(Base, "fonte.zip")))
 			throw new Aviso(T("Faltam arquivos ao lado do launcher. Extraia o .zip inteiro e abra de novo.", "Files are missing next to the launcher. Extract the whole .zip and open it again."));
-		long precisa = (TemCompilador ? 4L : 12L) << 30;
+		long precisa = (TemCompilador ? 0L : 8L) + (TemArtes ? 4L : 6L) << 30;
 		long livre = new DriveInfo(Path.GetPathRoot(Base)).AvailableFreeSpace;
 		if (livre < precisa) throw new Aviso(string.Format(T("Falta espaço no disco: são precisos uns {0} GB livres e há {1}.", "Not enough disk space: about {0} GB are needed and {1} are free."), precisa >> 30, livre >> 30));
 		if (File.Exists(Exe)) {
@@ -290,7 +291,9 @@ partial class Motor {
 			for (int i = 0; i < fs.Length; i++) {
 				Continua();
 				Diga(3, (double)i / fs.Length, T("Copiando as artes em HD", "Copying the HD art"));
-				string alvo = Path.Combine(port, d, fs[i].Substring(de.Length + 1));
+				string alvo = Path.Combine(port, d, fs[i].Substring(de.Length + 1)), nome = Path.GetFileName(fs[i]);
+				// As que a placa daqui ja fez ficam no lugar das antigas.
+				if (d == "hd" && File.Exists(MarcaArtes) && (nome.StartsWith("mapas.") || nome.StartsWith("filme.") || nome.StartsWith("retratos."))) continue;
 				var a = new FileInfo(fs[i]); var b = new FileInfo(alvo);
 				if (b.Exists && b.Length == a.Length && b.LastWriteTimeUtc == a.LastWriteTimeUtc) continue;
 				Directory.CreateDirectory(Path.GetDirectoryName(alvo));

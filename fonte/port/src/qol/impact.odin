@@ -64,17 +64,10 @@ great: struct {
 	at:      [2]f32,
 	seconds: f32,
 	chain:   int, // how many in a row, in one action
-	hold:    int, // vblanks time still holds
 }
 
 @(private = "file")
 GREAT_S :: 0.55
-// How long time holds at a perfect one, in vblanks of the slowed clock, and
-// how slow it runs then.
-@(private = "file")
-HOLD_VBLANKS :: 5
-@(private = "file")
-HOLD_SPEED :: 0.3
 
 // A blow at `target` was timed: the chain-th in a row.
 @(private)
@@ -86,17 +79,6 @@ impact_timed :: proc(target: u32, attack, perfect: bool, chain: int) {
 	great.set, great.attack, great.perfect, great.chain = true, attack, perfect, chain
 	great.at = {f32(i16(cpu.lhu(spot + 8))) + 9, f32(i16(cpu.lhu(spot + 10))) + 6}
 	great.seconds = view_seconds()
-	great.hold = perfect ? HOLD_VBLANKS : 0
-}
-
-// Once a vblank: how fast time runs, for the weight of a perfect blow.
-@(private)
-impact_pace :: proc() -> f64 {
-	if great.hold <= 0 {
-		return 1
-	}
-	great.hold -= 1
-	return great.hold > 0 && host.turbo == 1 ? HOLD_SPEED : 1
 }
 
 // Lay it on the look.

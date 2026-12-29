@@ -56,7 +56,7 @@ OPTION_WORDS := [?]Option_Words {
 	{"window.color_grade", "Cor de cada lugar", "Colour of each place", "Um calorzinho no deserto, um azul gelado na neve. Cada região com a sua cor.", "Fits the colours to the map's light: warm in the desert, cold in the snow."},
 	{"window.vignette", "Bordas escuras", "Dark corners", "Escurece de leve as bordas, para o olho ir para o meio da tela.", "Darkens the screen's corners lightly."},
 	{"window.bloom_effects", "Brilho", "Glow", "Fogo, lava e magia brilham e jogam luz no que está perto.", "Spells, fire and lava glow and light what is round them."},
-	{"window.hit_effects", "Impacto dos golpes", "Hit impact", "Faísca, clarão e tranco no golpe. No acerto perfeito, um anel de luz e uma pausa curta.", "Sparks, a flash and a jolt when a blow lands. A perfect one adds a ring of light and a short pause."},
+	{"window.hit_effects", "Impacto dos golpes", "Hit impact", "Faísca, clarão e tranco no golpe. No acerto perfeito, um anel de luz.", "Sparks, a flash and a jolt when a blow lands. A perfect one adds a ring of light."},
 	{"window.smooth_effects", "Magias suaves", "Soft spells", "Tira o quadriculado das magias transparentes.", "Smooths the see-through textures of spells, blocky in the original."},
 	{"window.fullscreen", "Tela cheia", "Full screen", "O jogo ocupa a tela inteira. F11 faz a mesma coisa, a qualquer hora.", "Uses the whole screen. F11 does the same at any time."},
 	{"window.widescreen", "Tela larga", "Widescreen", "Você enxerga mais dos lados, sem esticar nada. Cenas pintadas para TV antiga continuam no formato delas.", "Shows more of the scenery at the sides, without stretching. Scenes painted for 4:3 keep their shape."},

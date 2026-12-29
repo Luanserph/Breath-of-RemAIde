@@ -34,9 +34,9 @@
     "minimum": {
       "os": "Windows 10 or 11, 64-bit",
       "gpu": "Vulkan 1.3 for the HD-2D look",
-      "storage": "12 GB"
+      "storage": "14 GB"
     },
     "recommended": { "ram": "16 GB" },
-    "notes": "The game is built on your PC from your disc. The first time, its launcher downloads Odin (143 MB) and Microsoft's free Build Tools (about 2 GB), and Windows asks for your permission for the second. Building takes 5 to 20 minutes. After that it opens straight into the game."
+    "notes": "The game is built on your PC from your disc. The first time, its launcher downloads Odin (143 MB) and Microsoft's free Build Tools (about 2 GB), and Windows asks for your permission for the second. Building takes 5 to 20 minutes, and redrawing the HD art on your graphics card 20 minutes to 1 hour, once only. After that it opens straight into the game."
   }
 }

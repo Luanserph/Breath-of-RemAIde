@@ -199,7 +199,7 @@ options_init :: proc() {
 		{page = .Air, section = "window", key = "time_of_day", label = "Hour", help = "Outdoor light: the map's, or an hour's", value = &config.window_time_of_day},
 		{page = .Air, section = "window", key = "weather", label = "Weather", help = "Outdoors: each place's, or your choice", value = &config.window_weather},
 		{page = .Air, section = "window", key = "water", label = "Water", help = "Water mirrors what stands over it", value = &config.window_water},
-		{page = .Air, section = "window", key = "hit_effects", label = "Hit effects", help = "Sparks, shake, and a hold on perfect blows", value = &config.window_hit_effects},
+		{page = .Air, section = "window", key = "hit_effects", label = "Hit effects", help = "Sparks, shake, and a ring on perfect blows", value = &config.window_hit_effects},
 		{page = .Display, section = "window", key = "fullscreen", label = "Fullscreen", help = "Fill the screen (F11 also toggles)", value = &config.window.fullscreen, apply = apply_window},
 		{page = .Display, section = "window", key = "scale", label = "Scale", help = "Fit, or whole multiples of 640x480", value = &config.window.scale, apply = apply_window},
 		{page = .Display, section = "window", key = "detail", label = "Detail", help = "Draw the scene at 1, 2 or 4x resolution", value = &config.window.detail, apply = apply_window},

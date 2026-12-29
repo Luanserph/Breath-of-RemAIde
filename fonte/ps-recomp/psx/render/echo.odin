@@ -14,6 +14,8 @@
 // moved its own. VRAM itself is drawn as ever.
 package psx_render
 
+import "core:math"
+
 import cpu "../cpu"
 
 @(private)
@@ -26,6 +28,10 @@ Mirror :: enum u8 {
 // How far off its place an echo may be, in VRAM pixels.
 @(private = "file")
 ECHO_FAR :: 32
+
+// How much its corners may differ in that.
+@(private = "file")
+ECHO_WARP :: 2
 
 // The last copy of the screen: where it came from (a column left of the
 // frame buffer is negative) and lies in VRAM, and the hi-res frame buffer
@@ -41,7 +47,7 @@ echo: struct {
 }
 
 // How a polygon under st takes its texels from the picture, and for an echo
-// how far off, in VRAM pixels.
+// how far off, in quarters of a VRAM pixel.
 @(private)
 mirror_of :: proc(vs: []Vertex, m: ^Prim_Mode, st: ^Draw_State) -> (Mirror, [2]i32) {
 	if target_count != 2 || !m.textured || m.semi || st.tp != 2 || st.tw_mask_x | st.tw_mask_y != 0 || st.check_mask || !wide_rows(st.y1, st.y2) || st.x1 < wide.x || st.x2 >= wide.x + wide.w {
@@ -63,12 +69,18 @@ mirror_of :: proc(vs: []Vertex, m: ^Prim_Mode, st: ^Draw_State) -> (Mirror, [2]i
 	if abs(off.x) > ECHO_FAR || abs(off.y) > ECHO_FAR {
 		return .None, {}
 	}
+	sum: [2]i32
 	for v in vs {
-		if ([2]i32{v.u + echo.from.x - v.x, v.v + echo.from.y - v.y}) != off {
+		at := [2]i32{v.u + echo.from.x - v.x, v.v + echo.from.y - v.y}
+		if abs(at.x - off.x) > ECHO_WARP || abs(at.y - off.y) > ECHO_WARP {
 			return .None, {}
 		}
+		sum += at
 	}
-	return .Echo, off
+	// The air over a fire: a grid of small squares whose corners tremble by a
+	// pixel. Each is moved whole by the mean of its corners.
+	n := i32(len(vs))
+	return .Echo, {math.floor_div(sum.x * 4 + n / 2, n), math.floor_div(sum.y * 4 + n / 2, n)}
 }
 
 @(private = "file")
@@ -124,10 +136,11 @@ echo_changed :: #force_inline proc(x, y, w, h: i32) {
 	}
 }
 
-// Target pixels an echo off VRAM pixels away lies from its place.
+// Target pixels an echo off quarters of a VRAM pixel away lies from its place.
 @(private)
 echo_step :: #force_inline proc(off: [2]i32, k: u32, squeezed: bool) -> [2]i32 {
-	return {squeezed ? ((off.x * wide.num) << k + wide.den / 2) >> wide.by : off.x << k, off.y << k}
+	x := squeezed ? ((off.x * wide.num) << k + wide.den * 2) >> (wide.by + 2) : (off.x << k + 2) >> 2
+	return {x, (off.y << k + 2) >> 2}
 }
 
 // The copy's pixel at target pixel x, y, its edge's past it.

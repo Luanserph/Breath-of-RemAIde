@@ -2349,6 +2349,9 @@ exec_polygon :: proc(words: []u32) {
 			set_tpage(words[i - 1] >> 16)
 		}
 	}
+	if verts == 4 && target_count == 2 && m.textured && !m.gouraud {
+		exact_apply(packet_now, {words[1], words[3], words[5], words[7]}, vs[:])
+	}
 	if verts == 4 && target_count == 2 && gauge_fill(&m, &vs) {
 		return
 	}
@@ -2442,6 +2445,9 @@ exec_polygon :: proc(words: []u32) {
 		m.sharp = polygon_sharp(vs[:verts])
 	}
 	m.glow = bloom_effects && !finish_on && m.textured && m.semi && known > 0
+	if cast_watch && m.semi && gpu.abr != 2 && known == f32(verts) && m.cel == 0 && !m.world && target_count == 2 {
+		cast_note(vs[:verts], &m)
+	}
 	// A sprite's corners take its anchor's sub-pixel part and where it
 	// stands.
 	flat, front := false, false

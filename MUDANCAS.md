@@ -2,6 +2,21 @@
 
 O que o Breath of Embers foi acrescentando ao [bof4-recomp](https://github.com/plaught-armor/bof4-recomp), da versão mais nova para a mais antiga. O detalhe técnico fica em [`fonte/docs/port-changes.md`](fonte/docs/port-changes.md).
 
+## 0.40
+
+- Quem baixa agora joga com tudo o que aparece nas imagens. O launcher ganhou a etapa Artes em HD: ele tira os cenários, os retratos, o fundo do acampamento e o filme de abertura do seu disco e refaz tudo na sua placa de vídeo. É uma vez só, e dá para parar e continuar depois.
+- A tela de título nova, com o Ryu e o Fou-Lu, também vale para todo mundo.
+- Janelas, botões, ícones, barras e números redesenhados vêm no download.
+- A legenda do filme sai no idioma do launcher.
+- Apertar o botão parado num ponto de pulo, como o do Fou-Lu nas ruínas, travava o jogo para sempre: a imagem parava e só o som continuava. Agora ele pula.
+- Inimigos grandes, como o Zaurus, apareciam com riscos no meio do corpo. Eles são montados em dezenas de pedaços, e com a visão mais aberta os pedaços não fechavam. Agora o bicho é encolhido inteiro de uma vez.
+- Na caverna onde a Nina e o Ryu passam a noite, soprava vento com areia do deserto e o fundo ficava marrom. O calor da fogueira também desenhava um quadrado borrado atrás dela.
+- As pedras verdes das ruínas espelhavam o Fou-Lu como se fossem água.
+- No penhasco a caminho de Sarai, logo depois da tábua, a Nina e o Ryu ficavam presos entre as rochas. A passagem ali é só por uma quina, na diagonal, e a caminhada livre não sabia cortar quinas. Agora corta em todo lugar onde o jogo original deixa.
+- No golpe perfeito o jogo inteiro desacelerava por um instante, e o som ia junto e ficava grave. Tirei a pausa. O anel de luz e a aproximação da câmera continuam.
+- No mapa-múndi, a etiqueta em cima do Ryu aparecia sem o nome do lugar e os dois pontos do relógio ficavam em cima do número.
+- O jogo fechava ao abrir a parte de visual do menu de debug.
+
 ## 0.37
 
 - Visão mais aberta, no campo e na batalha. Cada uma tem o seu ajuste em Opções > Extras, de 1.0 (original) a 1.4.

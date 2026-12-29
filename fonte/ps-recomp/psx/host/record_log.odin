@@ -39,6 +39,11 @@ rec: struct {
 	n, late:    int,
 	slow:       int,
 	work, most: time.Duration,
+	// Pictures that came half their time late or more, one after another, and
+	// the longest wait.
+	last:       time.Tick,
+	missed:     int,
+	gap:        time.Duration,
 	sum:        [render.Spent]time.Duration,
 	submits:    int,
 	layers:     f64,
@@ -75,6 +80,14 @@ record_log_vblank :: proc(work, field: time.Duration) {
 	}
 	spent, submits, layers := render.spent_take()
 	rec.n += 1
+	if rec.last != {} {
+		gap := time.tick_since(rec.last)
+		if field > 0 && gap > field * 3 / 2 && gap < STOPPED {
+			rec.missed += 1
+			rec.gap = max(rec.gap, gap)
+		}
+	}
+	rec.last = time.tick_now()
 	rec.work += work
 	rec.most = max(rec.most, work)
 	rec.submits += submits
@@ -97,7 +110,8 @@ record_log_vblank :: proc(work, field: time.Duration) {
 	if s := time.duration_seconds(time.tick_since(rec.mark)); s >= SPAN {
 		n := max(rec.n, 1)
 		screen_note()
-		fmt.fprintf(rec.file, "%.1f  %.1f/s  media %.2f ms  pior %.0f  atrasadas %d ", time.duration_seconds(time.tick_since(rec.start)), f64(rec.n) / s, ms(rec.work) / f64(n), ms(rec.most), rec.late)
+		fmt.fprintf(rec.file, "%.1f  %.1f/s  media %.2f ms  pior %.0f  atrasadas %d  puladas %d ate %.0f ms ", time.duration_seconds(time.tick_since(rec.start)), f64(rec.n) / s, ms(rec.work) / f64(n), ms(rec.most), rec.late, rec.missed, ms(rec.gap))
+		rec.missed, rec.gap = 0, 0
 		spent_print(rec.sum, n)
 		fmt.fprintfln(rec.file, " envios %.1f camadas %.1f  %s", f64(rec.submits) / f64(n), rec.layers / f64(n), where_)
 		rec.n, rec.late, rec.slow, rec.work, rec.most, rec.sum, rec.submits, rec.layers = 0, 0, 0, 0, 0, {}, 0, 0

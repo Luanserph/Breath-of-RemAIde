@@ -13,4 +13,4 @@ else
 fi
 S=""
 for f in fundo.jpg logo.png foulu.png icone.ico overlock-latin-400-normal.ttf overlock-latin-700-normal.ttf overlock-latin-900-normal.ttf; do S="$S -resource:$f,$f"; done
-mcs -langversion:5 -target:winexe -platform:anycpu -optimize+ -win32icon:icone.ico $R $S "$@" -out:"${SAIDA:-Breath of Embers.exe}" Motor.cs Ajustes.cs Janela.cs
+mcs -langversion:5 -target:winexe -platform:anycpu -optimize+ -win32icon:icone.ico $R $S "$@" -out:"${SAIDA:-Breath of Embers.exe}" Motor.cs Ajustes.cs Artes.cs Janela.cs

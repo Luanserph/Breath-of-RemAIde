@@ -151,8 +151,18 @@ water_quad :: proc(v: [4][3]i16, uv: [4]u16, rgb: [4][3]u8, clut, tpage: u16) ->
 	return is
 }
 
+// Maps with no water at all whose stones are of its colours: the woods by the
+// tomb, with their fallen green roofs.
+@(private = "file")
+DRY := [?]u32{0x041a}
+
 @(private = "file")
 water_judge :: proc(v: [4][3]i16, uv: [4]u16, rgb: [4][3]u8, clut, tpage: u16) -> bool {
+	for id in DRY {
+		if u32(cpu.lhu(MAP_ID)) == id {
+			return false
+		}
+	}
 	#partial switch env_now(false, 0, 1) {
 	case .None, .Room, .Tomb, .Spirit, .Snow, .Fire:
 		return false

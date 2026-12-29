@@ -1,5 +1,5 @@
-Letras, números e rótulos em alta resolução, desenhados do zero para este projeto com a fonte Overlock (licença SIL OFL).
-Nada aqui foi tirado da arte do jogo.
+ui.hd, luta.hd, mundi.hd e titulo.letras.png: letras, numeros, janelas, botoes, icones e placas em alta resolucao, desenhados do zero para este projeto (letras na fonte Overlock, licenca SIL OFL).
+receitas: onde cada textura, retrato e quadro do filme esta no disco. Nao ha imagem do jogo aqui: o launcher le o seu disco e faz as artes em HD no seu PC, com o Real-ESRGAN (licenca BSD de 3 clausulas, https://github.com/xinntao/Real-ESRGAN).
 
-High-resolution letters, figures and labels, drawn from scratch for this project with the Overlock font (SIL OFL license).
-Nothing here was taken from the game's art.
+ui.hd, luta.hd, mundi.hd and titulo.letras.png: letters, figures, windows, buttons, icons and plates in high resolution, drawn from scratch for this project (letters in the Overlock font, SIL OFL license).
+receitas: where each texture, portrait and movie frame lies on the disc. There is no picture from the game here: the launcher reads your disc and makes the HD art on your PC, with Real-ESRGAN (3-clause BSD license, https://github.com/xinntao/Real-ESRGAN).

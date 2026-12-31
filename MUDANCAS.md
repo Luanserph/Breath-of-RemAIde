@@ -2,18 +2,18 @@
 
 O que o Breath of Embers foi acrescentando ao [bof4-recomp](https://github.com/plaught-armor/bof4-recomp), da versão mais nova para a mais antiga. O detalhe técnico fica em [`fonte/docs/port-changes.md`](fonte/docs/port-changes.md).
 
-## 0.42
+## 0.43
 
+- No remaster chovia no deserto da abertura, na hora em que a Nina vê a estrela cadente. O jogo desenha riscos de vento ali e eu lia como chuva. Um jogador contou que congelava nesse ponto. A chuva saiu de lá e, onde ela existe de verdade, pesa menos para a placa de vídeo.
+- Na primeira cena do jogo, em tela larga, aparecia uma faixa preta à esquerda, porque o céu e a areia acabam no tamanho da TV antiga. A abertura agora fica em 4:3, com a luz da cena nos lados.
+- Se a placa de vídeo passar uns segundos sem dar conta, o jogo desce a resolução da cena de 4 para 2 vezes e depois simplifica as luzes, e avisa. Quem subir a resolução de volta fica com o que escolheu.
+- Se o jogo fechar sozinho, o `registro.txt` da pasta `bof4-recomp\port` agora diz onde foi. Mandar esse arquivo ajuda muito.
 - Na floresta da montanha por onde o Fou-Lu passa, com a câmera em terceira pessoa, o chão sumia e ficava tudo preto. O jogo reserva espaço para um número fixo de pedaços de cenário por quadro, e as folhas gastavam tudo antes de chegar a vez do chão. Agora só entra na conta o que aparece na tela.
 - O mesmo defeito escondia pedaços de outros mapas que mudam a luz ou fazem o chão ondular, como o da lava.
-
-## 0.41
-
 - Quando o Fou-Lu vira dragão, a tela larga fechava em 4:3 e ele subia entre duas margens pretas. Agora a parede de luz continua até as bordas e a cena toda fica em tela larga. Vale para as formas do Ryu também.
 - Essa mesma cena engasgava em qualquer placa de vídeo. Cada pedaço da luz esperava o desenho inteiro acabar antes de começar, umas 190 vezes por quadro. Agora são 12.
 - As cenas de dragão com fundo pintado para TV antiga e o filme de abertura continuam em 4:3, mas os lados pegam a luz da cena em vez de ficarem pretos.
 - Nas arenas de penhasco sobrava um canto preto onde o cenário acaba. Ele ficou na sombra, na cor do lugar.
-- Se a placa de vídeo passar muito tempo sem dar conta, a resolução da cena desce sozinha de 4 para 2 vezes e o jogo avisa. Quem subir de volta fica com o que escolheu.
 
 ## 0.40
 

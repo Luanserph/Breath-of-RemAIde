@@ -4,7 +4,7 @@
 
 <p align="center"><b>A fan-made HD-2D remake, built on top of Breath of Fire IV.</b><br><a href="README.md">Português</a></p>
 
-<p align="center"><img src="docs/img/selos/version.svg" alt="Version 0.42"> <img src="docs/img/selos/windows.svg" alt="Windows 10/11 x64, Vulkan 1.3"> <img src="docs/img/selos/disc.svg" alt="US PS1 disc, SLUS-01324"> <img src="docs/img/selos/languages.svg" alt="English and Brazilian Portuguese"> <img src="docs/img/selos/license.svg" alt="GPL-3.0"></p>
+<p align="center"><img src="docs/img/selos/version.svg" alt="Version 0.43"> <img src="docs/img/selos/windows.svg" alt="Windows 10/11 x64, Vulkan 1.3"> <img src="docs/img/selos/disc.svg" alt="US PS1 disc, SLUS-01324"> <img src="docs/img/selos/languages.svg" alt="English and Brazilian Portuguese"> <img src="docs/img/selos/license.svg" alt="GPL-3.0"></p>
 
 <p align="center">
   <a href="#playing-it"><b>Play</b></a> · <a href="docs/trailer_en.mp4"><b>Trailer</b></a> · <a href="#the-same-place-one-layer-at-a-time">Before and after</a> · <a href="docs/INSTALL.md">Installing</a> · <a href="MUDANCAS.md">Changes</a> (Portuguese) · <a href="https://github.com/Luanserph/Breath-of-RemAIde/issues">Report a problem</a>

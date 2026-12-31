@@ -613,11 +613,9 @@ void shaft_stage() {
 	pc.shaft.v[I.y * w + I.x] = put(vec4(pc.u.sun_col.rgb * a, a));
 }
 
-// A particle a group: only the first invocation draws it.
+// A particle a group, its rows shared out among the invocations: one alone
+// going over a near streak of rain took a slow card a second a picture.
 void splat() {
-	if (gl_LocalInvocationIndex != 0u) {
-		return;
-	}
 	Part q = pc.parts.v[gl_WorkGroupID.x];
 	float squeeze = pc.u.to_xy.z / pc.u.to_xy.x;
 	vec2 r = vec2(q.at.w * squeeze, q.at.w);
@@ -625,8 +623,26 @@ void splat() {
 	float wide = shape == 4 ? 1.25 : 1.0;
 	vec2 reach = shape == 0 ? r : r * vec2(abs(q.way.x) * q.way.z + abs(q.way.y) * wide, abs(q.way.y) * q.way.z + abs(q.way.x) * wide);
 	ivec2 a = max(ivec2(floor(q.at.xy - reach)), ivec2(0)), b = min(ivec2(ceil(q.at.xy + reach)), ivec2(W, HH) - 1);
-	for (int y = a.y; y <= b.y; y++) {
-		for (int x = a.x; x <= b.x; x++) {
+	for (int y = a.y + int(gl_LocalInvocationIndex); y <= b.y; y += int(gl_WorkGroupSize.x * gl_WorkGroupSize.y)) {
+		int from = a.x, to = b.x;
+		if (shape != 0) {
+			// Of the row, only what is between the shape's own sides.
+			float dy = (float(y) + 0.5 - q.at.y) / r.y;
+			float most = (shape == 1 ? 1.0 : 1.3) + 1.2 / q.at.w, lo = -1e6, hi = 1e6;
+			if (abs(q.way.x) > 1e-3) {
+				vec2 k = (vec2(-q.way.z, q.way.z) - dy * q.way.y) / q.way.x;
+				lo = max(lo, min(k.x, k.y));
+				hi = min(hi, max(k.x, k.y));
+			}
+			if (abs(q.way.y) > 1e-3) {
+				vec2 k = (vec2(-most, most) + dy * q.way.x) / q.way.y;
+				lo = max(lo, min(k.x, k.y));
+				hi = min(hi, max(k.x, k.y));
+			}
+			from = max(from, int(floor(clamp(q.at.x + lo * r.x, -1.0, float(W)))) - 1);
+			to = min(to, int(ceil(clamp(q.at.x + hi * r.x, -1.0, float(W)))) + 1);
+		}
+		for (int x = from; x <= to; x++) {
 			vec2 d = (vec2(x, y) + 0.5 - q.at.xy) / r;
 			float e = dot(d, d), s = 0.0, tone = 1.0;
 			if (shape == 0) {

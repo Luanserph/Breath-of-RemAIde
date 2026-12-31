@@ -257,7 +257,8 @@ sky_now :: proc(env: Env, seconds: f32) -> (rain, snow: f32) {
 			rain = math.smoothstep(f32(0.60), 0.66, n) * (1 - math.smoothstep(f32(0.90), 0.96, n))
 		}
 	}
-	if u64(render.lines_drawn) >= GAME_RAIN_LINES {
+	// Over sand the game's lines are the wind's, not rain.
+	if under == .Open && render.lines_drawn >= GAME_RAIN_LINES {
 		rain = max(rain, 0.7)
 	}
 	return

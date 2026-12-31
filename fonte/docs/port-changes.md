@@ -404,3 +404,10 @@ up, fix or open up what it already does.
   0418, 041b, 041c, 0423, 0433, 044a). The game's own passes, used there before,
   leave out nothing in 3D: a forest took all 1024 packets and the ground, drawn
   last, was left black.
+- 0.43: over sand the game's drawn lines are wind, not rain (`sky_now`). The
+  finish's splat stage shares a particle's rows among the invocations of its
+  group and walks only the shape's own span of each. The opening's desert maps
+  (0817, 081e) stay 4:3 with lit sides (`OPENING` in `qol/cinematics.odin`).
+  `qol/auto_detail.odin` counts real seconds and has a second step, without
+  shafts and ambient occlusion. A crash notes the module it was in, the address
+  it touched and the return addresses on the stack.

@@ -81,6 +81,11 @@ cinematics: struct {
 	narrow:   bool,
 }
 
+// The desert the story opens on, by night and by day: the sky and the sand of
+// its level shots end at the console's screen, black past it on the left.
+@(private = "file")
+OPENING := [?]u32{0x081e, 0x0817}
+
 // The dragon forms, Ryu's and Fou-Lu's: one scene for them all, whose wall of
 // light the wide view goes on with (render/wide.odin, beam_draw).
 @(private = "file")
@@ -116,6 +121,11 @@ scene_view :: proc() {
 	on := cinematic_scene() || cinematics.coming && cpu.lhu(GAME_MODE) == MODE_BATTLE
 	cinematics.since += 1
 	host.sides_lit = config.window.widescreen && (cinematics.narrow || mdec.movie_playing())
+	if !on && config.window.widescreen && slice.contains(OPENING[:], cpu.lhu(MAP_ID)) {
+		cinematics.narrow, host.sides_lit = true, true
+		render.wide.on = false
+		return
+	}
 	if !on || !config.window.widescreen {
 		if cinematics.narrow {
 			cinematics.narrow = false

@@ -91,8 +91,10 @@ record_log_vblank :: proc(work, field: time.Duration) {
 		// A card drawing is waited for; without one the work is all ours.
 		busy := render.hardware_drawing() ? spent[.Placa] : work - spent[.Tela]
 		now := min(f64(busy) / f64(field), 4)
-		draw_part += (now - draw_part) / 32
-		draw_known = min(draw_known + 1, 64)
+		// By the time it took: half a second a picture is known soon.
+		k := clamp(int(now * 4), 1, 16)
+		draw_part += (now - draw_part) * f64(k) / 32
+		draw_known = min(draw_known + k, 64)
 	} else {
 		draw_known = 0
 	}
